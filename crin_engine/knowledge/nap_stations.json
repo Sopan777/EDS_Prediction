@@ -1,0 +1,56 @@
+{
+  "version": "1.0.0",
+  "scope": "CRIN Indirect Material Source \u2014 NaP Production Stations and Fixtures",
+  "stations": [
+    {
+      "station_id": "STATION_111",
+      "station_name": "Station 111 \u2014 CRIn Electric AH Checking",
+      "process": "Electric AH Checking & Pneumatic Tightness Checking",
+      "fixtures": [
+        "Electric AH Contact Probe",
+        "Pneumatic Clamp Socket"
+      ],
+      "material": "SS 304 / Hardened Steel"
+    },
+    {
+      "station_id": "STATION_10",
+      "station_name": "Station 10 \u2014 CRIn Inlet Connector Assembly",
+      "process": "Inlet Connector Pressing & Torque Tightening",
+      "fixtures": [
+        "Inlet Connector Assembly Guide",
+        "Tightening Spanner Socket"
+      ],
+      "material": "Tool Steel / Cr-V Steel"
+    },
+    {
+      "station_id": "STATION_20_1",
+      "station_name": "Station 20.1 / 10.1 \u2014 Holding Fixture",
+      "process": "Body testing position & holding fixture",
+      "fixtures": [
+        "Body Holding Position Fixture",
+        "Body Resting Position Socket"
+      ],
+      "material": "Carbon Steel / Tool Steel"
+    },
+    {
+      "station_id": "STATION_11_1",
+      "station_name": "Station 11.1 \u2014 Pressing Unit",
+      "process": "Pressing unit and seal ring placement",
+      "fixtures": [
+        "Pressing Jig",
+        "Seal Ring Holding Socket"
+      ],
+      "material": "Hardened Alloy Steel"
+    },
+    {
+      "station_id": "VISUAL_BENCH",
+      "station_name": "Visual Bench & Vision Tool Bench",
+      "process": "Visual Inspection & Optical Measurement",
+      "fixtures": [
+        "Vision Tool Fixture",
+        "Inspection Nest"
+      ],
+      "material": "Anodized Aluminum / SS 304"
+    }
+  ]
+}

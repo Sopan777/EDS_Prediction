@@ -1,0 +1,181 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}CRIN Results — {{ result_data.primary_component|default:"Analysis" }}{% endblock %}
+
+{% block content %}
+<div class="max-w-6xl mx-auto space-y-6">
+  <!-- Back to Analyzer / History -->
+  <div class="flex items-center justify-between text-xs">
+    <a href="{% url 'crin:analyzer' %}" class="inline-flex items-center gap-1.5 font-bold text-teal-600 dark:text-teal-400 hover:underline">
+      <span class="material-symbols-outlined text-[16px]">arrow_back</span>
+      <span>Analyze Another CRIN Case</span>
+    </a>
+    <div class="flex items-center gap-2">
+      <a href="{% url 'crin:history' %}" class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-50 transition-all">
+        View in History
+      </a>
+      <button onclick="window.print()" class="px-3 py-1.5 rounded-lg bg-teal-500 hover:bg-teal-400 text-slate-950 font-bold shadow-xs">
+        Print Report
+      </button>
+    </div>
+  </div>
+
+  {% if result_data %}
+    <!-- Hero Decision Banner -->
+    <div class="p-6 sm:p-8 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xl space-y-6">
+      <div class="flex flex-col md:flex-row md:items-start justify-between gap-6 pb-6 border-b border-slate-100 dark:border-slate-800">
+        <div class="space-y-3">
+          <div class="flex items-center gap-2.5 flex-wrap">
+            <span class="px-2.5 py-1 rounded-full text-xs font-black tracking-wide uppercase bg-teal-50 dark:bg-teal-950/80 text-teal-700 dark:text-teal-300 border border-teal-200 dark:border-teal-800">
+              {{ result_data.decision|default:"IDENTIFIED" }}
+            </span>
+            <span class="text-xs font-mono-code text-slate-400">Case: {{ result_data.case_reference|default:"CRIN Case" }}</span>
+            <span class="text-xs text-slate-400">&bull;</span>
+            <span class="text-xs text-slate-500">{{ result_data.timestamp }}</span>
+          </div>
+
+          <div>
+            <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Probable Direct Injector Component</div>
+            <h1 class="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white mt-0.5">
+              {{ result_data.primary_component }}
+            </h1>
+            <div class="text-sm font-semibold text-teal-600 dark:text-teal-400 mt-1 flex items-center gap-2">
+              <span>{{ result_data.material_grade|default:result_data.material_body }}</span>
+              <span class="text-slate-300">&bull;</span>
+              <span class="text-slate-600 dark:text-slate-300 text-xs">{{ result_data.family_class }}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Compatibility Score Dial -->
+        <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 text-center shrink-0 min-w-[150px]">
+          <div class="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Statistical Match</div>
+          <div class="text-3xl font-black text-teal-600 dark:text-teal-400 font-mono-code mt-1">
+            {{ result_data.compatibility_pct }}%
+          </div>
+          <div class="text-[10px] text-slate-400 mt-0.5">High Confidence</div>
+        </div>
+      </div>
+
+      <!-- Ambiguity Notice if applicable -->
+      {% if result_data.is_ambiguous %}
+        <div class="p-4 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 text-xs text-amber-900 dark:text-amber-200 flex items-start gap-3">
+          <span class="material-symbols-outlined text-[20px] text-amber-600 shrink-0">warning</span>
+          <div>
+            <span class="font-bold block">Metallurgical Ambiguity Advisory</span>
+            {{ result_data.ambiguous_note }}
+          </div>
+        </div>
+      {% endif %}
+
+      <!-- NaP Production Station Correlation -->
+      <div class="p-4 rounded-xl bg-teal-50/50 dark:bg-teal-950/30 border border-teal-200/80 dark:border-teal-800/40 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-lg bg-teal-100 dark:bg-teal-900/60 text-teal-700 dark:text-teal-300 flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[22px]">factory</span>
+          </div>
+          <div>
+            <div class="text-[10px] font-bold text-teal-800 dark:text-teal-400 uppercase tracking-wider">Probable Indirect Material Source at NaP</div>
+            <div class="text-xs font-bold text-slate-900 dark:text-white mt-0.5">{{ result_data.probable_nap_source }}</div>
+            <div class="text-[11px] text-slate-500 dark:text-slate-400">Location detected: {{ result_data.particle_location|default:"General Area" }}</div>
+          </div>
+        </div>
+        <span class="text-[11px] font-semibold text-teal-700 dark:text-teal-300 px-3 py-1 rounded-md bg-white dark:bg-slate-800 border border-teal-200 dark:border-teal-700 shrink-0">
+          NaP Line Correlation Active
+        </span>
+      </div>
+    </div>
+
+    <!-- Candidate Components Comparison -->
+    <div class="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs space-y-4">
+      <h2 class="text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-white flex items-center gap-2">
+        <span class="material-symbols-outlined text-[18px] text-teal-500">format_list_numbered</span>
+        <span>Candidate Component Matches</span>
+      </h2>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+        {% for cand in result_data.candidateComponents %}
+          <div class="p-4 rounded-xl border {% if forloop.first %}border-teal-500 bg-teal-50/20 dark:bg-teal-950/20 shadow-xs{% else %}border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/30{% endif %} space-y-2">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <span class="text-[10px] font-bold font-mono-code text-slate-400">#{{ forloop.counter }}</span>
+                <h3 class="text-xs font-bold text-slate-900 dark:text-white">{{ cand.name }}</h3>
+                <span class="text-[11px] text-slate-500 dark:text-slate-400 block">{{ cand.material_grade }}</span>
+              </div>
+              <div class="text-right font-mono-code">
+                <span class="text-sm font-black {% if forloop.first %}text-teal-600 dark:text-teal-400{% else %}text-slate-600 dark:text-slate-400{% endif %}">
+                  {{ cand.compatibility_pct }}%
+                </span>
+              </div>
+            </div>
+
+            <!-- Progress bar -->
+            <div class="w-full bg-slate-200 dark:bg-slate-700 h-1.5 rounded-full overflow-hidden">
+              <div class="bg-teal-500 h-full rounded-full" style="width: {{ cand.compatibility_pct }}%;"></div>
+            </div>
+
+            <div class="text-[10px] text-slate-500 flex items-center justify-between pt-1">
+              <span>Class: {{ cand.family_class }}</span>
+              <span>Quality: {{ cand.quality }}</span>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Per-Spectrum Points Breakdown Table -->
+    {% if result_data.perSpectrum %}
+      <div class="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs space-y-4">
+        <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+          <div>
+            <h2 class="text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-white">Spectrum Points Breakdown</h2>
+            <p class="text-xs text-slate-500">Individual EDS analyses evaluated ({{ result_data.spectraCount }} points)</p>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead>
+              <tr class="text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800">
+                <th class="py-2 px-3 font-semibold">#</th>
+                <th class="py-2 px-3 font-semibold">Site / Point</th>
+                <th class="py-2 px-3 font-semibold">Predicted Injector Component</th>
+                <th class="py-2 px-3 font-semibold">Material Grade</th>
+                <th class="py-2 px-3 font-semibold">Match %</th>
+                <th class="py-2 px-3 font-semibold">Status</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+              {% for sp in result_data.perSpectrum %}
+                <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+                  <td class="py-2.5 px-3 font-mono-code font-bold">{{ forloop.counter }}</td>
+                  <td class="py-2.5 px-3">{{ sp.siteLabel|default:"Point" }} (Spectrum {{ sp.spectrumNumber }})</td>
+                  <td class="py-2.5 px-3 font-bold text-teal-600 dark:text-teal-400">{{ sp.primary_component }}</td>
+                  <td class="py-2.5 px-3 text-slate-500">{{ sp.material_grade }}</td>
+                  <td class="py-2.5 px-3 font-mono-code font-bold">{{ sp.compatibility_pct }}%</td>
+                  <td class="py-2.5 px-3">
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase {% if sp.decision == 'IDENTIFIED' %}bg-teal-50 text-teal-700 dark:bg-teal-950 dark:text-teal-300{% else %}bg-amber-50 text-amber-700{% endif %}">
+                      {{ sp.decision }}
+                    </span>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    {% endif %}
+
+  {% else %}
+    <div class="p-12 text-center rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-3">
+      <span class="material-symbols-outlined text-4xl text-slate-400">search_off</span>
+      <h2 class="text-sm font-bold text-slate-900 dark:text-white">No CRIN Result Selected</h2>
+      <p class="text-xs text-slate-500">Provide an active case ID or perform a new CRIN analysis.</p>
+      <a href="{% url 'crin:analyzer' %}" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-teal-500 text-slate-950 font-bold text-xs">
+        <span>Go to CRIN Analyzer</span>
+      </a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

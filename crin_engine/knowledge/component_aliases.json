@@ -1,0 +1,120 @@
+{
+  "aliases": {
+    "Magnet Sleeve": "MAGNET_SLEEVE",
+    "magnet sleeve": "MAGNET_SLEEVE",
+    "MAGNET SLEEVE": "MAGNET_SLEEVE",
+    "MAGNET_SLEEVE": "MAGNET_SLEEVE",
+    "Magnet Core": "MAGNET_CORE",
+    "magnet core": "MAGNET_CORE",
+    "MAGNET CORE": "MAGNET_CORE",
+    "MAGNET_CORE": "MAGNET_CORE",
+    "DGV bushing": "DGV_BUSHING",
+    "dgv bushing": "DGV_BUSHING",
+    "DGV BUSHING": "DGV_BUSHING",
+    "DGV Bushing": "DGV_BUSHING",
+    "DGV_BUSHING": "DGV_BUSHING",
+    "Valve piece": "VALVE_PIECE",
+    "valve piece": "VALVE_PIECE",
+    "VALVE PIECE": "VALVE_PIECE",
+    "Valve Piece": "VALVE_PIECE",
+    "VALVE_PIECE": "VALVE_PIECE",
+    "Nozzle Needle": "NOZZLE_NEEDLE",
+    "nozzle needle": "NOZZLE_NEEDLE",
+    "NOZZLE NEEDLE": "NOZZLE_NEEDLE",
+    "NOZZLE_NEEDLE": "NOZZLE_NEEDLE",
+    "Injector Body": "INJECTOR_BODY",
+    "injector body": "INJECTOR_BODY",
+    "INJECTOR BODY": "INJECTOR_BODY",
+    "INJECTOR_BODY": "INJECTOR_BODY",
+    "Retaining screw": "RETAINING_SCREW",
+    "retaining screw": "RETAINING_SCREW",
+    "RETAINING SCREW": "RETAINING_SCREW",
+    "Retaining Screw": "RETAINING_SCREW",
+    "RETAINING_SCREW": "RETAINING_SCREW",
+    "Armature plate": "ARMATURE_PLATE",
+    "armature plate": "ARMATURE_PLATE",
+    "ARMATURE PLATE": "ARMATURE_PLATE",
+    "Armature Plate": "ARMATURE_PLATE",
+    "ARMATURE_PLATE": "ARMATURE_PLATE",
+    "Adjusting Disc": "ADJUSTING_DISC",
+    "adjusting disc": "ADJUSTING_DISC",
+    "ADJUSTING DISC": "ADJUSTING_DISC",
+    "ADJUSTING_DISC": "ADJUSTING_DISC",
+    "nozzle spring": "NOZZLE_SPRING",
+    "NOZZLE SPRING": "NOZZLE_SPRING",
+    "Nozzle Spring": "NOZZLE_SPRING",
+    "NOZZLE_SPRING": "NOZZLE_SPRING",
+    "IC stud": "IC_STUD",
+    "ic stud": "IC_STUD",
+    "IC STUD": "IC_STUD",
+    "IC Stud": "IC_STUD",
+    "IC_STUD": "IC_STUD",
+    "O Ring": "O_RING",
+    "o ring": "O_RING",
+    "O RING": "O_RING",
+    "O-Ring": "O_RING",
+    "O_RING": "O_RING"
+  },
+  "canonical": {
+    "MAGNET_SLEEVE": {
+      "display_name": "Magnet Sleeve",
+      "material_grade": "16MnCrS5",
+      "family_class": "Cr-Mn Steel"
+    },
+    "MAGNET_CORE": {
+      "display_name": "Magnet Core",
+      "material_grade": "16MnCr5",
+      "family_class": "Cr-Mn Steel"
+    },
+    "DGV_BUSHING": {
+      "display_name": "DGV Bushing",
+      "material_grade": "ETG 100",
+      "family_class": "Mn Steel"
+    },
+    "VALVE_PIECE": {
+      "display_name": "Valve Piece",
+      "material_grade": "100Cr6",
+      "family_class": "Bearing Steel"
+    },
+    "NOZZLE_NEEDLE": {
+      "display_name": "Nozzle Needle",
+      "material_grade": "S6-5-2 (M2 HSS)",
+      "family_class": "High Speed Steel"
+    },
+    "INJECTOR_BODY": {
+      "display_name": "Injector Body",
+      "material_grade": "42CrMo4",
+      "family_class": "Cr-Mo Steel"
+    },
+    "RETAINING_SCREW": {
+      "display_name": "Retaining Screw",
+      "material_grade": "C45Pb",
+      "family_class": "Plain Carbon Steel"
+    },
+    "ARMATURE_PLATE": {
+      "display_name": "Armature Plate",
+      "material_grade": "16MnCrS5",
+      "family_class": "Cr-Mn Steel"
+    },
+    "ADJUSTING_DISC": {
+      "display_name": "Adjusting Disc",
+      "material_grade": "C45",
+      "family_class": "Plain Carbon Steel"
+    },
+    "NOZZLE_SPRING": {
+      "display_name": "Nozzle Spring",
+      "material_grade": "VDSiCr",
+      "family_class": "Spring Steel"
+    },
+    "IC_STUD": {
+      "display_name": "IC Stud",
+      "material_grade": "C-Steel",
+      "family_class": "Plain Carbon Steel"
+    },
+    "O_RING": {
+      "display_name": "O-Ring",
+      "material_grade": "Fluorocarbon Rubber (FPM)",
+      "family_class": "Polymer / Rubber"
+    }
+  }
+}

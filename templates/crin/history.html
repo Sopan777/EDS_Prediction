@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}CRIN History — Past Case Investigations{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+  <!-- Page Header -->
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-4">
+    <div>
+      <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-teal-50 dark:bg-teal-950/60 border border-teal-200 dark:border-teal-800 text-teal-700 dark:text-teal-400 text-[11px] font-bold tracking-wide uppercase mb-1">
+        <span class="w-1.5 h-1.5 rounded-full bg-teal-500"></span>
+        CRIN Workspace &bull; History
+      </div>
+      <h1 class="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight">
+        CRIN Case Investigation History
+      </h1>
+      <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+        Records stored exclusively in <code class="font-mono-code font-bold text-teal-600 dark:text-teal-400">crin_lab.db</code>.
+      </p>
+    </div>
+
+    <div class="flex items-center gap-2">
+      <a href="{% url 'crin:analyzer' %}" class="px-4 py-2 rounded-xl bg-teal-500 hover:bg-teal-400 font-bold text-xs text-slate-950 transition-all flex items-center gap-1.5 shadow-sm">
+        <span class="material-symbols-outlined text-[16px]">add</span>
+        <span>New CRIN Analysis</span>
+      </a>
+    </div>
+  </div>
+
+  <!-- Search & Filter Bar -->
+  <div class="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs flex flex-col sm:flex-row items-center justify-between gap-4">
+    <div class="relative w-full sm:w-80">
+      <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+        <span class="material-symbols-outlined text-[18px] text-slate-400">search</span>
+      </div>
+      <input type="text" id="crin-history-search" placeholder="Search case ref, component, location..." class="w-full pl-9 pr-3 py-2 text-xs rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-teal-500 focus:outline-hidden" onkeyup="filterHistoryTable()">
+    </div>
+
+    <div class="text-xs text-slate-500 dark:text-slate-400 font-medium">
+      Total Records: <span class="font-bold text-slate-900 dark:text-white font-mono-code">{{ total_count }}</span>
+    </div>
+  </div>
+
+  <!-- History Table Container -->
+  <div class="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs">
+    {% if analyses %}
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-xs" id="crin-history-table">
+          <thead>
+            <tr class="text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800">
+              <th class="py-3 px-3 font-semibold">Case Reference</th>
+              <th class="py-3 px-3 font-semibold">Location</th>
+              <th class="py-3 px-3 font-semibold">Identified Component</th>
+              <th class="py-3 px-3 font-semibold">Material Grade</th>
+              <th class="py-3 px-3 font-semibold">Match %</th>
+              <th class="py-3 px-3 font-semibold">Probable NaP Line Source</th>
+              <th class="py-3 px-3 font-semibold">Timestamp</th>
+              <th class="py-3 px-3 font-semibold text-right">Action</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100 dark:divide-slate-800/60">
+            {% for a in analyses %}
+              <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors history-row">
+                <td class="py-3 px-3 font-mono-code font-bold text-slate-900 dark:text-white search-case">
+                  {{ a.case_reference|default:"—" }}
+                </td>
+                <td class="py-3 px-3 text-slate-600 dark:text-slate-300 search-loc">
+                  {{ a.particle_location|default:"General" }}
+                </td>
+                <td class="py-3 px-3 search-comp">
+                  <span class="font-bold text-teal-600 dark:text-teal-400">{{ a.primary_component }}</span>
+                </td>
+                <td class="py-3 px-3 text-slate-500 font-mono-code">
+                  {{ a.material_grade|default:a.material_body|default:"—" }}
+                </td>
+                <td class="py-3 px-3 font-mono-code font-bold">
+                  {{ a.compatibility_pct }}%
+                </td>
+                <td class="py-3 px-3 text-slate-600 dark:text-slate-300 max-w-xs truncate" title="{{ a.probable_nap_source }}">
+                  {{ a.probable_nap_source|default:"General NaP Line" }}
+                </td>
+                <td class="py-3 px-3 text-slate-400 font-mono-code text-[11px]">
+                  {{ a.timestamp }}
+                </td>
+                <td class="py-3 px-3 text-right">
+                  <a href="{% url 'crin:results' %}?id={{ a.id }}" class="px-2.5 py-1 rounded-md bg-teal-50 dark:bg-teal-950/60 text-teal-700 dark:text-teal-300 hover:bg-teal-100 font-bold transition-all inline-flex items-center gap-1">
+                    <span>View</span>
+                    <span class="material-symbols-outlined text-[14px]">open_in_new</span>
+                  </a>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="py-16 text-center text-slate-400 space-y-3">
+        <span class="material-symbols-outlined text-4xl text-slate-300 dark:text-slate-700">inventory_2</span>
+        <h3 class="text-sm font-bold text-slate-900 dark:text-white">No CRIN Analyses Found</h3>
+        <p class="text-xs text-slate-500">Start an investigation by running a prediction in the CRIN Analyzer.</p>
+        <a href="{% url 'crin:analyzer' %}" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-teal-500 text-slate-950 font-bold text-xs mt-2">
+          <span>Go to Analyzer</span>
+        </a>
+      </div>
+    {% endif %}
+  </div>
+</div>
+
+<script>
+  function filterHistoryTable() {
+    const input = document.getElementById('crin-history-search').value.toLowerCase();
+    const rows = document.querySelectorAll('.history-row');
+    rows.forEach(r => {
+      const text = r.textContent.toLowerCase();
+      r.style.display = text.includes(input) ? '' : 'none';
+    });
+  }
+</script>
+{% endblock %}

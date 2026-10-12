@@ -42,6 +42,7 @@ INSTALLED_APPS = [
     'apps.users.apps.UsersConfig',
     'apps.reports.apps.ReportsConfig',
     'apps.feedback.apps.FeedbackConfig',
+    'apps.crin.apps.CRINConfig',
 ]
 
 MIDDLEWARE = [
@@ -76,13 +77,19 @@ TEMPLATES = [
 WSGI_APPLICATION = 'config.wsgi.application'
 ASGI_APPLICATION = 'config.asgi.application'
 
-# Database: Using existing SQLite database 'spectral_lab.db'
+# Database: Using existing SQLite database 'spectral_lab.db' for CRI and 'crin_lab.db' for CRIN
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.sqlite3',
         'NAME': BASE_DIR / 'spectral_lab.db',
-    }
+    },
+    'crin': {
+        'ENGINE': 'django.db.backends.sqlite3',
+        'NAME': BASE_DIR / 'crin_lab.db',
+    },
 }
+
+DATABASE_ROUTERS = ['config.db_router.CRINDatabaseRouter']
 
 # Password validation
 AUTH_PASSWORD_VALIDATORS = [

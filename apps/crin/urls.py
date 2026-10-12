@@ -1,0 +1,29 @@
+"""
+apps/crin/urls.py
+=================
+URL patterns for the CRIN fullstack workspace templates.
+"""
+
+from django.urls import path
+from apps.crin.views import (
+    crin_dashboard_view,
+    crin_analyzer_view,
+    crin_results_view,
+    crin_history_view,
+    crin_knowledge_view,
+    crin_reports_view,
+    crin_settings_view,
+)
+
+app_name = 'crin'
+
+urlpatterns = [
+    path('', crin_dashboard_view, name='dashboard'),
+    path('dashboard/', crin_dashboard_view, name='dashboard_alias'),
+    path('analyze/', crin_analyzer_view, name='analyzer'),
+    path('results/', crin_results_view, name='results'),
+    path('history/', crin_history_view, name='history'),
+    path('knowledge/', crin_knowledge_view, name='knowledge'),
+    path('reports/', crin_reports_view, name='reports'),
+    path('settings/', crin_settings_view, name='settings'),
+]

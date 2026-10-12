@@ -190,10 +190,26 @@
           </div>
         </a>
 
+        <!-- Persistent Workspace Switcher: CRI vs CRIN -->
+        <div class="ml-2 inline-flex p-1 bg-slate-100 dark:bg-slate-800 rounded-lg border border-slate-200 dark:border-slate-700 select-none shadow-xs">
+          <a href="{% url 'home' %}" class="px-3 py-1 text-xs font-bold rounded-md transition-all flex items-center gap-1.5 {% if current_module != 'crin' %}bg-white dark:bg-slate-900 text-[#ED0007] shadow-xs border border-slate-200/80 dark:border-slate-700{% else %}text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200{% endif %}" title="Customer Rejection Investigation">
+            <span class="w-2 h-2 rounded-full {% if current_module != 'crin' %}bg-[#ED0007]{% else %}bg-slate-400{% endif %}"></span>
+            <span>CRI</span>
+          </a>
+          <a href="{% url 'crin:dashboard' %}" class="px-3 py-1 text-xs font-bold rounded-md transition-all flex items-center gap-1.5 {% if current_module == 'crin' %}bg-white dark:bg-slate-900 text-teal-600 dark:text-teal-400 shadow-xs border border-slate-200/80 dark:border-slate-700{% else %}text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200{% endif %}" title="Customer Rejection Investigation & Notification at NaP">
+            <span class="w-2 h-2 rounded-full {% if current_module == 'crin' %}bg-teal-500{% else %}bg-slate-400{% endif %}"></span>
+            <span>CRIN</span>
+          </a>
+        </div>
+
         <!-- Center / Supporting Slogan -->
-        <div class="hidden lg:block pl-6 border-l border-slate-200">
+        <div class="hidden xl:block pl-4 border-l border-slate-200">
           <p class="text-xs text-slate-500 font-medium">
-            Understanding Materials. Enabling Reliability.
+            {% if current_module == 'crin' %}
+              Direct Injector Source & NaP Notification
+            {% else %}
+              Understanding Materials. Enabling Reliability.
+            {% endif %}
           </p>
         </div>
       </div>
@@ -250,41 +266,75 @@
     <aside class="w-[230px] bg-white border-r border-slate-200 shrink-0 hidden md:flex flex-col justify-between py-4">
       <!-- Primary Nav Items -->
       <nav class="space-y-1">
-        <a href="{% url 'home' %}" class="flex items-center gap-3 px-4 py-3 text-xs tracking-wide {% if current_section == 'dashboard' %}nav-item-active{% else %}nav-item-inactive{% endif %}">
-          <span class="material-symbols-outlined text-[18px]">home</span>
-          <span>Dashboard</span>
-        </a>
+        {% if current_module == 'crin' %}
+          <!-- CRIN Navigation Items -->
+          <a href="{% url 'crin:dashboard' %}" class="flex items-center gap-3 px-4 py-3 text-xs tracking-wide {% if current_section == 'crin_dashboard' %}nav-item-active text-teal-600 border-teal-500 bg-teal-50/40{% else %}nav-item-inactive{% endif %}">
+            <span class="material-symbols-outlined text-[18px]">space_dashboard</span>
+            <span>CRIN Dashboard</span>
+          </a>
 
-        <a href="{% url 'analyzer_page' %}" class="flex items-center gap-3 px-4 py-3 text-xs tracking-wide {% if current_section == 'analyzer' %}nav-item-active{% else %}nav-item-inactive{% endif %}">
-          <span class="material-symbols-outlined text-[18px]">document_scanner</span>
-          <span>Analyze EDS</span>
-        </a>
+          <a href="{% url 'crin:analyzer' %}" class="flex items-center gap-3 px-4 py-3 text-xs tracking-wide {% if current_section == 'crin_analyzer' %}nav-item-active text-teal-600 border-teal-500 bg-teal-50/40{% else %}nav-item-inactive{% endif %}">
+            <span class="material-symbols-outlined text-[18px]">search_insights</span>
+            <span>Analyze CRIN</span>
+          </a>
 
-        <a href="{% url 'history_page' %}" class="flex items-center gap-3 px-4 py-3 text-xs tracking-wide {% if current_section == 'history' %}nav-item-active{% else %}nav-item-inactive{% endif %}">
-          <span class="material-symbols-outlined text-[18px]">schedule</span>
-          <span>History</span>
-        </a>
+          <a href="{% url 'crin:history' %}" class="flex items-center gap-3 px-4 py-3 text-xs tracking-wide {% if current_section == 'crin_history' %}nav-item-active text-teal-600 border-teal-500 bg-teal-50/40{% else %}nav-item-inactive{% endif %}">
+            <span class="material-symbols-outlined text-[18px]">manage_history</span>
+            <span>CRIN History</span>
+          </a>
 
-        <a href="{% url 'knowledge_page' %}" class="flex items-center gap-3 px-4 py-3 text-xs tracking-wide {% if current_section == 'knowledge' or current_section == 'gate-editor' %}nav-item-active{% else %}nav-item-inactive{% endif %}">
-          <span class="material-symbols-outlined text-[18px]">database</span>
-          <span>Knowledge Base</span>
-        </a>
+          <a href="{% url 'crin:knowledge' %}" class="flex items-center gap-3 px-4 py-3 text-xs tracking-wide {% if current_section == 'crin_knowledge' %}nav-item-active text-teal-600 border-teal-500 bg-teal-50/40{% else %}nav-item-inactive{% endif %}">
+            <span class="material-symbols-outlined text-[18px]">hub</span>
+            <span>CRIN Knowledge</span>
+          </a>
 
-        <a href="{% url 'reports_page' %}" class="flex items-center gap-3 px-4 py-3 text-xs tracking-wide {% if current_section == 'reports' %}nav-item-active{% else %}nav-item-inactive{% endif %}">
-          <span class="material-symbols-outlined text-[18px]">description</span>
-          <span>Reports</span>
-        </a>
+          <a href="{% url 'crin:reports' %}" class="flex items-center gap-3 px-4 py-3 text-xs tracking-wide {% if current_section == 'crin_reports' %}nav-item-active text-teal-600 border-teal-500 bg-teal-50/40{% else %}nav-item-inactive{% endif %}">
+            <span class="material-symbols-outlined text-[18px]">assignment</span>
+            <span>CRIN Reports</span>
+          </a>
 
-        <a href="{% url 'settings_page' %}" class="flex items-center gap-3 px-4 py-3 text-xs tracking-wide {% if current_section == 'settings' %}nav-item-active{% else %}nav-item-inactive{% endif %}">
-          <span class="material-symbols-outlined text-[18px]">settings</span>
-          <span>Settings</span>
-        </a>
+          <a href="{% url 'crin:settings' %}" class="flex items-center gap-3 px-4 py-3 text-xs tracking-wide {% if current_section == 'crin_settings' %}nav-item-active text-teal-600 border-teal-500 bg-teal-50/40{% else %}nav-item-inactive{% endif %}">
+            <span class="material-symbols-outlined text-[18px]">tune</span>
+            <span>CRIN Settings</span>
+          </a>
+        {% else %}
+          <!-- CRI Navigation Items (Existing) -->
+          <a href="{% url 'home' %}" class="flex items-center gap-3 px-4 py-3 text-xs tracking-wide {% if current_section == 'dashboard' %}nav-item-active{% else %}nav-item-inactive{% endif %}">
+            <span class="material-symbols-outlined text-[18px]">home</span>
+            <span>Dashboard</span>
+          </a>
+
+          <a href="{% url 'analyzer_page' %}" class="flex items-center gap-3 px-4 py-3 text-xs tracking-wide {% if current_section == 'analyzer' %}nav-item-active{% else %}nav-item-inactive{% endif %}">
+            <span class="material-symbols-outlined text-[18px]">document_scanner</span>
+            <span>Analyze EDS</span>
+          </a>
+
+          <a href="{% url 'history_page' %}" class="flex items-center gap-3 px-4 py-3 text-xs tracking-wide {% if current_section == 'history' %}nav-item-active{% else %}nav-item-inactive{% endif %}">
+            <span class="material-symbols-outlined text-[18px]">schedule</span>
+            <span>History</span>
+          </a>
+
+          <a href="{% url 'knowledge_page' %}" class="flex items-center gap-3 px-4 py-3 text-xs tracking-wide {% if current_section == 'knowledge' or current_section == 'gate-editor' %}nav-item-active{% else %}nav-item-inactive{% endif %}">
+            <span class="material-symbols-outlined text-[18px]">database</span>
+            <span>Knowledge Base</span>
+          </a>
+
+          <a href="{% url 'reports_page' %}" class="flex items-center gap-3 px-4 py-3 text-xs tracking-wide {% if current_section == 'reports' %}nav-item-active{% else %}nav-item-inactive{% endif %}">
+            <span class="material-symbols-outlined text-[18px]">description</span>
+            <span>Reports</span>
+          </a>
+
+          <a href="{% url 'settings_page' %}" class="flex items-center gap-3 px-4 py-3 text-xs tracking-wide {% if current_section == 'settings' %}nav-item-active{% else %}nav-item-inactive{% endif %}">
+            <span class="material-symbols-outlined text-[18px]">settings</span>
+            <span>Settings</span>
+          </a>
+        {% endif %}
       </nav>
 
       <!-- Sidebar Footer / Version Info -->
       <div class="px-5 pt-4 border-t border-slate-100 text-[11px] text-slate-400 leading-relaxed font-sans">
         <div class="w-4 h-[2px] bg-slate-300 mb-2"></div>
-        <div>Version 1.0.0</div>
+        <div>{% if current_module == 'crin' %}CRIN v1.0.0 (NaP){% else %}CRI v2.4 (Spectral Lab){% endif %}</div>
         <div>&copy; 2024 Dhatu Bodh</div>
         <div>All rights reserved.</div>
       </div>
@@ -294,12 +344,20 @@
     <div class="flex-1 flex flex-col min-w-0 bg-[#F8FAFC]">
       <!-- Mobile Navigation Sub-Bar (Screens < 768px) -->
       <div class="md:hidden bg-white border-b border-slate-200 px-4 py-2 flex items-center justify-around text-xs font-semibold text-slate-600 overflow-x-auto">
-        <a href="{% url 'home' %}" class="py-1 px-2 {% if current_section == 'dashboard' %}text-[#ED0007] border-b-2 border-[#ED0007]{% endif %}">Dashboard</a>
-        <a href="{% url 'analyzer_page' %}" class="py-1 px-2 {% if current_section == 'analyzer' %}text-[#ED0007] border-b-2 border-[#ED0007]{% endif %}">Analyze</a>
-        <a href="{% url 'history_page' %}" class="py-1 px-2 {% if current_section == 'history' %}text-[#ED0007] border-b-2 border-[#ED0007]{% endif %}">History</a>
-        <a href="{% url 'knowledge_page' %}" class="py-1 px-2 {% if current_section == 'knowledge' %}text-[#ED0007] border-b-2 border-[#ED0007]{% endif %}">Knowledge</a>
-        <a href="{% url 'reports_page' %}" class="py-1 px-2 {% if current_section == 'reports' %}text-[#ED0007] border-b-2 border-[#ED0007]{% endif %}">Reports</a>
-        <a href="{% url 'settings_page' %}" class="py-1 px-2 {% if current_section == 'settings' %}text-[#ED0007] border-b-2 border-[#ED0007]{% endif %}">Settings</a>
+        {% if current_module == 'crin' %}
+          <a href="{% url 'crin:dashboard' %}" class="py-1 px-2 {% if current_section == 'crin_dashboard' %}text-teal-600 border-b-2 border-teal-600{% endif %}">CRIN Dashboard</a>
+          <a href="{% url 'crin:analyzer' %}" class="py-1 px-2 {% if current_section == 'crin_analyzer' %}text-teal-600 border-b-2 border-teal-600{% endif %}">Analyze</a>
+          <a href="{% url 'crin:history' %}" class="py-1 px-2 {% if current_section == 'crin_history' %}text-teal-600 border-b-2 border-teal-600{% endif %}">History</a>
+          <a href="{% url 'crin:knowledge' %}" class="py-1 px-2 {% if current_section == 'crin_knowledge' %}text-teal-600 border-b-2 border-teal-600{% endif %}">Knowledge</a>
+          <a href="{% url 'crin:reports' %}" class="py-1 px-2 {% if current_section == 'crin_reports' %}text-teal-600 border-b-2 border-teal-600{% endif %}">Reports</a>
+        {% else %}
+          <a href="{% url 'home' %}" class="py-1 px-2 {% if current_section == 'dashboard' %}text-[#ED0007] border-b-2 border-[#ED0007]{% endif %}">Dashboard</a>
+          <a href="{% url 'analyzer_page' %}" class="py-1 px-2 {% if current_section == 'analyzer' %}text-[#ED0007] border-b-2 border-[#ED0007]{% endif %}">Analyze</a>
+          <a href="{% url 'history_page' %}" class="py-1 px-2 {% if current_section == 'history' %}text-[#ED0007] border-b-2 border-[#ED0007]{% endif %}">History</a>
+          <a href="{% url 'knowledge_page' %}" class="py-1 px-2 {% if current_section == 'knowledge' %}text-[#ED0007] border-b-2 border-[#ED0007]{% endif %}">Knowledge</a>
+          <a href="{% url 'reports_page' %}" class="py-1 px-2 {% if current_section == 'reports' %}text-[#ED0007] border-b-2 border-[#ED0007]{% endif %}">Reports</a>
+          <a href="{% url 'settings_page' %}" class="py-1 px-2 {% if current_section == 'settings' %}text-[#ED0007] border-b-2 border-[#ED0007]{% endif %}">Settings</a>
+        {% endif %}
       </div>
 
       <!-- Main Body Content Block with Fluid Smooth Page Transition -->

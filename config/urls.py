@@ -90,6 +90,10 @@ urlpatterns = [
     path('api/feedback', FeedbackAPIView.as_view(), name='api_feedback'),
 
     path('api/reports', ReportsAPIView.as_view(), name='api_reports'),
+    
+    # CRIN Workspace & REST APIs (Customer Rejection Investigation and Notification)
+    path('crin/', include('apps.crin.urls', namespace='crin')),
+    path('api/crin/', include('apps.crin.api_urls', namespace='crin_api')),
 ]
 
 if settings.DEBUG:
