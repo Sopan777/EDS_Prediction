@@ -7,8 +7,8 @@
 <div id="analyzer-container" class="space-y-6 pb-12">
 
   <!-- =========================================================================
-       WORKFLOW STEPPER HEADER (IDENTICAL TO CRI)
-       Upload → Extract → Validate → Injector Material → Predict Component → Review Evidence
+       WORKFLOW STEPPER HEADER
+       Upload → Extract → Validate → Material Family → Predict Component → Review Evidence
        ========================================================================= -->
   <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-xs scroll-reveal fluid-card">
     <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-100 pb-4 mb-4">
@@ -278,235 +278,545 @@
         background-color: #F8FAFC;
         border-color: #94A3B8;
       }
+      html.dark #spectral-ingestion-card.fluid-card:hover {
+        border-color: #384C6E;
+      }
+      html.dark .unit-toggle-group {
+        background-color: #0E1524 !important;
+        border-color: #273752 !important;
+      }
+      html.dark .unit-toggle-btn {
+        color: #94A3B8 !important;
+      }
+      html.dark .unit-toggle-btn:hover:not(.is-active) {
+        background-color: #182236 !important;
+        color: #F8FAFC !important;
+      }
+      html.dark .unit-toggle-btn.is-active {
+        background-color: rgba(37, 99, 235, 0.25) !important;
+        border-color: #3B82F6 !important;
+        color: #93C5FD !important;
+      }
+      html.dark .ingest-mode-switcher {
+        background-color: #0E1524 !important;
+        border-color: #273752 !important;
+      }
+      html.dark .ingest-mode-tab {
+        background-color: #0E1524 !important;
+        color: #94A3B8 !important;
+      }
+      html.dark .ingest-mode-tab + .ingest-mode-tab {
+        border-left-color: #273752 !important;
+      }
+      html.dark .ingest-mode-tab:hover:not(.is-active) {
+        background-color: #182236 !important;
+        color: #F8FAFC !important;
+      }
+      html.dark .ingest-mode-tab.is-active {
+        background-color: #1E3A8A !important;
+        color: #FFFFFF !important;
+      }
+      html.dark .eds-dropzone {
+        background-color: #0E1524 !important;
+        border-color: #273752 !important;
+      }
+      html.dark .eds-dropzone:hover,
+      html.dark .eds-dropzone.is-dragover {
+        border-color: #3B82F6 !important;
+        background-color: rgba(30, 58, 138, 0.2) !important;
+      }
+      html.dark .eds-choose-btn {
+        background-color: #182236 !important;
+        color: #F8FAFC !important;
+        border-color: #273752 !important;
+      }
+      html.dark .eds-choose-btn:hover {
+        background-color: #202D47 !important;
+        border-color: #384C6E !important;
+      }
+      html.dark .eds-format-footer,
+      html.dark .eds-conc-card,
+      html.dark .eds-el-chip:not(.is-selected) {
+        background-color: #182236 !important;
+        border-color: #273752 !important;
+        color: #F1F5F9 !important;
+      }
+      html.dark .eds-el-chip:hover:not(.is-selected) {
+        background-color: #202D47 !important;
+        border-color: #384C6E !important;
+      }
+      html.dark .eds-el-chip.is-selected {
+        background-color: rgba(37, 99, 235, 0.25) !important;
+        border-color: #3B82F6 !important;
+        color: #FFFFFF !important;
+      }
+      html.dark .eds-add-el-card {
+        background-color: #131A2A !important;
+        border-color: #273752 !important;
+        color: #CBD5E1 !important;
+      }
+      html.dark .eds-add-el-card:hover {
+        background-color: #182236 !important;
+        border-color: #384C6E !important;
+      }
     </style>
 
-    <!-- MAIN SINGLE-CARD: SPECTRAL INGESTION & ELEMENTAL MATRIX -->
-    <div id="spectral-ingestion-card" class="lg:col-span-8 bg-white border border-slate-200 rounded-xl p-6 shadow-xs space-y-6 scroll-reveal fluid-card">
-      <!-- Card Title & Mode Toggles -->
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-4">
+    <!-- Main Ingestion Panel (8 cols) — SINGLE SECTION WITH TWO MODES -->
+    <div id="spectral-ingestion-card" class="lg:col-span-8 bg-white border border-slate-200 rounded-xl p-6 shadow-xs space-y-5 fluid-card scroll-reveal">
+      <!-- Ingestion Header, Reference Preset & wt%/at% Toggle -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
         <div>
-          <div class="flex items-center gap-2">
-            <span class="w-2.5 h-2.5 rounded-full bg-[#ED0007]"></span>
-            <h2 class="text-base font-bold text-slate-900 tracking-tight">Spectral Ingestion &amp; Elemental wt%</h2>
+          <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+            <span class="material-symbols-outlined text-[20px] text-slate-700">description</span>
+            Spectral Ingestion &amp; Elemental wt%
+          </h2>
+          <p class="text-xs text-slate-500 mt-0.5">Enter elemental concentrations or upload spectrometer reports.</p>
+        </div>
+
+        <div class="flex items-center gap-2.5 flex-wrap">
+          <!-- Preset Selector -->
+          <select id="preset-selector" onchange="applyPreset(this.value)" class="text-xs rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-slate-800 focus:outline-none focus:border-slate-500 font-medium shadow-2xs min-w-[165px]">
+            <option value="">— Reference Preset —</option>
+            {% for p in presets %}
+              <option value="{{ p.id }}">{{ p.name }} ({{ p.grade }})</option>
+            {% endfor %}
+          </select>
+
+          <!-- wt% / at% Unit Toggle -->
+          <div class="unit-toggle-group">
+            <button type="button" id="unit-btn-wt" onclick="setConcentrationUnit('wt%')" class="unit-toggle-btn is-active">
+              wt%
+            </button>
+            <button type="button" id="unit-btn-at" onclick="setConcentrationUnit('at%')" class="unit-toggle-btn">
+              at%
+            </button>
           </div>
-          <p class="text-xs text-slate-500 mt-0.5">
-            Ingest EDAX report (.pdf, .docx, .doc, .xlsx, .xls) or enter spectrum points manually.
+        </div>
+      </div>
+
+      <!-- Full-Width Two-Mode Switcher: [ Drag & Drop File ] [ Manual Elements ] -->
+      <div class="ingest-mode-switcher">
+        <button type="button" id="tab-btn-upload" onclick="switchIngestTab('upload')" class="ingest-mode-tab is-active">
+          <span class="material-symbols-outlined text-[16px]">upload</span>
+          <span>Drag &amp; Drop File</span>
+        </button>
+        <button type="button" id="tab-btn-manual" onclick="switchIngestTab('manual')" class="ingest-mode-tab">
+          <span class="material-symbols-outlined text-[16px]">grid_on</span>
+          <span>Manual Elements</span>
+        </button>
+      </div>
+
+      <!-- ===================================================================
+           MODE 1: DRAG & DROP FILE (DEFAULT ON PAGE LOAD)
+           =================================================================== -->
+      <div id="section-file-upload">
+        <div id="drop-zone" onclick="document.getElementById('eds-file-input').click()" class="eds-dropzone">
+          <input type="file" id="eds-file-input" accept=".pdf,.docx,.doc,.xlsx,.xls,.csv,.json" class="hidden" onchange="handleFileSelected(this.files[0])">
+
+          <div class="py-2">
+            <div class="flex items-center justify-center text-slate-500 mb-2">
+              <span class="material-symbols-outlined text-[34px]">cloud_upload</span>
+            </div>
+            <p id="upload-status-text" class="text-sm font-bold text-slate-900">
+              Drag and drop EDS file here
+            </p>
+            <p id="upload-substatus-text" class="text-xs text-slate-500 mt-1">
+              Supports Material Analysis Reports (.pdf, .docx, .doc) and Excel files (.xlsx, .xls). Max size 25 MB.
+            </p>
+            <div class="mt-3.5">
+              <button type="button" onclick="event.stopPropagation(); document.getElementById('eds-file-input').click();" class="eds-choose-btn">
+                <span class="material-symbols-outlined text-[15px] text-slate-600">description</span>
+                <span>Choose File</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Extracted Composition Preview Banner (Appears when file is uploaded) -->
+          <div id="file-extracted-preview" onclick="event.stopPropagation();" class="hidden mt-3 mb-2 p-3.5 rounded-lg bg-emerald-50/95 border border-emerald-200 text-left">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-emerald-200/70">
+              <div class="flex items-center gap-2">
+                <span class="material-symbols-outlined text-[18px] text-emerald-600">check_circle</span>
+                <span id="extracted-file-title" class="text-xs font-bold text-slate-900">Extracted EDS Spectra</span>
+              </div>
+              <div class="flex flex-wrap items-center gap-2.5">
+                <button type="button" onclick="switchIngestTab('manual')" class="px-2.5 py-1 rounded-md border border-blue-200 bg-white text-[11px] font-bold text-blue-700 hover:bg-blue-50 flex items-center gap-1">
+                  <span class="material-symbols-outlined text-[14px]">edit</span>
+                  <span>Inspect / Edit Elements</span>
+                </button>
+                <button type="button" onclick="triggerPrediction(true)" class="px-3 py-1 rounded-md bg-[#ED0007] hover:bg-[#C90006] text-white text-[11px] font-bold flex items-center gap-1 shadow-2xs">
+                  <span class="material-symbols-outlined text-[14px]">play_arrow</span>
+                  <span>Start Prediction (All Spectra)</span>
+                </button>
+              </div>
+            </div>
+            <div id="extracted-elements-badges" class="space-y-1.5 mt-2.5 max-h-56 overflow-y-auto"></div>
+          </div>
+
+          <!-- Allowed Format Footer Box -->
+          <div onclick="event.stopPropagation();" class="eds-format-footer">
+            <div class="flex items-start gap-2.5">
+              <span class="material-symbols-outlined text-[18px] text-slate-500 mt-0.5">description</span>
+              <div class="text-xs text-slate-600">
+                <div class="font-bold text-slate-800">Allowed format:</div>
+                <ul class="list-disc list-inside text-[11.5px] text-slate-600 mt-0.5 space-y-0.5">
+                  <li>CRIN Investigation Reports (<strong>.doc, .docx, .pdf</strong>) &mdash; auto-detects all spectrum tables, particle location &amp; case ref</li>
+                  <li>Excel workbooks (<strong>.xlsx, .xls</strong>) &mdash; imports elemental concentration tables automatically</li>
+                </ul>
+              </div>
+            </div>
+            <div class="sm:border-l sm:border-slate-300 sm:pl-6 sm:pr-4 shrink-0">
+              <a href="{% url 'api_template_excel' %}" download="CRIN_EDS_Template.xlsx" class="group flex items-center gap-2 text-left">
+                <span class="material-symbols-outlined text-[20px] text-blue-600">download</span>
+                <div>
+                  <div class="text-xs font-bold text-blue-600 group-hover:underline">Download Template</div>
+                  <div class="text-[11px] text-slate-500">Get standard Excel template</div>
+                </div>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===================================================================
+           MODE 2: MANUAL ELEMENTS (REPLACES UPLOAD AREA IN THE SAME CARD)
+           =================================================================== -->
+      <div id="section-manual-elements" class="hidden space-y-5">
+
+        <!-- Step 1: Select elements from the available dataset list -->
+        <div class="space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="eds-step-circle">1</span>
+              <span class="text-xs font-bold text-slate-900">Select elements from the available list</span>
+            </div>
+          </div>
+
+          <!-- Search Element & Clear All Row -->
+          <div class="flex items-center gap-2">
+            <div class="relative flex-1">
+              <span class="material-symbols-outlined text-[16px] text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none">search</span>
+              <input type="text" id="element-search-input" oninput="filterSelectableElements(this.value)" placeholder="Search element (e.g., Fe, Cr, Ni, Mn, Mo, S)" class="w-full bg-slate-50/60 border border-slate-200 rounded-lg pl-9 pr-3 py-2 text-xs text-slate-900 focus:outline-none focus:bg-white focus:border-slate-400">
+            </div>
+            <button type="button" onclick="clearAllSelectedElements()" class="px-3 py-2 text-xs font-semibold rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 flex items-center gap-1.5 shrink-0 transition-colors">
+              <span>Clear All</span>
+              <span class="text-slate-400 font-bold">&times;</span>
+            </button>
+          </div>
+
+          <!-- Dataset-Driven Selectable Elements Grid (Server-Side Initial + Dynamic JS) -->
+          <div id="selectable-elements-grid" class="eds-elements-grid">
+            {% for item in dataset_elements %}
+              {% if item.symbol == 'Fe' or item.symbol == 'Cr' or item.symbol == 'Mn' %}
+                <button type="button" onclick="toggleElementSelection('{{ item.symbol }}')" title="{{ item.name }} ({{ item.symbol }}) — Click to remove" class="eds-el-chip is-selected">
+                  <span>{{ item.symbol }}</span>
+                  <span class="eds-el-check">&#10003;</span>
+                </button>
+              {% else %}
+                <button type="button" onclick="toggleElementSelection('{{ item.symbol }}')" title="{{ item.name }} ({{ item.symbol }}) — Click to select" class="eds-el-chip">
+                  <span>{{ item.symbol }}</span>
+                </button>
+              {% endif %}
+            {% endfor %}
+          </div>
+        </div>
+
+        <!-- Step 2: Enter elemental concentration -->
+        <div class="space-y-3 pt-2 border-t border-slate-100">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="eds-step-circle">2</span>
+              <span class="text-xs font-bold text-slate-900">
+                Enter elemental concentration (<span id="concentration-unit-label">wt%</span>)
+              </span>
+            </div>
+
+            <!-- Multi-Spectrum Pooling Bar -->
+            <div class="flex items-center gap-2">
+              <div class="flex items-center gap-1 overflow-x-auto" id="spectrum-tabs-bar"></div>
+              <button type="button" onclick="addNewSpectrumTab()" class="px-2.5 py-1 text-[11px] font-semibold rounded-lg border border-slate-300 text-slate-700 bg-white hover:bg-slate-50 flex items-center gap-1 transition-colors">
+                <span class="material-symbols-outlined text-[14px]">add</span>
+                Add Spectrum
+              </button>
+              <button type="button" id="btn-delete-spectrum" onclick="removeCurrentSpectrumTab()" class="hidden px-2 py-1 text-[11px] font-semibold rounded-lg border border-rose-200 text-rose-600 hover:bg-rose-50 transition-colors" title="Delete current spectrum">
+                <span class="material-symbols-outlined text-[14px]">delete</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Selected Elements Concentration Inputs Grid -->
+          <div id="selected-elements-inputs-grid" class="eds-conc-grid">
+            <!-- Fe (initial) -->
+            <div class="eds-conc-card">
+              <div class="flex items-center justify-between mb-1.5">
+                <label class="text-xs font-bold text-slate-800">Fe</label>
+                <div class="flex items-center gap-1.5">
+                  <button type="button" onclick="autoBalanceFe()" class="text-[10px] font-bold text-[#ED0007] hover:underline">Balance</button>
+                  <button type="button" onclick="removeSelectedElement('Fe')" class="text-xs text-slate-400 hover:text-rose-600 font-bold leading-none">&times;</button>
+                </div>
+              </div>
+              <input type="text" id="input-el-Fe" value="Bal." placeholder="Bal." onchange="updateElementConcentration('Fe', this.value)" class="w-full bg-white border border-slate-300 rounded-md px-2.5 py-1.5 text-right font-mono-code text-sm font-bold text-slate-900 focus:outline-none focus:border-slate-600">
+            </div>
+
+            <!-- Cr (initial) -->
+            <div class="eds-conc-card">
+              <div class="flex items-center justify-between mb-1.5">
+                <label class="text-xs font-bold text-slate-800">Cr</label>
+                <button type="button" onclick="removeSelectedElement('Cr')" class="text-xs text-slate-400 hover:text-rose-600 font-bold leading-none">&times;</button>
+              </div>
+              <input type="number" step="0.01" min="0" max="100" id="input-el-Cr" value="0" placeholder="0" onchange="updateElementConcentration('Cr', this.value)" class="w-full bg-white border border-slate-300 rounded-md px-2.5 py-1.5 text-right font-mono-code text-sm font-semibold text-slate-900 focus:outline-none focus:border-slate-600">
+            </div>
+
+            <!-- Mn (initial) -->
+            <div class="eds-conc-card">
+              <div class="flex items-center justify-between mb-1.5">
+                <label class="text-xs font-bold text-slate-800">Mn</label>
+                <button type="button" onclick="removeSelectedElement('Mn')" class="text-xs text-slate-400 hover:text-rose-600 font-bold leading-none">&times;</button>
+              </div>
+              <input type="number" step="0.01" min="0" max="100" id="input-el-Mn" value="0" placeholder="0" onchange="updateElementConcentration('Mn', this.value)" class="w-full bg-white border border-slate-300 rounded-md px-2.5 py-1.5 text-right font-mono-code text-sm font-semibold text-slate-900 focus:outline-none focus:border-slate-600">
+            </div>
+
+            <!-- + Add Element Card -->
+            <button type="button" onclick="focusElementSearch()" class="eds-add-el-card">
+              <span class="material-symbols-outlined text-[18px] text-slate-500">add_circle</span>
+              <span>Add Element</span>
+            </button>
+          </div>
+
+          <!-- Footer Row: Quick Add Hint & Auto-balance Fe -->
+          <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+            <button type="button" onclick="focusElementSearch()" class="text-xs font-semibold text-[#ED0007] hover:underline flex items-center gap-1 text-left">
+              <span class="material-symbols-outlined text-[16px]">add_circle</span>
+              <span id="unselected-elements-hint">Add Element (Mo, S, Si, C, Ni, Cu, W, V, ...)</span>
+            </button>
+
+            <button type="button" onclick="autoBalanceFe()" class="text-xs font-semibold text-blue-700 hover:underline flex items-center gap-1">
+              <span class="material-symbols-outlined text-[15px]">balance</span>
+              <span>Auto-balance Fe</span>
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Metadata & Single-Click Action (4 cols) -->
+    <div class="lg:col-span-4 space-y-6">
+      <div class="bg-white border border-slate-200 rounded-xl p-6 shadow-xs space-y-4 fluid-card scroll-reveal">
+        <h3 class="text-xs font-bold text-slate-900 uppercase tracking-wider">Specimen Metadata</h3>
+        
+        <!-- Declared Material Field -->
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">
+            Declared Material (Optional)
+          </label>
+          <input type="text" id="input-declared-material" placeholder="e.g. 16MnCrS5, ETG 100, 100Cr6, S6-5-2..." class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-900 focus:outline-none focus:border-slate-600">
+          <p class="text-[11px] text-slate-500 mt-1 leading-relaxed">
+            Enables automated metallurgical conflict detection against measured EDS chemistry.
           </p>
         </div>
 
-        <!-- Concentration Unit Toggle (wt% vs at%) -->
-        <div class="flex items-center gap-2 shrink-0">
-          <span class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Units:</span>
-          <div class="unit-toggle-group">
-            <button type="button" onclick="setConcentrationUnit('wt%')" id="unit-btn-wt" class="unit-toggle-btn is-active" title="Weight Percentage (wt%)">
-              wt% (Standard)
-            </button>
-            <button type="button" onclick="setConcentrationUnit('at%')" id="unit-btn-at" class="unit-toggle-btn" title="Atomic Percentage (at%)">
-              at% (Atomic)
-            </button>
+        <div class="p-3 bg-slate-50 border border-slate-200 rounded-lg text-xs text-slate-600 space-y-1.5">
+          <div class="font-semibold text-slate-800 flex items-center gap-1">
+            <span class="material-symbols-outlined text-[16px] text-slate-600">verified</span>
+            ASTM E1508 / ISO 22309 Standards
           </div>
+          <p>
+            Alloy normalization excludes light elements (C, O, N, F, Ca). Fe balance automatically computes remainder.
+          </p>
         </div>
-      </div>
 
-      <!-- Mode Switcher Tabs (File vs Manual) -->
-      <div class="ingest-mode-switcher">
-        <button type="button" onclick="switchIngestTab('upload')" id="tab-btn-upload" class="ingest-mode-tab is-active">
-          <span class="material-symbols-outlined text-[18px]">upload_file</span>
-          <span>Document Upload (PDF / DOCX / DOC / Excel)</span>
-        </button>
-        <button type="button" onclick="switchIngestTab('manual')" id="tab-btn-manual" class="ingest-mode-tab">
-          <span class="material-symbols-outlined text-[18px]">tune</span>
-          <span>Direct Composition (Manual Entry)</span>
+        <!-- Single-Click Action Button (Bosch Red) -->
+        <button id="btn-predict-family" onclick="triggerPrediction()" class="w-full py-3 px-4 rounded-lg bg-[#ED0007] hover:bg-[#C90006] text-white font-bold text-sm tracking-wide transition-all shadow-md flex items-center justify-center gap-2 group btn-bosch-primary">
+          <span class="material-symbols-outlined text-[18px]">search_check</span>
+          <span id="predict-btn-text">Analyze CRIN Spectrum</span>
+          <span id="predict-btn-spinner" class="hidden w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
+          <span class="material-symbols-outlined text-[16px] group-hover:translate-x-1 transition-transform">arrow_forward</span>
         </button>
       </div>
 
-      <!-- MODE 1: FILE DRAG & DROP ZONE -->
-      <div id="section-file-upload" class="space-y-4">
-        <div id="eds-dropzone" class="eds-dropzone" onclick="triggerFileInput()">
-          <input type="file" id="eds-file-input" class="hidden" accept=".pdf,.docx,.doc,.xlsx,.xls,.csv,.json" onchange="handleFileSelected(this.files[0])">
-          <div class="w-12 h-12 mx-auto rounded-full bg-blue-50 border border-blue-200 flex items-center justify-center text-blue-600 mb-3 pointer-events-none">
-            <span class="material-symbols-outlined text-[28px]">cloud_upload</span>
-          </div>
-          <div class="space-y-1">
-            <p id="upload-status-text" class="text-sm font-bold text-slate-800">
-              Drag and drop CRIN investigation report file here
-            </p>
-            <p id="upload-substatus-text" class="text-xs text-slate-500">
-              Supports Word (.doc, .docx), PDF (.pdf), Excel (.xlsx, .xls), CSV (.csv), JSON. Max 25 MB.
-            </p>
-          </div>
-          <div class="mt-4">
-            <button type="button" class="eds-choose-btn pointer-events-auto" onclick="event.stopPropagation(); triggerFileInput()">
-              <span class="material-symbols-outlined text-[16px] text-blue-600">folder_open</span>
-              <span>Browse File</span>
-            </button>
-          </div>
-
-          <!-- Format Guide Footer -->
-          <div class="eds-format-footer" onclick="event.stopPropagation()">
-            <div class="flex items-center gap-2">
-              <span class="eds-step-circle">1</span>
-              <div>
-                <span class="text-xs font-bold text-slate-800 block">SEM/EDAX Reports (.doc, .docx, .pdf)</span>
-                <span class="text-[11px] text-slate-500">Auto-detects all spectrum tables, particle location &amp; case details.</span>
-              </div>
-            </div>
-            <div class="flex items-center gap-2">
-              <span class="eds-step-circle">2</span>
-              <div>
-                <span class="text-xs font-bold text-slate-800 block">Excel Workbooks (.xlsx, .xls)</span>
-                <span class="text-[11px] text-slate-500">Imports columns with element names (Fe, Cr, Mn, etc.) automatically.</span>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Extracted File Preview Box -->
-        <div id="file-extracted-preview" class="hidden p-4 rounded-lg bg-emerald-50/70 border border-emerald-200 text-xs space-y-3">
-          <div class="flex items-center justify-between border-b border-emerald-200/60 pb-2">
-            <span class="font-bold text-emerald-900 flex items-center gap-1.5" id="extracted-file-title">
-              <span class="material-symbols-outlined text-[18px] text-emerald-700">check_circle</span>
-              Report Tables Extracted Successfully
-            </span>
-            <button type="button" onclick="triggerPrediction(true)" class="px-3 py-1 bg-emerald-700 hover:bg-emerald-800 text-white font-bold rounded text-xs transition-colors shadow-xs flex items-center gap-1">
-              <span>Start Prediction (All Spectra)</span>
-              <span class="material-symbols-outlined text-[14px]">arrow_forward</span>
-            </button>
-          </div>
-          <div id="extracted-elements-badges" class="space-y-1.5 max-h-56 overflow-y-auto pr-1"></div>
-        </div>
+      <!-- Guidelines Card -->
+      <div class="bg-white border border-slate-200 rounded-xl p-5 text-xs text-slate-600 space-y-2 fluid-card">
+        <div class="font-bold text-slate-900 uppercase tracking-wider text-[11px]">CRIN Analysis Guidelines</div>
+        <ul class="list-disc list-inside space-y-1 text-slate-500">
+          <li>For multi-point particles, use <strong>Add Spectrum</strong> to pool readings.</li>
+          <li>16MnCrS5 steels (Magnet Sleeve &amp; Armature Plate): particle location determines line source.</li>
+          <li>Bearing steels (Valve Piece / 100Cr6): look for ~1.5% Cr with remainder Fe.</li>
+          <li>High-speed tools (Nozzle Needle): look for W, Mo, and V signatures.</li>
+        </ul>
       </div>
+    </div>
+  </div>
 
-      <!-- MODE 2: MANUAL COMPOSITION TABLE -->
-      <div id="section-manual-elements" class="hidden space-y-5">
-        <!-- Preset Dropdown Selector & Quick Buttons -->
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-lg bg-slate-50 border border-slate-200">
-          <div class="flex items-center gap-2">
-            <span class="material-symbols-outlined text-[18px] text-slate-600">bookmark</span>
-            <div>
-              <span class="text-xs font-bold text-slate-800 block">CRIN Material Preset:</span>
-              <span class="text-[11px] text-slate-500">Populate standard injector component compositions instantly</span>
-            </div>
-          </div>
-          <div class="flex items-center gap-2 shrink-0">
-            <select id="preset-selector" onchange="applyPreset(this.value)" class="text-xs px-3 py-1.5 rounded-md border border-slate-300 bg-white text-slate-800 font-medium focus:ring-1 focus:ring-blue-500">
-              <option value="">— Select CRIN Preset —</option>
-              {% for p in presets %}
-                <option value="{{ p.id }}">{{ p.name }} ({{ p.grade }})</option>
-              {% endfor %}
-            </select>
-          </div>
-        </div>
+  <!-- AWAITING ANALYSIS STATE -->
+  <div id="awaiting-analysis-card" class="bg-white border border-slate-200 rounded-xl p-12 text-center shadow-xs fluid-card scroll-reveal">
+    <div class="w-14 h-14 mx-auto rounded-full bg-slate-100 flex items-center justify-center text-slate-500 mb-3">
+      <span class="material-symbols-outlined text-[28px]">biotech</span>
+    </div>
+    <h3 class="text-base font-bold text-slate-800">No Spectrum Analyzed Yet</h3>
+    <p class="text-xs text-slate-500 max-w-md mx-auto mt-1">
+      Enter elemental composition wt% or upload an EDS report above, then select <strong>Analyze CRIN Spectrum</strong>.
+    </p>
+  </div>
 
-        <!-- Spectra Tabs & Multi-Spectrum Controls -->
-        <div class="flex items-center justify-between border-b border-slate-200 pb-2">
-          <div class="flex items-center gap-2 overflow-x-auto" id="spectra-tab-bar"></div>
-          <div class="flex items-center gap-2 shrink-0">
-            <button type="button" onclick="addNewSpectrumTab()" class="px-2.5 py-1 text-xs font-semibold rounded border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 flex items-center gap-1">
-              <span class="material-symbols-outlined text-[14px]">add</span>
-              <span>Add Spectrum</span>
-            </button>
-            <button type="button" onclick="duplicateCurrentSpectrum()" class="px-2.5 py-1 text-xs font-semibold rounded border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 flex items-center gap-1">
-              <span class="material-symbols-outlined text-[14px]">content_copy</span>
-              <span>Duplicate</span>
-            </button>
-          </div>
-        </div>
+  <!-- =========================================================================
+       RESULTS SECTION (DOMINANT PRIMARY IDENTIFIED COMPONENT MATCHING SECTION 10)
+       ========================================================================= -->
+  <div id="analysis-results-card" class="hidden space-y-6 page-transition">
 
-        <!-- Element Selector Matrix -->
+    <!-- 1. DOMINANT HERO IDENTIFIED COMPONENT CARD -->
+    <div id="top-predicted-component-card" class="bg-white border-2 border-slate-900 rounded-xl p-7 shadow-sm border-l-8 border-l-[#ED0007] fluid-card">
+      <div class="flex flex-col md:flex-row md:items-start justify-between gap-6">
         <div class="space-y-2">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-bold text-slate-700 uppercase tracking-wider">Supported Dataset Elements:</span>
-            <span class="text-[11px] text-slate-500">Click to add/remove element from spectrum</span>
-          </div>
-          <div id="eds-elements-chips-grid" class="eds-elements-grid"></div>
-        </div>
-
-        <!-- Concentration Input Grid -->
-        <div class="space-y-3 pt-2">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-bold text-slate-700 uppercase tracking-wider">
-              Selected Concentrations (<span id="active-unit-label">wt%</span>):
+          <!-- Primary Uppercase Super-Heading -->
+          <div class="flex items-center gap-2.5">
+            <span class="w-2.5 h-2.5 rounded-full bg-[#ED0007]"></span>
+            <span class="text-xs font-black uppercase tracking-[0.2em] text-[#ED0007]">
+              IDENTIFIED INJECTOR COMPONENT
             </span>
-            <div class="flex items-center gap-3">
-              <button type="button" onclick="autoBalanceIronCurrentSpectrum()" class="text-xs font-semibold text-blue-600 hover:text-blue-800 flex items-center gap-1">
-                <span class="material-symbols-outlined text-[14px]">balance</span>
-                <span>Auto-Balance Fe</span>
-              </button>
-              <button type="button" onclick="clearCurrentSpectrum()" class="text-xs font-semibold text-rose-600 hover:text-rose-800">
-                Clear Spectrum
-              </button>
-            </div>
+            <span id="top-comp-quality-badge" class="px-2 py-0.5 rounded text-[11px] font-mono-code font-bold bg-slate-100 text-slate-700 border border-slate-200">
+              HIGH Quality
+            </span>
           </div>
-          <div id="eds-concentration-inputs-grid" class="eds-conc-grid"></div>
+
+          <!-- Component Name -->
+          <h2 id="top-comp-name" class="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight leading-tight">
+            Magnet Sleeve
+          </h2>
+
+          <!-- Material Family & Subtitle -->
+          <div class="text-sm font-semibold text-slate-700 flex flex-wrap items-center gap-2 pt-1">
+            <span>Material Specification:</span>
+            <span id="result-material-title" class="font-bold text-slate-900">16MnCrS5</span>
+            <span id="result-family-code-badge" class="text-xs font-mono-code font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-700">CRIN</span>
+            <span id="result-grade-hint" class="text-xs text-slate-500 font-normal">Grade hint: 16MnCrS5</span>
+          </div>
+
+          <!-- Notes -->
+          <p id="top-comp-notes" class="text-xs text-slate-600 leading-relaxed pt-1 max-w-2xl">
+            Closest standardized statistical distance fit against historical CRIN reference fingerprints.
+          </p>
         </div>
 
-        <!-- Real-Time Sum & Normalization Bar -->
-        <div class="p-3.5 rounded-lg bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
-          <div class="flex items-center gap-3">
-            <span class="font-bold text-slate-700">Total Measured:</span>
-            <span id="active-spectrum-sum" class="font-mono-code font-bold text-slate-900 text-sm">100.00%</span>
-            <span id="active-spectrum-status-badge" class="px-2 py-0.5 rounded text-[10.5px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">Balanced</span>
+        <!-- Confidence / Match Score Box -->
+        <div class="flex items-center gap-4 bg-slate-50 border border-slate-200 rounded-xl p-5 shrink-0 self-start">
+          <div class="text-right">
+            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Confidence Score</div>
+            <div id="gauge-pct-text" class="text-4xl font-black text-slate-900 font-mono-code">97%</div>
+            <div id="result-duration" class="text-[10.5px] font-mono-code text-slate-400 mt-0.5">0.02s elapsed</div>
           </div>
-          <div class="text-[11px] text-slate-500">
-            Alloy metal basis: <span id="active-metal-basis-sum" class="font-mono-code font-bold text-slate-800">100.00%</span> (Excludes non-metals)
+          <div class="w-12 h-12 rounded-full border-4 border-slate-200 border-t-[#ED0007] flex items-center justify-center">
+            <span class="material-symbols-outlined text-[20px] text-slate-700">grade</span>
           </div>
         </div>
       </div>
 
-      <!-- Action Buttons Row -->
-      <div class="pt-4 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">Declared / Suspected Material (Optional):</label>
-          <input type="text" id="input-declared-material" placeholder="e.g. 16MnCrS5, ETG 100, 100Cr6, S6-5-2..." class="w-full sm:w-80 text-xs px-3 py-1.5 rounded-md border border-slate-300 bg-white text-slate-800 focus:ring-1 focus:ring-blue-500">
-        </div>
-
-        <div class="flex items-center gap-2.5 self-end sm:self-auto">
-          <button type="button" id="btn-predict-family" onclick="triggerPrediction(true)" class="btn-bosch-primary px-6 py-2.5 rounded-lg text-xs font-bold flex items-center gap-2 shadow-sm">
-            <span id="predict-btn-spinner" class="hidden material-symbols-outlined text-[16px] animate-spin">refresh</span>
-            <span id="predict-btn-text">Analyze CRIN Spectrum</span>
-            <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
-          </button>
+      <!-- Supporting Evidence Metadata Row -->
+      <div class="mt-6 pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-4">
+        <div class="flex flex-wrap items-center gap-3 text-xs font-mono-code text-slate-700">
+          <span id="top-comp-evidence" class="px-2.5 py-1 rounded-md bg-slate-100 border border-slate-200">
+            Evidence: 100%
+          </span>
+          <span id="top-comp-matched-elements" class="px-2.5 py-1 rounded-md bg-slate-100 border border-slate-200">
+            Matched Elements: Fe, Cr, Mn, Mo, S
+          </span>
+          <span id="result-pooled-badge" class="hidden px-2.5 py-1 rounded-md bg-blue-100 text-blue-800 border border-blue-200">
+            <span id="result-pooled-count">2 SPECTRA POOLED</span>
+          </span>
+          <span id="result-decision-badge" class="px-2.5 py-1 rounded-md font-bold uppercase bg-emerald-100 text-emerald-800 border border-emerald-200">
+            IDENTIFIED
+          </span>
         </div>
       </div>
     </div>
 
-    <!-- RIGHT COLUMN: REFERENCE CRIN INJECTOR ALLOY LIBRARY OVERLAY -->
-    <div class="lg:col-span-4 bg-white border border-slate-200 rounded-xl p-6 shadow-xs flex flex-col justify-between scroll-reveal fluid-card">
-      <div>
-        <div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
-          <div class="flex items-center gap-2">
-            <span class="material-symbols-outlined text-[18px] text-slate-700">library_books</span>
-            <h3 class="text-sm font-bold text-slate-900">Direct Injector Components (12)</h3>
+    <!-- 1B. PROBABLE NaP LINE SOURCE CARD -->
+    <div id="probable-indirect-source-card" class="bg-white border border-indigo-200 rounded-xl p-6 shadow-xs border-l-8 border-l-indigo-600 space-y-4 fluid-card">
+      <div class="flex flex-col md:flex-row md:items-start justify-between gap-4">
+        <div class="space-y-1.5">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-indigo-600"></span>
+            <span class="text-xs font-black uppercase tracking-[0.18em] text-indigo-700">
+              Probable NaP Production Line Source
+            </span>
+            <span id="indirect-source-family-badge" class="px-2 py-0.5 rounded text-[11px] font-mono-code font-bold bg-indigo-50 text-indigo-800 border border-indigo-200">
+              NaP Station
+            </span>
           </div>
-          <a href="{% url 'crin:knowledge' %}" class="text-xs text-slate-500 hover:text-[#ED0007] font-semibold">View All</a>
-        </div>
-
-        <p class="text-xs text-slate-500 mb-3">
-          Reference components and metallurgical grades from NaP CRIN investigations:
-        </p>
-
-        <div class="space-y-2 text-xs max-h-[380px] overflow-y-auto pr-1">
-          {% for f in families %}
-            <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200 hover:border-slate-300 transition-colors">
-              <div class="flex items-center justify-between gap-1">
-                <span class="font-bold text-slate-900">{{ f.label }}</span>
-                <span class="px-1.5 py-0.5 rounded bg-slate-200 text-slate-700 font-mono-code text-[10px] font-bold">{{ f.grade_hint }}</span>
-              </div>
-              <div class="text-[11px] text-slate-500 mt-1 flex items-center justify-between">
-                <span>Discriminators: {{ f.discriminator_elements|join:", "|default:"Fe, Cr, Mn" }}</span>
-                <span class="font-mono-code font-semibold text-slate-700">{{ f.sample_count }} spectra</span>
-              </div>
-            </div>
-          {% endfor %}
+          <h3 id="indirect-source-name" class="text-2xl font-bold text-slate-900 tracking-tight">
+            Station 20.1 / 10.1 (Body Holding Position &amp; Assembly WPC)
+          </h3>
+          <p id="indirect-source-location" class="text-xs text-slate-500 font-mono-code">
+            Location: at Nozzle Seat
+          </p>
         </div>
       </div>
+    </div>
 
-      <div class="pt-4 border-t border-slate-100 mt-4 text-center">
-        <a href="{% url 'crin:knowledge' %}" class="text-xs font-semibold text-blue-600 hover:underline inline-flex items-center gap-1">
-          <span>Explore NaP Production Stations</span>
-          <span class="material-symbols-outlined text-[14px]">arrow_forward</span>
-        </a>
+    <!-- 2. ELEMENTAL COMPOSITION & COMPARISON TABLE -->
+    <div class="bg-white border border-slate-200 rounded-xl p-6 shadow-xs space-y-4">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+        <div class="flex items-center gap-2">
+          <span class="material-symbols-outlined text-[20px] text-slate-700">tune</span>
+          <h3 class="text-sm font-bold text-slate-900 uppercase tracking-wider">Elemental Composition &amp; Normalization</h3>
+        </div>
+        <span class="text-xs text-slate-500 font-mono-code">Metal-Basis Normalized (wt%)</span>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead>
+            <tr class="border-b border-slate-200 bg-slate-50 text-slate-600 font-bold uppercase tracking-wider text-[11px]">
+              <th class="py-2.5 px-4">Element</th>
+              <th class="py-2.5 px-4 text-right">Measured Raw</th>
+              <th class="py-2.5 px-4 text-right">Normalized (Metal-Basis)</th>
+              <th class="py-2.5 px-4 text-right">Reference Median</th>
+              <th class="py-2.5 px-4 text-right">Q1 &ndash; Q3 Band</th>
+              <th class="py-2.5 px-4 text-right">Status</th>
+            </tr>
+          </thead>
+          <tbody id="composition-table-body" class="divide-y divide-slate-100 font-mono-code">
+            <!-- Rendered dynamically -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 4. ALTERNATIVE CANDIDATES TABLE -->
+    <div class="bg-white border border-slate-200 rounded-xl p-6 shadow-xs space-y-4">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+        <div class="flex items-center gap-2">
+          <span class="material-symbols-outlined text-[20px] text-slate-700">format_list_numbered</span>
+          <h3 class="text-sm font-bold text-slate-900 uppercase tracking-wider">Alternative Candidate Components</h3>
+        </div>
+        <span class="text-xs text-slate-500">Ranked by standardized distance</span>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead>
+            <tr class="border-b border-slate-200 bg-slate-50 text-slate-600 font-bold uppercase tracking-wider text-[11px]">
+              <th class="py-2.5 px-4">Rank</th>
+              <th class="py-2.5 px-4">Component Name</th>
+              <th class="py-2.5 px-4">Material Grade</th>
+              <th class="py-2.5 px-4 text-right">Compatibility</th>
+              <th class="py-2.5 px-4">Key Notes</th>
+            </tr>
+          </thead>
+          <tbody id="candidates-table-body" class="divide-y divide-slate-100">
+            <!-- Rendered dynamically -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 5. WARNINGS & CONFLICTS ALERT -->
+    <div id="warnings-conflicts-card" class="hidden bg-white border border-rose-200 rounded-xl p-6 shadow-xs border-l-4 border-l-rose-500">
+      <div class="flex items-center gap-2 pb-3 mb-3 border-b border-rose-100 text-rose-800">
+        <span class="material-symbols-outlined text-[20px]">warning</span>
+        <h3 class="text-sm font-bold uppercase tracking-wider">Metallurgical Warnings &amp; Discrepancies</h3>
+      </div>
+      <div id="warnings-list" class="space-y-2 text-xs text-slate-700">
+        <!-- Rendered dynamically -->
       </div>
     </div>
 
@@ -514,18 +824,17 @@
 
 </div>
 
-<!-- Configure JavaScript endpoints for CRIN mode -->
+<!-- Inline Server State -->
 <script>
-  window.DATASET_ELEMENTS = {{ dataset_elements_json|safe }};
+  window.EXTRACT_API_URL = "{% url 'crin_api:api_crin_extract' %}";
+  window.ANALYZE_API_URL = "{% url 'crin_api:api_crin_analyze' %}";
+  window.RESULTS_PAGE_URL = "{% url 'crin:results' %}";
+  window.STORAGE_PREDICTION_KEY = "dhatu_bodh_crin_prediction_result";
   window.PRESETS_DATA = {{ presets_json|safe }};
-  window.EXTRACT_API_URL = '{% url "crin_api:api_crin_extract" %}';
-  window.ANALYZE_API_URL = '{% url "crin_api:api_crin_analyze" %}';
-  window.RESULTS_PAGE_URL = '{% url "crin:results" %}';
-  window.STORAGE_PREDICTION_KEY = 'CRIN_LATEST_PREDICTION';
-  window.CRIN_MODE = true;
+  window.DATASET_ELEMENTS = {{ dataset_elements_json|safe }};
 </script>
 {% endblock %}
 
 {% block extra_scripts %}
-<script src="{% static 'js/analyzer.js' %}?v=20261012_crin"></script>
+<script src="{% static 'js/analyzer.js' %}?v=20261012_v2"></script>
 {% endblock %}

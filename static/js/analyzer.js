@@ -226,6 +226,12 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 });
 
+function triggerFileInput() {
+  const fi = document.getElementById('eds-file-input');
+  if (fi) fi.click();
+}
+window.triggerFileInput = triggerFileInput;
+
 /* =========================================================================
    Manual Elements Mode: Dataset-Driven Element Grid & Concentration Inputs
    ========================================================================= */
