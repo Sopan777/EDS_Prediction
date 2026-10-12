@@ -1,60 +1,60 @@
 {% extends "base.html" %}
 {% load static %}
 
-{% block title %}CRIN Settings — Configuration & Preferences{% endblock %}
+{% block title %}CRIN Settings &mdash; Configuration &amp; Preferences | DHATU BODH{% endblock %}
 
 {% block content %}
-<div class="max-w-4xl mx-auto space-y-6">
+<div class="max-w-4xl mx-auto space-y-6 pb-12">
   <!-- Page Header -->
-  <div class="border-b border-slate-200 dark:border-slate-800 pb-4">
-    <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-teal-50 dark:bg-teal-950/60 border border-teal-200 dark:border-teal-800 text-teal-700 dark:text-teal-400 text-[11px] font-bold tracking-wide uppercase mb-1">
-      <span class="w-1.5 h-1.5 rounded-full bg-teal-500"></span>
-      CRIN Settings &bull; Configuration
+  <div class="bg-white border border-slate-200 rounded-xl p-6 shadow-xs scroll-reveal fluid-card">
+    <div class="flex items-center gap-2 mb-1">
+      <span class="w-2.5 h-2.5 rounded-full bg-[#ED0007]"></span>
+      <span class="text-[11px] font-bold uppercase tracking-[0.16em] text-slate-500">Workspace Isolation &bull; Engine Configuration</span>
     </div>
-    <h1 class="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight">
-      CRIN Module Settings & Preferences
+    <h1 class="text-2xl font-black text-slate-900 tracking-tight">
+      CRIN Module Settings &amp; Preferences
     </h1>
-    <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-      Configure CRIN-specific prediction thresholds, database status, and investigation parameters.
+    <p class="text-xs text-slate-500 mt-0.5">
+      Configure CRIN-specific prediction thresholds, database connection status, and investigation parameters.
     </p>
   </div>
 
-  <div class="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs space-y-6">
-    <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-4">
+  <div class="bg-white border border-slate-200 rounded-xl p-6 shadow-xs space-y-6 fluid-card">
+    <div class="flex items-center justify-between border-b border-slate-100 pb-4">
       <div>
-        <h3 class="text-sm font-bold text-slate-900 dark:text-white">Database Isolation Status</h3>
-        <p class="text-xs text-slate-500">CRIN uses a dedicated SQLite database (<code class="font-mono-code font-bold text-teal-600 dark:text-teal-400">crin_lab.db</code>)</p>
+        <h3 class="text-sm font-bold text-slate-900">Database Isolation Status</h3>
+        <p class="text-xs text-slate-500">CRIN uses an independent SQLite database (<code class="font-mono-code font-bold text-slate-700">crin_lab.db</code>)</p>
       </div>
-      <span class="px-3 py-1 rounded-full text-xs font-bold uppercase bg-teal-50 text-teal-700 dark:bg-teal-950 dark:text-teal-300 border border-teal-200 dark:border-teal-800 flex items-center gap-1.5">
-        <span class="w-2 h-2 rounded-full bg-teal-500"></span>
-        <span>Active & Isolated</span>
+      <span class="px-3 py-1 rounded-full text-xs font-bold uppercase bg-emerald-50 text-emerald-800 border border-emerald-200 flex items-center gap-1.5">
+        <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
+        <span>Active &amp; Isolated</span>
       </span>
     </div>
 
-    <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-4">
+    <div class="flex items-center justify-between border-b border-slate-100 pb-4">
       <div>
-        <h3 class="text-sm font-bold text-slate-900 dark:text-white">Minimum Statistical Compatibility Threshold</h3>
+        <h3 class="text-sm font-bold text-slate-900">Minimum Statistical Compatibility Threshold</h3>
         <p class="text-xs text-slate-500">Matches below this value will be marked as INSUFFICIENT_DATA or UNKNOWN</p>
       </div>
-      <span class="text-xs font-mono-code font-bold px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white">
+      <span class="text-xs font-mono-code font-bold px-3 py-1.5 rounded-lg bg-slate-100 border border-slate-200 text-slate-900">
         40.0%
       </span>
     </div>
 
-    <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-4">
+    <div class="flex items-center justify-between border-b border-slate-100 pb-4">
       <div>
-        <h3 class="text-sm font-bold text-slate-900 dark:text-white">Ambiguity Detection (Magnet Sleeve &bull; Armature Plate)</h3>
+        <h3 class="text-sm font-bold text-slate-900">Ambiguity Resolution (Magnet Sleeve &bull; Armature Plate)</h3>
         <p class="text-xs text-slate-500">Detects metallurgical 16MnCrS5 overlap and marks candidate ambiguities automatically</p>
       </div>
-      <span class="text-xs font-bold text-teal-600 dark:text-teal-400">Enabled</span>
+      <span class="text-xs font-bold text-[#ED0007]">Enabled (Location-Gated)</span>
     </div>
 
     <div class="flex items-center justify-between">
       <div>
-        <h3 class="text-sm font-bold text-slate-900 dark:text-white">Baseline Detector Drift Clamping</h3>
+        <h3 class="text-sm font-bold text-slate-900">Baseline Detector Drift Clamping</h3>
         <p class="text-xs text-slate-500">Automatically clamps negative EDS values (e.g. P = -0.03 wt%) to 0.0 before scoring</p>
       </div>
-      <span class="text-xs font-bold text-teal-600 dark:text-teal-400">Enabled (0.0 Clamping)</span>
+      <span class="text-xs font-bold text-emerald-700">Enabled (0.0 Clamping)</span>
     </div>
   </div>
 </div>

@@ -717,7 +717,8 @@ async function saveAndRepredictSingleSpectrum(specIdx) {
   }
 
   try {
-    const res = await fetch('/api/predict-spectrum', {
+    const predictSpectrumUrl = window.PREDICT_SPECTRUM_API_URL || '/api/predict-spectrum';
+    const res = await fetch(predictSpectrumUrl, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',

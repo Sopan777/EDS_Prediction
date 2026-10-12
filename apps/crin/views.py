@@ -3,35 +3,111 @@ apps/crin/views.py
 ==================
 Full-stack Django template views for the CRIN workspace (Customer Rejection
 Investigation and Notification) at NaP.
+Designed with 100% visual and functional parity with the CRI system.
 """
 
 import json
 from django.shortcuts import render, redirect
 from django.http import HttpRequest, HttpResponse, Http404
 
-from apps.crin.models import CRINAnalysisHistory
+from apps.crin.models import CRINAnalysisHistory, CRINAuditLog
 from crin_engine.reference_loader import load_crin_components, load_crin_nap_stations
 from services.eds.extractor import get_dataset_supported_elements
 
+def get_crin_presets():
+    """Preset compositions for standard CRIN direct injector materials."""
+    return [
+        {
+            "id": "crin_magnet_sleeve",
+            "name": "Magnet Sleeve (16MnCrS5)",
+            "family_id": "MAGNET_SLEEVE",
+            "grade": "16MnCrS5",
+            "composition": {
+                "Fe": 93.5, "Cr": 1.08, "Mn": 0.88, "Mo": 0.22, "Si": 0.38, "S": 0.04, "C": 4.41, "O": 1.24
+            }
+        },
+        {
+            "id": "crin_dgv_bushing",
+            "name": "DGV Bushing (ETG 100)",
+            "family_id": "DGV_BUSHING",
+            "grade": "ETG 100",
+            "composition": {
+                "Fe": 88.5, "Mn": 1.45, "Si": 0.25, "C": 3.5, "O": 1.2
+            }
+        },
+        {
+            "id": "crin_valve_piece",
+            "name": "Valve Piece (100Cr6)",
+            "family_id": "VALVE_PIECE",
+            "grade": "100Cr6",
+            "composition": {
+                "Fe": 97.2, "Cr": 1.42, "Mn": 0.32, "Si": 0.28, "C": 0.95
+            }
+        },
+        {
+            "id": "crin_nozzle_needle",
+            "name": "Nozzle Needle (S6-5-2 M2 HSS)",
+            "family_id": "NOZZLE_NEEDLE",
+            "grade": "S6-5-2",
+            "composition": {
+                "Fe": 82.5, "W": 4.65, "Mo": 4.20, "V": 1.45, "Cr": 4.10, "C": 0.85
+            }
+        },
+        {
+            "id": "crin_injector_body",
+            "name": "Injector Body (42CrMo4)",
+            "family_id": "INJECTOR_BODY",
+            "grade": "42CrMo4",
+            "composition": {
+                "Fe": 96.2, "Cr": 1.10, "Mo": 0.22, "Mn": 0.75, "Si": 0.30
+            }
+        },
+        {
+            "id": "crin_o_ring",
+            "name": "O-Ring (FPM Rubber)",
+            "family_id": "O_RING",
+            "grade": "FPM (N28GW13)",
+            "composition": {
+                "C": 58.2, "O": 18.5, "F": 20.1, "Fe": 1.2
+            }
+        }
+    ]
+
+
 def crin_dashboard_view(request: HttpRequest) -> HttpResponse:
-    """CRIN workspace executive dashboard showing statistics from crin_lab.db."""
+    """CRIN workspace executive dashboard mirroring CRI dashboard layout exactly."""
     kb = load_crin_components()
     components = kb.get("components", {})
     nap_kb = load_crin_nap_stations()
     stations = nap_kb.get("stations", [])
 
     try:
-        recent = list(CRINAnalysisHistory.objects.using("crin").all()[:10])
+        raw_analyses = list(CRINAnalysisHistory.objects.using("crin").all()[:10])
         total_count = CRINAnalysisHistory.objects.using("crin").count()
     except Exception:
-        recent = []
+        raw_analyses = []
         total_count = 0
+
+    recent_analyses = []
+    for item in raw_analyses:
+        recent_analyses.append({
+            'id': item.id,
+            'timestamp': item.timestamp,
+            'source_type': item.source_type,
+            'filename': item.filename,
+            'material_family': item.primary_component or 'Unknown',
+            'top_component_name': item.primary_component or 'Unknown',
+            'top_indirect_source_name': item.probable_nap_source or 'General NaP Area',
+            'decision': item.decision.lower(),
+            'compatibility_pct': item.compatibility_pct,
+        })
 
     context = {
         "current_module": "crin",
-        "current_section": "crin_dashboard",
-        "recent_analyses": recent,
+        "current_section": "dashboard",
+        "recent_analyses": recent_analyses,
         "total_analyses": total_count,
+        "families_count": len(components),
         "components_count": len(components),
         "nap_stations_count": len(stations),
         "total_reference_spectra": kb.get("total_in_stats_spectra", 543),
@@ -40,15 +116,30 @@ def crin_dashboard_view(request: HttpRequest) -> HttpResponse:
 
 
 def crin_analyzer_view(request: HttpRequest) -> HttpResponse:
-    """CRIN analyzer interface allowing EDS upload or manual entry with case context."""
+    """CRIN analyzer interface mirroring CRI analyzer screen exactly."""
     kb = load_crin_components()
-    components = list(kb.get("components", {}).values())
+    components_raw = list(kb.get("components", {}).values())
     dataset_elements = get_dataset_supported_elements()
+    presets = get_crin_presets()
+
+    families = []
+    for c in components_raw:
+        families.append({
+            'family_id': c['component_id'],
+            'label': c['display_name'],
+            'grade_hint': c.get('material_grade', ''),
+            'sample_count': c.get('sample_count', 0),
+            'fingerprint_quality': c.get('fingerprint_quality', 'HIGH'),
+            'discriminator_elements': c.get('discriminator_elements', []),
+        })
 
     context = {
         "current_module": "crin",
-        "current_section": "crin_analyzer",
-        "components": components,
+        "current_section": "analyzer",
+        "families": families,
+        "active_family": families[0] if families else None,
+        "presets": presets,
+        "presets_json": json.dumps(presets),
         "dataset_elements": dataset_elements,
         "dataset_elements_json": json.dumps(dataset_elements),
     }
@@ -56,58 +147,314 @@ def crin_analyzer_view(request: HttpRequest) -> HttpResponse:
 
 
 def crin_results_view(request: HttpRequest) -> HttpResponse:
-    """Display results of a completed CRIN analysis."""
+    """Display results of a completed CRIN analysis mirroring CRI results page."""
+    dataset_elements = get_dataset_supported_elements()
     rec_id = request.GET.get("id")
-    result_data = None
+    initial_prediction = None
     
     if rec_id:
         try:
             rec = CRINAnalysisHistory.objects.using("crin").get(id=rec_id)
-            result_data = rec.get_full_result()
+            initial_prediction = rec.get_full_result()
         except CRINAnalysisHistory.DoesNotExist:
             pass
 
     context = {
         "current_module": "crin",
-        "current_section": "crin_analyzer",
-        "result_data": result_data,
-        "result_data_json": json.dumps(result_data) if result_data else "null",
+        "current_section": "analyzer",
+        "dataset_elements_json": json.dumps(dataset_elements),
+        "initial_prediction_json": json.dumps(initial_prediction),
+        "force_server_prediction": "true" if initial_prediction else "false",
     }
     return render(request, "crin/results.html", context)
 
 
+from crin_engine.reference_loader import (
+    load_crin_components,
+    load_crin_nap_stations,
+    load_crin_aliases,
+    save_crin_component_customization,
+)
+from services.crin.engine import predict_single_crin_spectrum_full
+
+
+def _reconstruct_full_result_from_crin_history(rec) -> dict:
+    """Return stored full_result_json if present, or reconstruct a complete result payload from legacy columns."""
+    full = rec.get_full_result()
+    if isinstance(full, dict) and isinstance(full.get('perSpectrum'), list) and len(full['perSpectrum']) > 0:
+        full.setdefault('analysisId', rec.id)
+        full.setdefault('timestamp', rec.timestamp)
+        full.setdefault('sourceFilename', rec.filename or rec.source_type or 'CRIN Investigation Report')
+        return full
+
+    comp = rec.get_composition() or {}
+    spec_res = predict_single_crin_spectrum_full(
+        spec=comp,
+        spec_index=1,
+        spec_meta={'label': 'Spectrum 1', 'site_name': rec.particle_location or 'Site 1', 'page': 1},
+        particle_location=rec.particle_location or '',
+        injector_model=rec.injector_model or '',
+        case_ref=rec.case_reference or '',
+        fallback_elements=sorted(list(comp.keys())),
+    )
+    return {
+        'analysisId': rec.id,
+        'timestamp': rec.timestamp,
+        'status': (rec.decision or spec_res.get('decision', 'unknown')).lower(),
+        'decision': (rec.decision or spec_res.get('decision', 'unknown')).lower(),
+        'materialFamily': rec.primary_component or spec_res.get('family', 'CRIN Direct Component'),
+        'family': rec.primary_component or spec_res.get('family', 'CRIN Direct Component'),
+        'familyCode': spec_res.get('familyCode', 'CRIN'),
+        'gradeHint': rec.material_grade or spec_res.get('gradeHint', ''),
+        'compatibility': rec.compatibility or spec_res.get('compatibility', 0.0),
+        'compatibilityPct': rec.compatibility_pct or spec_res.get('compatibilityPct', 0),
+        'processingTime': f"{(rec.processing_time_s or 0.02):.2f}s",
+        'isPooled': False,
+        'spectraCount': 1,
+        'allSpectra': [comp],
+        'perSpectrum': [spec_res],
+        'pooledAverage': comp,
+        'topCandidate': (spec_res.get('candidateComponents') or [None])[0],
+        'candidateComponents': spec_res.get('candidateComponents') or [],
+        'extractedComposition': comp,
+        'indirectSourcePrediction': spec_res.get('indirectSourcePrediction'),
+        'sourceFilename': rec.filename or rec.source_type or 'CRIN Investigation Report',
+        'reportMetadata': {
+            'case_reference': rec.case_reference or '',
+            'injector_model': rec.injector_model or '',
+            'particle_location': rec.particle_location or '',
+        },
+    }
+
+
 def crin_history_view(request: HttpRequest) -> HttpResponse:
-    """Dedicated CRIN analysis history retrieved exclusively from crin_lab.db."""
+    """Dedicated CRIN analysis history mirroring CRI history page exactly with 3 tabs and dynamic results inspector."""
     try:
-        analyses = list(CRINAnalysisHistory.objects.using("crin").all())
+        analyses = list(CRINAnalysisHistory.objects.using("crin").all()[:100])
     except Exception:
         analyses = []
 
+    try:
+        audit_logs = list(CRINAuditLog.objects.using("crin").all()[:200])
+    except Exception:
+        audit_logs = []
+
+    history_payloads = []
+    for rec in analyses:
+        try:
+            payload = _reconstruct_full_result_from_crin_history(rec)
+            history_payloads.append(payload)
+        except Exception:
+            pass
+
+    selected_id = request.GET.get('id') or (history_payloads[0]['analysisId'] if history_payloads else None)
+    selected_payload = None
+    for p in history_payloads:
+        if p.get('analysisId') == selected_id:
+            selected_payload = p
+            break
+    if not selected_payload and history_payloads:
+        selected_payload = history_payloads[0]
+
+    dataset_elements = get_dataset_supported_elements()
+    logs_frontend = [{
+        'id': l.id,
+        'timestamp': l.timestamp,
+        'user': l.user_name,
+        'userRole': l.user_role,
+        'action': l.action,
+        'actionType': l.action_type,
+        'familyCode': l.entity_id or 'CRIN',
+        'impactType': l.impact_type,
+    } for l in audit_logs]
+
+    feedback_records = []
+    for l in audit_logs:
+        if l.action_type == "feedback_correction":
+            d = l.get_details()
+            feedback_records.append({
+                'id': l.id,
+                'timestamp': l.timestamp,
+                'analyst_name': l.user_name,
+                'predicted_family': d.get('predicted_family', 'CRIN Component'),
+                'predicted_component': d.get('predicted_component'),
+                'confirmed_family': d.get('confirmed_family', 'CRIN Target'),
+                'confirmed_component': d.get('confirmed_component'),
+                'status': 'confirmed' if d.get('status') == 'confirmed' else 'corrected',
+                'notes': d.get('notes') or l.action,
+            })
+
     context = {
-        "current_module": "crin",
-        "current_section": "crin_history",
-        "analyses": analyses,
-        "total_count": len(analyses),
+        'current_module': 'crin',
+        'current_section': 'history',
+        'history_records': analyses,
+        'history_payloads_json': json.dumps(history_payloads),
+        'selected_prediction_json': json.dumps(selected_payload) if selected_payload else 'null',
+        'selected_history_id': selected_id or '',
+        'dataset_elements': dataset_elements,
+        'dataset_elements_json': json.dumps(dataset_elements),
+        'feedback_records': feedback_records,
+        'logs': logs_frontend,
+        'top_tab': 'archive',
     }
-    return render(request, "crin/history.html", context)
+    return render(request, 'crin/history.html', context)
 
 
 def crin_knowledge_view(request: HttpRequest) -> HttpResponse:
-    """Dedicated CRIN Knowledge Base explorer (Direct Injector Components and NaP Stations)."""
+    """Dedicated CRIN Knowledge Base explorer mirroring CRI knowledge base page with 5 tabs and customization workbench."""
     kb = load_crin_components()
-    components = list(kb.get("components", {}).values())
+    raw_components = kb.get("components", {})
     nap_kb = load_crin_nap_stations()
     stations = nap_kb.get("stations", [])
+    alias_data = load_crin_aliases()
+    raw_aliases = alias_data.get("aliases", {})
 
+    # Map components with elemental statistics for table and details display
+    components_list = []
+    for cid, c in sorted(raw_components.items(), key=lambda x: x[1].get('display_name', '')):
+        elems = c.get("elements", {})
+        fe_stat = elems.get("Fe", {})
+        cr_stat = elems.get("Cr", {})
+        mn_stat = elems.get("Mn", {})
+        mo_stat = elems.get("Mo", {})
+        s_stat = elems.get("S", {})
+        ni_stat = elems.get("Ni", {})
+
+        element_bands = []
+        for el_sym, el_data in elems.items():
+            role_str = el_data.get("role", "common").title()
+            is_disc = el_sym in c.get("discriminator_elements", [])
+            med_val = el_data.get("median", 0.0)
+            if med_val > 0.01 or is_disc or el_data.get("role") == "expected":
+                element_bands.append({
+                    'element': el_sym,
+                    'role': 'Required' if is_disc or el_data.get("role") == "expected" else role_str,
+                    'isDiscriminator': is_disc,
+                    'min_wt_pct': el_data.get("min", 0.0),
+                    'max_wt_pct': el_data.get("max", 0.0),
+                    'mean_wt_pct': el_data.get("mean", med_val),
+                    'median': med_val,
+                    'q1': el_data.get("q1", 0.0),
+                    'q3': el_data.get("q3", 0.0),
+                    'iqr': el_data.get("iqr", 0.0),
+                    'barWidthPct': min(100, max(5, int(med_val))),
+                })
+
+        comp_aliases = [k for k, v in raw_aliases.items() if v == cid and k != c.get('display_name')]
+
+        components_list.append({
+            'component_id': cid,
+            'code': cid,
+            'display_name': c.get('display_name', cid),
+            'name': c.get('display_name', cid),
+            'raw_name': c.get('raw_name', cid),
+            'material_body': c.get('material_body', 'Standard Alloy'),
+            'material_grade': c.get('material_grade', 'Standard Alloy'),
+            'gradeHint': c.get('material_grade', 'Standard Alloy'),
+            'family_class': c.get('family_class', 'Cr-Mn Steel'),
+            'sample_count': c.get('sample_count', 0),
+            'nSpectra': c.get('sample_count', 0),
+            'fingerprint_quality': c.get('fingerprint_quality', 'HIGH'),
+            'status': 'FIRM' if c.get('fingerprint_quality') == 'HIGH' else 'PROV',
+            'discriminator_elements': c.get('discriminator_elements', []),
+            'discriminators': c.get('discriminator_elements', []),
+            'critical_notes': c.get('critical_notes', ''),
+            'description': c.get('critical_notes', f"{c.get('display_name')} direct common rail injector component manufactured from {c.get('material_grade')}."),
+            'fe_median': fe_stat.get('median', 0.0),
+            'cr_median': cr_stat.get('median', 0.0),
+            'mn_median': mn_stat.get('median', 0.0),
+            'mo_median': mo_stat.get('median', 0.0),
+            's_median': s_stat.get('median', 0.0),
+            'ni_median': ni_stat.get('median', 0.0),
+            'aliases': ', '.join(comp_aliases[:3]) if comp_aliases else 'Standard name',
+            'elementBands': element_bands,
+            'elements': elems,
+            'components': [c.get('display_name', cid)],
+        })
+
+    selected_cid = request.GET.get('comp') or (components_list[0]['component_id'] if components_list else None)
+    active_component = None
+    for item in components_list:
+        if item['component_id'] == selected_cid:
+            active_component = item
+            break
+    if not active_component and components_list:
+        active_component = components_list[0]
+
+    aliases_list = []
+    for text_alias, target_cid in sorted(raw_aliases.items()):
+        target_name = raw_components.get(target_cid, {}).get('display_name', target_cid)
+        aliases_list.append({
+            'alias': text_alias,
+            'canonical_id': target_cid,
+            'target_name': target_name,
+        })
+
+    crin_rules = [
+        {
+            'name': '16MnCrS5 Location Gate',
+            'target': 'Magnet Sleeve vs Armature Plate',
+            'formula': 'Particle Location Context',
+            'min': 0.0,
+            'max': 1.0,
+            'rationale': 'Magnet Sleeve occurs at Small O Ring / NB Seat; Armature Plate occurs at Z-Hole. Both share 16MnCrS5 (Fe~97.4%, Cr~1.1%, Mn~0.85%).',
+            'severity': 'Critical',
+        },
+        {
+            'name': 'Austenitic Stainless Cr/Ni Ratio',
+            'target': 'INP (Cr-Ni Stainless Steel)',
+            'formula': 'Cr / Ni >= 1.5 and Cr >= 16%',
+            'min': 1.5,
+            'max': 2.5,
+            'rationale': 'Distinguishes Austenitic Stainless 1.4301 / SS 304 from High Speed Steels or Tool Steels.',
+            'severity': 'Firm',
+        },
+        {
+            'name': 'Bearing Steel Cr Threshold',
+            'target': 'Control Valve / Ball (100Cr6)',
+            'formula': 'Cr >= 1.35% and Cr <= 1.65%',
+            'min': 1.35,
+            'max': 1.65,
+            'rationale': 'Identifies 100Cr6 bearing steel grade. Distinct from low alloy structural steels.',
+            'severity': 'Firm',
+        },
+        {
+            'name': 'High Speed Steel W/Mo Ratio',
+            'target': 'Nozzle Needle (S 6-5-2 / HSS)',
+            'formula': 'W >= 5.0% and Mo >= 4.5%',
+            'min': 0.9,
+            'max': 1.4,
+            'rationale': 'Identifies Tungsten-Molybdenum High Speed Tool Steel used in wear-critical injector needles.',
+            'severity': 'Firm',
+        },
+        {
+            'name': 'Non-Metallic Exclusion Gate',
+            'target': 'Organic / Non-Metallic Contamination',
+            'formula': 'Sum of Alloy Elements (Fe+Cr+Mn+Ni...) < 10 wt%',
+            'min': 0.0,
+            'max': 10.0,
+            'rationale': 'Excludes O-ring rubbers, seal elastomers, and cleaning solvent residues from alloy classification.',
+            'severity': 'Gate',
+        },
+    ]
+
+    dataset_elements = get_dataset_supported_elements()
     context = {
-        "current_module": "crin",
-        "current_section": "crin_knowledge",
-        "components": components,
-        "stations": stations,
-        "components_json": json.dumps(components),
-        "stations_json": json.dumps(stations),
+        'current_module': 'crin',
+        'current_section': 'knowledge',
+        'components': components_list,
+        'active_component': active_component,
+        'components_json': json.dumps(components_list),
+        'active_component_json': json.dumps(active_component) if active_component else 'null',
+        'stations': stations,
+        'stations_json': json.dumps(stations),
+        'aliases': aliases_list,
+        'aliases_json': json.dumps(aliases_list),
+        'crin_rules': crin_rules,
+        'dataset_elements': dataset_elements,
+        'total_reference_spectra': kb.get('total_in_stats_spectra', 543),
     }
-    return render(request, "crin/knowledge.html", context)
+    return render(request, 'crin/knowledge.html', context)
 
 
 def crin_reports_view(request: HttpRequest) -> HttpResponse:
@@ -119,7 +466,7 @@ def crin_reports_view(request: HttpRequest) -> HttpResponse:
 
     context = {
         "current_module": "crin",
-        "current_section": "crin_reports",
+        "current_section": "reports",
         "analyses": analyses,
     }
     return render(request, "crin/reports.html", context)
@@ -129,6 +476,6 @@ def crin_settings_view(request: HttpRequest) -> HttpResponse:
     """CRIN module settings."""
     context = {
         "current_module": "crin",
-        "current_section": "crin_settings",
+        "current_section": "settings",
     }
     return render(request, "crin/settings.html", context)

@@ -546,7 +546,8 @@ async function handleFileSelected(file) {
   try {
     const fd = new FormData();
     fd.append('file', file);
-    const res = await fetch('/api/extract', {
+    const extractEndpoint = window.EXTRACT_API_URL || '/api/extract';
+    const res = await fetch(extractEndpoint, {
       method: 'POST',
       headers: { 'X-CSRFToken': getCSRFToken() },
       body: fd,
@@ -723,13 +724,17 @@ async function triggerPrediction(openDedicatedPage = true) {
 
   try {
     let res;
+    const analyzeEndpoint = window.ANALYZE_API_URL || '/api/analyze';
+    const resultsPageUrl = window.RESULTS_PAGE_URL || '/analyzer/results/';
+    const storageKey = window.STORAGE_PREDICTION_KEY || 'DHATU_LATEST_PREDICTION';
+
     if (currentIngestMode === 'upload' && uploadedFileState) {
       const fd = new FormData();
       fd.append('file', uploadedFileState);
       if (declaredMaterial) {
         fd.append('declared_material', declaredMaterial);
       }
-      res = await fetch('/api/analyze', {
+      res = await fetch(analyzeEndpoint, {
         method: 'POST',
         headers: { 'X-CSRFToken': getCSRFToken() },
         body: fd,
@@ -765,7 +770,7 @@ async function triggerPrediction(openDedicatedPage = true) {
         return;
       }
 
-      res = await fetch('/api/analyze', {
+      res = await fetch(analyzeEndpoint, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -786,6 +791,8 @@ async function triggerPrediction(openDedicatedPage = true) {
 
     currentPredictionData = data;
     try {
+      sessionStorage.setItem(storageKey, JSON.stringify(data));
+      // Also mirror to common key so results page always picks it up
       sessionStorage.setItem('DHATU_LATEST_PREDICTION', JSON.stringify(data));
     } catch (e) {
       // Ignore storage quota errors
@@ -793,14 +800,14 @@ async function triggerPrediction(openDedicatedPage = true) {
 
     // Open the dedicated Multi-Spectrum Prediction & Interactive Editing page
     if (openDedicatedPage !== false) {
-      window.location.href = '/analyzer/results/';
+      window.location.href = resultsPageUrl;
       return;
     }
 
     renderPredictionResults(data, ((performance.now() - start) / 1000).toFixed(2));
   } catch (err) {
     console.error('Analysis execution error:', err);
-    alert('Failed to communicate with the DHATU BODH analysis service.');
+    alert('Failed to communicate with the analysis service.');
   } finally {
     if (btn) btn.disabled = false;
     if (btnText) btnText.textContent = 'Analyze EDS Spectrum';

@@ -1,201 +1,571 @@
-{% extends "base.html" %}
+{% extends 'base.html' %}
 {% load static %}
 
-{% block title %}CRIN Knowledge Base — Direct Injector Components & NaP Stations{% endblock %}
+{% block title %}CRIN Knowledge Base — Direct Injector Components & NaP Stations | DHATU BODH{% endblock %}
 
 {% block content %}
-<div class="space-y-6">
-  <!-- Page Header -->
-  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-4">
-    <div>
-      <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-teal-50 dark:bg-teal-950/60 border border-teal-200 dark:border-teal-800 text-teal-700 dark:text-teal-400 text-[11px] font-bold tracking-wide uppercase mb-1">
-        <span class="w-1.5 h-1.5 rounded-full bg-teal-500"></span>
-        CRIN Knowledge Base &bull; Direct & NaP Stations
+<div id="knowledge-base-container" class="space-y-6 pb-12">
+
+  <!-- =========================================================================
+       PAGE HEADER & 5-TAB SWITCHER
+       ========================================================================= -->
+  <div class="bg-white border border-slate-200 rounded-xl p-6 shadow-xs scroll-reveal fluid-card">
+    <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-4 border-b border-slate-100 pb-4 mb-4">
+      <div>
+        <div class="flex items-center gap-2 mb-1">
+          <span class="w-2.5 h-2.5 rounded-full bg-[#ED0007]"></span>
+          <span class="text-[11px] font-bold uppercase tracking-[0.16em] text-slate-500">Engineering Reference Library &bull; CRIN Injector &amp; NaP Stations</span>
+        </div>
+        <h1 class="text-2xl font-black text-slate-900 tracking-tight">Direct Injector Components &amp; NaP Station Knowledge Base</h1>
+        <p class="text-xs text-slate-500 mt-0.5">
+          Inspect and customize Direct Injector Components ({{ components|length }}), NaP Production Stations ({{ stations|length }}), Component Aliases ({{ aliases|length }}), Reference Spectra ({{ total_reference_spectra }}), and Metallurgical Gates.
+        </p>
       </div>
-      <h1 class="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight">
-        CRIN Metallurgical Knowledge Base
-      </h1>
-      <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-        Fingerprints derived from 858 CRIN spectra across 12 direct injector components and NaP production assembly line fixtures.
-      </p>
+
+      <!-- Navigation Tabs (5 Sections) -->
+      <div class="flex flex-wrap items-center gap-1 rounded-lg border border-slate-200 p-1 bg-slate-100 text-xs font-semibold shrink-0">
+        <button type="button" id="tab-btn-components" onclick="switchKbTab('components')" class="px-3 py-1.5 rounded-md bg-white text-slate-900 shadow-xs transition-all font-bold">
+          Injector Components ({{ components|length }})
+        </button>
+        <button type="button" id="tab-btn-stations" onclick="switchKbTab('stations')" class="px-3 py-1.5 rounded-md text-slate-600 hover:text-slate-900 transition-all font-medium">
+          NaP Stations KB ({{ stations|length }})
+        </button>
+        <button type="button" id="tab-btn-aliases" onclick="switchKbTab('aliases')" class="px-3 py-1.5 rounded-md text-slate-600 hover:text-slate-900 transition-all font-medium">
+          Component Aliases ({{ aliases|length }})
+        </button>
+        <button type="button" id="tab-btn-spectra" onclick="switchKbTab('spectra')" class="px-3 py-1.5 rounded-md text-slate-600 hover:text-slate-900 transition-all font-medium">
+          Reference Spectra ({{ total_reference_spectra }})
+        </button>
+        <button type="button" id="tab-btn-gates" onclick="switchKbTab('gates')" class="px-3 py-1.5 rounded-md text-slate-600 hover:text-slate-900 transition-all font-medium">
+          Stoichiometric Gates ({{ crin_rules|length }})
+        </button>
+      </div>
     </div>
 
-    <!-- Tab switcher -->
-    <div class="inline-flex p-1 bg-slate-100 dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 text-xs">
-      <button onclick="switchTab('components')" id="tab-btn-components" class="px-4 py-1.5 font-bold rounded-lg bg-white dark:bg-slate-900 text-teal-600 dark:text-teal-400 shadow-xs">
-        Injector Components ({{ components|length }})
-      </button>
-      <button onclick="switchTab('stations')" id="tab-btn-stations" class="px-4 py-1.5 font-bold rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900">
-        NaP Stations ({{ stations|length }})
-      </button>
+    <!-- Prominent Universal Search Bar -->
+    <div class="relative flex items-center">
+      <span class="pointer-events-none text-slate-400" style="position: absolute; top: 0; bottom: 0; left: 14px; display: flex; align-items: center;">
+        <span class="material-symbols-outlined text-[20px]" style="line-height: 1; display: block;">search</span>
+      </span>
+      <input type="text" id="kb-search-input" oninput="handleKbSearch(this.value)" placeholder="Search across injector components (Magnet Sleeve, Armature Plate, INP), NaP stations (Station 111, Station 10), materials, and discriminator elements..." style="padding-left: 42px;" class="w-full pr-4 py-2.5 bg-slate-50 border border-slate-300 rounded-lg text-xs text-slate-900 focus:outline-none focus:border-slate-600 focus:bg-white transition-colors">
     </div>
   </div>
 
-  <!-- Tab 1: Injector Components -->
-  <div id="tab-view-components" class="space-y-4">
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-      {% for comp in components %}
-        <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs flex flex-col justify-between space-y-3">
-          <div>
-            <div class="flex items-start justify-between gap-2">
-              <div>
-                <span class="text-[10px] font-bold font-mono-code text-teal-600 dark:text-teal-400 uppercase tracking-wider">{{ comp.family_class }}</span>
-                <h3 class="text-sm font-black text-slate-900 dark:text-white mt-0.5">{{ comp.display_name }}</h3>
-                <span class="text-xs font-semibold text-slate-500 font-mono-code block mt-0.5">{{ comp.material_grade }}</span>
+  <!-- =========================================================================
+       TAB 1: DIRECT INJECTOR COMPONENTS (CUSTOMIZABLE)
+       ========================================================================= -->
+  <div id="kb-view-components" class="grid grid-cols-1 lg:grid-cols-12 gap-6 scroll-reveal">
+    <!-- Left Column: Components Navigation List (4 cols) -->
+    <div class="lg:col-span-4 bg-white border border-slate-200 rounded-xl p-4 shadow-xs space-y-2 fluid-card">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-2">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-500 block">Direct Injector Taxonomy</span>
+          <span class="text-[11px] font-mono-code text-slate-400">{{ components|length }} Parts Configured</span>
+        </div>
+        <button type="button" onclick="openCustomizeComponentModal('{{ active_component.component_id }}')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-[#ED0007] text-white hover:bg-[#c90006] flex items-center gap-1 transition-colors shadow-2xs">
+          <span class="material-symbols-outlined text-[14px]">tune</span>
+          <span>Customize Active</span>
+        </button>
+      </div>
+
+      <div id="components-list-container" class="space-y-1.5 max-h-[760px] overflow-y-auto pr-1">
+        {% for comp in components %}
+          <div data-cid="{{ comp.component_id }}" data-name="{{ comp.display_name }}" data-desc="{{ comp.description }} {{ comp.material_grade }}" onclick="selectCrinComponent('{{ comp.component_id }}')" class="component-item p-3 rounded-lg border cursor-pointer transition-all {% if comp.component_id == active_component.component_id %}border-[#ED0007] bg-[#FFF1F2] border-l-4 border-l-[#ED0007]{% else %}border-slate-200 hover:border-slate-300 bg-white{% endif %}">
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <div class="flex items-center gap-1.5">
+                <span class="text-xs font-mono-code font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-700">
+                  {{ comp.component_id }}
+                </span>
+                <span class="text-[10px] font-mono-code text-slate-500">
+                  {{ comp.sample_count }} spectra
+                </span>
               </div>
-              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase {% if comp.fingerprint_quality == 'HIGH' %}bg-teal-50 dark:bg-teal-950 text-teal-700 dark:text-teal-300 border border-teal-200{% elif comp.fingerprint_quality == 'MEDIUM' %}bg-blue-50 text-blue-700{% else %}bg-amber-50 text-amber-700{% endif %}">
-                {{ comp.fingerprint_quality }} ({{ comp.sample_count }})
+              {% if comp.status == 'FIRM' %}
+                <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-emerald-100 text-emerald-800">FIRM</span>
+              {% else %}
+                <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-amber-100 text-amber-800">PROV</span>
+              {% endif %}
+            </div>
+            <div class="text-sm font-bold text-slate-900 leading-snug">
+              {{ comp.display_name }}
+            </div>
+            <div class="text-xs text-slate-500 mt-1 line-clamp-1">
+              Grade hint: <strong class="text-slate-700">{{ comp.material_grade }}</strong> ({{ comp.family_class }})
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Right Column: Component Details (8 cols) -->
+    <div class="lg:col-span-8 space-y-6">
+      <!-- Component Overview Hero Card -->
+      <div class="bg-white border border-slate-200 rounded-xl p-6 shadow-xs border-l-4 border-l-[#ED0007] fluid-card">
+        <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+          <div class="space-y-1.5">
+            <div class="flex flex-wrap items-center gap-2">
+              <span id="detail-code-pill" class="text-xs font-mono-code font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-700">
+                {{ active_component.component_id }}
+              </span>
+              <span id="detail-status-pill" class="px-2 py-0.5 rounded text-xs font-bold uppercase tracking-wider {% if active_component.status == 'FIRM' %}bg-emerald-100 text-emerald-800{% else %}bg-amber-100 text-amber-800{% endif %}">
+                {{ active_component.status }} SPECIFICATION
+              </span>
+              <span id="detail-spectra-pill" class="px-2 py-0.5 rounded text-[11px] font-mono-code bg-slate-100 text-slate-600">
+                {{ active_component.sample_count }} Reference Spectra
+              </span>
+              <span class="px-2 py-0.5 rounded text-[11px] font-mono-code bg-blue-50 text-blue-800 border border-blue-200">
+                {{ active_component.family_class }}
               </span>
             </div>
-
-            {% if comp.critical_notes %}
-              <p class="text-[11px] text-slate-600 dark:text-slate-300 mt-2 p-2 rounded-lg bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800">
-                {{ comp.critical_notes }}
-              </p>
-            {% endif %}
-
-            <!-- Discriminator badges -->
-            <div class="mt-3">
-              <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">Key Discriminators:</span>
-              <div class="flex items-center gap-1.5 flex-wrap">
-                {% for el in comp.discriminator_elements %}
-                  <span class="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 font-mono-code font-bold text-[11px] border border-slate-200 dark:border-slate-700">
-                    {{ el }}
-                  </span>
+            <h2 id="detail-family-name" class="text-2xl font-black text-slate-900 tracking-tight pt-1">
+              {{ active_component.display_name }}
+            </h2>
+            <p id="detail-grade-hint" class="text-xs font-semibold text-slate-600">
+              Material Grade: <span class="font-bold text-slate-900 font-mono-code">{{ active_component.material_grade }}</span>
+            </p>
+            <p id="detail-description" class="text-xs text-slate-600 pt-1 leading-relaxed">
+              {{ active_component.critical_notes|default:active_component.description }}
+            </p>
+            <!-- Discriminators -->
+            <div class="pt-2 flex flex-wrap items-center gap-1.5">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mr-1">Key Discriminators:</span>
+              <div id="detail-discriminators-list" class="flex flex-wrap gap-1.5">
+                {% for d in active_component.discriminator_elements %}
+                  <span class="px-2 py-0.5 rounded text-[11px] font-mono-code font-bold bg-blue-50 text-blue-800 border border-blue-200">{{ d }}</span>
+                {% empty %}
+                  <span class="text-xs text-slate-400">Standard alloy fingerprint</span>
                 {% endfor %}
               </div>
             </div>
           </div>
 
-          <div class="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs">
-            <span class="text-[11px] text-slate-400 font-mono-code">{{ comp.component_id }}</span>
-            <button onclick="openEditModal('{{ comp.component_id }}', '{{ comp.display_name|escapejs }}', '{{ comp.material_grade|escapejs }}')" class="px-3 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-teal-50 hover:text-teal-600 text-slate-700 dark:text-slate-300 font-bold transition-all text-[11px]">
-              Customize
+          <div class="flex flex-wrap sm:flex-col items-end gap-2 shrink-0">
+            <button type="button" onclick="openCustomizeComponentModal('{{ active_component.component_id }}')" class="px-3.5 py-2 text-xs font-bold rounded-lg bg-[#ED0007] text-white hover:bg-[#c90006] flex items-center gap-1.5 transition-colors shadow-xs">
+              <span class="material-symbols-outlined text-[16px]">tune</span>
+              <span>Customize Component</span>
             </button>
           </div>
         </div>
-      {% endfor %}
+      </div>
+
+      <!-- Elemental Concentration Bands Table -->
+      <div class="bg-white border border-slate-200 rounded-xl p-6 shadow-xs space-y-4">
+        <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+          <div class="flex items-center gap-2">
+            <span class="material-symbols-outlined text-[20px] text-slate-700">tune</span>
+            <h3 class="text-sm font-bold text-slate-900 uppercase tracking-wider">Elemental Concentration Distribution (Metal-Basis wt%)</h3>
+          </div>
+          <button type="button" onclick="openCustomizeComponentModal('{{ active_component.component_id }}')" class="text-xs font-semibold text-[#ED0007] hover:underline flex items-center gap-1">
+            <span class="material-symbols-outlined text-[15px]">edit</span>
+            <span>Edit Component Parameters</span>
+          </button>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="border-b border-slate-200 bg-slate-50 text-slate-600 font-bold uppercase tracking-wider text-[11px]">
+                <th class="py-2.5 px-4">Element</th>
+                <th class="py-2.5 px-4">Role</th>
+                <th class="py-2.5 px-4 text-right">Median wt%</th>
+                <th class="py-2.5 px-4 text-right">Q1 &ndash; Q3 Band</th>
+                <th class="py-2.5 px-4 text-right">IQR</th>
+                <th class="py-2.5 px-4 text-right">Min &ndash; Max</th>
+                <th class="py-2.5 px-4 w-36">Concentration</th>
+              </tr>
+            </thead>
+            <tbody id="bands-table-body" class="divide-y divide-slate-100 font-mono-code">
+              {% for band in active_component.elementBands %}
+                <tr class="hover:bg-slate-50 transition-colors">
+                  <td class="py-2.5 px-4 font-bold text-slate-900">
+                    {{ band.element }}
+                    {% if band.isDiscriminator %}
+                      <span class="ml-1 px-1.5 py-0.2 rounded text-[9px] font-sans font-bold bg-blue-50 text-blue-700 border border-blue-200" title="Primary Component Discriminator">DISC</span>
+                    {% endif %}
+                  </td>
+                  <td class="py-2.5 px-4 font-sans">
+                    {% if band.role == 'Required' %}
+                      <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-emerald-100 text-emerald-800">Required</span>
+                    {% elif band.role == 'Expected' %}
+                      <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-blue-100 text-blue-800">Expected</span>
+                    {% elif band.role == 'Trace' %}
+                      <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-amber-100 text-amber-800">Trace</span>
+                    {% else %}
+                      <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-slate-100 text-slate-700">{{ band.role }}</span>
+                    {% endif %}
+                  </td>
+                  <td class="py-2.5 px-4 text-right font-bold text-slate-900">{{ band.median|floatformat:2 }}%</td>
+                  <td class="py-2.5 px-4 text-right text-slate-600">{{ band.q1|floatformat:2 }}% &ndash; {{ band.q3|floatformat:2 }}%</td>
+                  <td class="py-2.5 px-4 text-right text-slate-500">{{ band.iqr|floatformat:2 }}</td>
+                  <td class="py-2.5 px-4 text-right text-slate-500">{{ band.min_wt_pct|floatformat:1 }}% &ndash; {{ band.max_wt_pct|floatformat:1 }}%</td>
+                  <td class="py-2.5 px-4">
+                    <div class="w-full bg-slate-200 h-1.5 rounded-full overflow-hidden">
+                      <div class="bg-[#ED0007] h-full rounded-full" style="width: {{ band.barWidthPct }}%"></div>
+                    </div>
+                  </td>
+                </tr>
+              {% empty %}
+                <tr>
+                  <td colspan="7" class="py-4 text-center text-slate-500 font-sans">No concentration bands mapped.</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Known Report Aliases -->
+      <div class="bg-white border border-slate-200 rounded-xl p-6 shadow-xs space-y-4">
+        <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+          <div class="flex items-center gap-2">
+            <span class="material-symbols-outlined text-[20px] text-slate-700">label</span>
+            <h3 class="text-sm font-bold text-slate-900 uppercase tracking-wider">Report Aliases &amp; Synonym Mappings</h3>
+          </div>
+          <span class="text-xs text-slate-500 font-mono-code">{{ active_component.aliases }}</span>
+        </div>
+        <p class="text-xs text-slate-600">
+          When EDS investigation reports refer to this part by alternate naming variants (e.g. <code>{{ active_component.raw_name }}</code>, <code>{{ active_component.component_id }}</code>), the CRIN engine canonicalizes them automatically.
+        </p>
+      </div>
+
     </div>
   </div>
 
-  <!-- Tab 2: NaP Stations -->
-  <div id="tab-view-stations" class="hidden space-y-4">
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+  <!-- =========================================================================
+       TAB 2: NaP PRODUCTION ASSEMBLY STATIONS (INDIRECT SOURCES)
+       ========================================================================= -->
+  <div id="kb-view-stations" class="hidden space-y-6">
+    <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="px-2 py-0.5 rounded text-[10px] font-mono-code font-bold uppercase bg-blue-100 text-blue-800">NaP Assembly Fixtures</span>
+          <h2 class="text-base font-bold text-slate-900">NaP Production Stations &amp; Indirect Assembly Sources</h2>
+        </div>
+        <p class="text-xs text-slate-500 mt-1">
+          Independent production line stations and holding sockets where metal particles are introduced or entrapped during injector manufacturing.
+        </p>
+      </div>
+      <div class="text-xs font-mono-code text-slate-600 bg-slate-50 px-3 py-1.5 rounded-lg border border-slate-200 shrink-0">
+        Total Stations: <strong>{{ stations|length }}</strong>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
       {% for st in stations %}
-        <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs space-y-3">
-          <div class="flex items-start justify-between gap-2">
-            <div>
-              <span class="text-[10px] font-mono-code font-bold text-purple-600 dark:text-purple-400 uppercase tracking-wider">{{ st.station_id }}</span>
-              <h3 class="text-sm font-black text-slate-900 dark:text-white mt-0.5">{{ st.station_name }}</h3>
-              <p class="text-xs text-slate-500 mt-1">{{ st.process }}</p>
+        <div class="p-6 rounded-xl bg-white border border-slate-200 shadow-xs flex flex-col justify-between space-y-4 fluid-card">
+          <div>
+            <div class="flex items-start justify-between gap-2">
+              <span class="text-xs font-mono-code font-bold px-2 py-0.5 rounded bg-blue-50 text-blue-800 border border-blue-200 uppercase">
+                {{ st.station_id }}
+              </span>
+              <span class="text-xs font-semibold text-slate-500 font-mono-code">{{ st.material }}</span>
             </div>
-            <div class="w-8 h-8 rounded-lg bg-purple-50 dark:bg-purple-950/60 text-purple-600 dark:text-purple-400 flex items-center justify-center shrink-0">
-              <span class="material-symbols-outlined text-[18px]">build</span>
+            <h3 class="text-base font-black text-slate-900 mt-2">{{ st.station_name }}</h3>
+            <p class="text-xs text-slate-600 mt-1">{{ st.process }}</p>
+
+            <div class="mt-4 pt-3 border-t border-slate-100 space-y-1.5">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 block">Suspected Line Fixtures:</span>
+              <ul class="text-xs text-slate-700 list-disc list-inside space-y-1">
+                {% for f in st.fixtures %}
+                  <li class="font-medium">{{ f }}</li>
+                {% endfor %}
+              </ul>
             </div>
           </div>
-
-          <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-100 dark:border-slate-800 space-y-1.5">
-            <div class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Suspected Line Fixtures:</div>
-            <ul class="text-xs text-slate-700 dark:text-slate-300 list-disc list-inside space-y-0.5">
-              {% for f in st.fixtures %}
-                <li>{{ f }}</li>
-              {% endfor %}
-            </ul>
-            <div class="text-[11px] text-slate-500 pt-1">
-              Fixture Material: <span class="font-bold text-slate-800 dark:text-slate-200">{{ st.material }}</span>
-            </div>
+          <div class="pt-3 border-t border-slate-100 text-right">
+            <span class="text-[11px] font-bold text-[#ED0007] uppercase tracking-wider">Active NaP Fixture</span>
           </div>
         </div>
       {% endfor %}
     </div>
   </div>
+
+  <!-- =========================================================================
+       TAB 3: COMPONENT ALIASES & SYNONYM DICTIONARY
+       ========================================================================= -->
+  <div id="kb-view-aliases" class="hidden bg-white border border-slate-200 rounded-xl p-6 shadow-xs space-y-4">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-100">
+      <div>
+        <h2 class="text-lg font-bold text-slate-900">Canonical Component Alias Dictionary</h2>
+        <p class="text-xs text-slate-500 mt-0.5">
+          Maps report file strings, shorthand codes, and German/English synonyms to standardized CRIN component records.
+        </p>
+      </div>
+      <div class="text-xs font-mono-code text-slate-600 bg-slate-50 px-3 py-1.5 rounded-lg border border-slate-200">
+        Total Synonyms: <strong>{{ aliases|length }}</strong>
+      </div>
+    </div>
+
+    <div class="overflow-x-auto max-h-[600px] overflow-y-auto">
+      <table class="w-full text-left border-collapse text-xs">
+        <thead class="sticky top-0 bg-slate-50 border-b border-slate-200 text-slate-600 font-bold uppercase tracking-wider text-[11px]">
+          <tr>
+            <th class="py-2.5 px-4">Raw Investigation Alias / String</th>
+            <th class="py-2.5 px-4">Canonical Component Target</th>
+            <th class="py-2.5 px-4">Target Component ID</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100 font-mono-code">
+          {% for a in aliases %}
+            <tr class="hover:bg-slate-50 transition-colors alias-row" data-alias="{{ a.alias }}" data-target="{{ a.target_name }}">
+              <td class="py-2.5 px-4 font-bold text-slate-900 font-sans">{{ a.alias }}</td>
+              <td class="py-2.5 px-4 font-sans text-slate-700 font-semibold">{{ a.target_name }}</td>
+              <td class="py-2.5 px-4 text-[#ED0007] font-bold">{{ a.canonical_id }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       TAB 4: REFERENCE SPECTRA ARCHIVE
+       ========================================================================= -->
+  <div id="kb-view-spectra" class="hidden bg-white border border-slate-200 rounded-xl p-6 shadow-xs space-y-4">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-100">
+      <div>
+        <h2 class="text-lg font-bold text-slate-900">Historical CRIN Reference Spectra Consolidation</h2>
+        <p class="text-xs text-slate-500 mt-0.5">
+          Consolidated spectra from <code>CRIN_Direct_Injector_EDAX_Extract.xlsx</code> covering all 12 common rail injector parts.
+        </p>
+      </div>
+      <div class="text-xs font-mono-code text-slate-600 bg-slate-50 px-3 py-1.5 rounded-lg border border-slate-200">
+        Total Spectra: <strong>{{ total_reference_spectra }}</strong>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+        <span class="text-xs text-slate-500 font-bold uppercase tracking-wider block">Source Dataset</span>
+        <div class="text-sm font-black text-slate-900 mt-1">CRIN Direct Injector EDAX Extract</div>
+        <p class="text-xs text-slate-500 mt-0.5">543 individual elemental measurements</p>
+      </div>
+      <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+        <span class="text-xs text-slate-500 font-bold uppercase tracking-wider block">Components Covered</span>
+        <div class="text-sm font-black text-slate-900 mt-1">12 Injector Parts</div>
+        <p class="text-xs text-slate-500 mt-0.5">100% characterized with interquartile bounds</p>
+      </div>
+      <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+        <span class="text-xs text-slate-500 font-bold uppercase tracking-wider block">High-Confidence Components</span>
+        <div class="text-sm font-black text-slate-900 mt-1">Magnet Sleeve (206), INP (75)</div>
+        <p class="text-xs text-slate-500 mt-0.5">Statistical median &amp; IQR computed on metal basis</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       TAB 5: METALLURGICAL RULES & GATES
+       ========================================================================= -->
+  <div id="kb-view-gates" class="hidden bg-white border border-slate-200 rounded-xl p-6 shadow-xs space-y-4">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-100">
+      <div>
+        <h2 class="text-lg font-bold text-slate-900">CRIN Stoichiometric Ratio Gates &amp; Decision Rules</h2>
+        <p class="text-xs text-slate-500 mt-0.5">
+          Deterministic metallurgical rules for resolving ambiguous alloys and physical particle locations.
+        </p>
+      </div>
+      <div class="text-xs font-mono-code text-slate-600 bg-slate-50 px-3 py-1.5 rounded-lg border border-slate-200">
+        Active Gates: <strong>{{ crin_rules|length }}</strong>
+      </div>
+    </div>
+
+    <div class="overflow-x-auto">
+      <table class="w-full text-left border-collapse text-xs">
+        <thead>
+          <tr class="border-b border-slate-200 bg-slate-50 text-slate-600 font-bold uppercase tracking-wider text-[11px]">
+            <th class="py-2.5 px-4">Gate Name</th>
+            <th class="py-2.5 px-4">Target Component(s)</th>
+            <th class="py-2.5 px-4">Validation Formula</th>
+            <th class="py-2.5 px-4">Metallurgical Rationale</th>
+            <th class="py-2.5 px-4 text-center">Severity</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100 font-mono-code">
+          {% for r in crin_rules %}
+            <tr class="hover:bg-slate-50 transition-colors rule-row" data-name="{{ r.name }}" data-target="{{ r.target }}">
+              <td class="py-3 px-4 font-bold text-slate-900 font-sans">{{ r.name }}</td>
+              <td class="py-3 px-4 font-bold text-[#ED0007] font-sans">{{ r.target }}</td>
+              <td class="py-3 px-4 font-bold text-slate-700">{{ r.formula }}</td>
+              <td class="py-3 px-4 text-slate-600 font-sans text-xs max-w-sm">{{ r.rationale }}</td>
+              <td class="py-3 px-4 text-center font-sans">
+                {% if r.severity == 'Critical' %}
+                  <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-rose-100 text-rose-800">Critical</span>
+                {% elif r.severity == 'Firm' %}
+                  <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-emerald-100 text-emerald-800">Firm</span>
+                {% else %}
+                  <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-blue-100 text-blue-800">Gate</span>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
 </div>
 
-<!-- Modal for Customization -->
-<div id="edit-modal-backdrop" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
-  <div class="w-full max-w-md bg-white dark:bg-slate-900 rounded-2xl border border-slate-300 dark:border-slate-700 shadow-2xl p-6 space-y-4">
-    <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
-      <h3 class="text-sm font-bold text-slate-900 dark:text-white">Customize CRIN Component</h3>
-      <button onclick="closeEditModal()" class="text-slate-400 hover:text-slate-600">
+<!-- =========================================================================
+     INTERACTIVE CUSTOMIZATION MODAL (CRIN COMPONENT WORKBENCH)
+     ========================================================================= -->
+<div id="kb-customize-modal" class="hidden fixed inset-0 z-50 bg-black/65 flex items-center justify-center p-4">
+  <div class="w-full max-w-2xl bg-white border border-slate-200 rounded-xl shadow-2xl flex flex-col max-h-[90vh]">
+    <div class="flex items-center justify-between px-6 py-4 border-b border-slate-100 shrink-0">
+      <div>
+        <h3 id="kb-customize-title" class="text-base font-bold text-slate-900">Customize Injector Component</h3>
+        <p id="kb-customize-subtitle" class="text-xs text-slate-500 mt-0.5">Modifications immediately update the CRIN scoring engine and component library.</p>
+      </div>
+      <button type="button" onclick="closeKbCustomizeModal()" class="text-slate-400 hover:text-slate-700 p-1.5 rounded-lg hover:bg-slate-100">
         <span class="material-symbols-outlined text-[20px]">close</span>
       </button>
     </div>
 
-    <form id="edit-component-form" class="space-y-4">
-      <input type="hidden" id="modal-cid">
+    <div id="kb-customize-body" class="p-6 overflow-y-auto space-y-4 text-xs flex-1">
+      <input type="hidden" id="cust-comp-id" value="">
+      
       <div>
-        <label class="block text-[11px] font-bold text-slate-700 dark:text-slate-300 uppercase mb-1">Display Name</label>
-        <input type="text" id="modal-display-name" class="w-full px-3 py-2 text-xs rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white">
-      </div>
-      <div>
-        <label class="block text-[11px] font-bold text-slate-700 dark:text-slate-300 uppercase mb-1">Material Grade</label>
-        <input type="text" id="modal-material-grade" class="w-full px-3 py-2 text-xs rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white">
+        <label class="block font-bold text-slate-700 mb-1">Component Display Name</label>
+        <input type="text" id="cust-comp-name" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs font-semibold focus:outline-none focus:border-slate-600">
       </div>
 
-      <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-100 dark:border-slate-800">
-        <button type="button" onclick="closeEditModal()" class="px-4 py-2 rounded-lg border border-slate-300 text-xs font-semibold">Cancel</button>
-        <button type="submit" class="px-4 py-2 rounded-lg bg-teal-500 hover:bg-teal-400 text-slate-950 text-xs font-bold">Save Changes</button>
+      <div>
+        <label class="block font-bold text-slate-700 mb-1">Material Grade Specification</label>
+        <input type="text" id="cust-comp-grade" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs font-mono-code focus:outline-none focus:border-slate-600">
       </div>
-    </form>
+
+      <div>
+        <label class="block font-bold text-slate-700 mb-1">Key Discriminator Elements (comma-separated, e.g. Cr, Mn, Mo, S)</label>
+        <input type="text" id="cust-comp-disc" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs font-mono-code focus:outline-none focus:border-slate-600">
+      </div>
+
+      <div>
+        <label class="block font-bold text-slate-700 mb-1">Engineering &amp; Particle Location Notes</label>
+        <textarea id="cust-comp-notes" rows="3" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs focus:outline-none focus:border-slate-600"></textarea>
+      </div>
+    </div>
+
+    <div id="kb-customize-footer" class="px-6 py-4 border-t border-slate-100 flex items-center justify-between gap-3 shrink-0 bg-slate-50 rounded-b-xl">
+      <span class="text-[11px] text-slate-400 font-mono-code" id="cust-comp-id-display"></span>
+      <div class="flex items-center gap-2">
+        <button type="button" onclick="closeKbCustomizeModal()" class="px-4 py-2 rounded-lg text-xs font-semibold border border-slate-300 text-slate-700 bg-white hover:bg-slate-50">
+          Cancel
+        </button>
+        <button type="button" onclick="saveComponentCustomization()" id="kb-customize-save-btn" class="px-5 py-2 rounded-lg text-xs font-bold bg-[#ED0007] text-white hover:bg-[#c90006] shadow-xs flex items-center gap-1.5">
+          <span class="material-symbols-outlined text-[16px]">save</span>
+          <span>Save Changes</span>
+        </button>
+      </div>
+    </div>
   </div>
 </div>
 
 <script>
-  function switchTab(tab) {
-    const viewComp = document.getElementById('tab-view-components');
-    const viewSt = document.getElementById('tab-view-stations');
-    const btnComp = document.getElementById('tab-btn-components');
-    const btnSt = document.getElementById('tab-btn-stations');
+  window.CRIN_COMPONENTS = {{ components_json|safe }};
+  window.ACTIVE_COMPONENT = {{ active_component_json|safe }};
+  let activeKbTab = 'components';
 
-    if (tab === 'components') {
-      viewComp.classList.remove('hidden');
-      viewSt.classList.add('hidden');
-      btnComp.className = 'px-4 py-1.5 font-bold rounded-lg bg-white dark:bg-slate-900 text-teal-600 dark:text-teal-400 shadow-xs';
-      btnSt.className = 'px-4 py-1.5 font-bold rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900';
-    } else {
-      viewComp.classList.add('hidden');
-      viewSt.classList.remove('hidden');
-      btnSt.className = 'px-4 py-1.5 font-bold rounded-lg bg-white dark:bg-slate-900 text-teal-600 dark:text-teal-400 shadow-xs';
-      btnComp.className = 'px-4 py-1.5 font-bold rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900';
+  function switchKbTab(tab) {
+    activeKbTab = tab;
+    const tabs = ['components', 'stations', 'aliases', 'spectra', 'gates'];
+    const activeClass = 'px-3 py-1.5 rounded-md bg-white text-slate-900 shadow-xs transition-all font-bold';
+    const inactiveClass = 'px-3 py-1.5 rounded-md text-slate-600 hover:text-slate-900 transition-all font-medium';
+
+    tabs.forEach(t => {
+      const viewEl = document.getElementById(`kb-view-${t}`);
+      const btnEl = document.getElementById(`tab-btn-${t}`);
+      if (viewEl) viewEl.classList.toggle('hidden', t !== tab);
+      if (btnEl) btnEl.className = t === tab ? activeClass : inactiveClass;
+    });
+
+    const searchInput = document.getElementById('kb-search-input');
+    if (searchInput && searchInput.value) {
+      handleKbSearch(searchInput.value);
     }
   }
 
-  function openEditModal(cid, name, grade) {
-    document.getElementById('modal-cid').value = cid;
-    document.getElementById('modal-display-name').value = name;
-    document.getElementById('modal-material-grade').value = grade;
-    document.getElementById('edit-modal-backdrop').classList.remove('hidden');
+  function handleKbSearch(query) {
+    const q = (query || '').toLowerCase().trim();
+
+    if (activeKbTab === 'components') {
+      document.querySelectorAll('.component-item').forEach(item => {
+        const cid = (item.getAttribute('data-cid') || '').toLowerCase();
+        const name = (item.getAttribute('data-name') || '').toLowerCase();
+        const desc = (item.getAttribute('data-desc') || '').toLowerCase();
+        item.classList.toggle('hidden', Boolean(q && !cid.includes(q) && !name.includes(q) && !desc.includes(q)));
+      });
+    } else if (activeKbTab === 'aliases') {
+      document.querySelectorAll('.alias-row').forEach(row => {
+        const alias = (row.getAttribute('data-alias') || '').toLowerCase();
+        const target = (row.getAttribute('data-target') || '').toLowerCase();
+        row.classList.toggle('hidden', Boolean(q && !alias.includes(q) && !target.includes(q)));
+      });
+    } else if (activeKbTab === 'gates') {
+      document.querySelectorAll('.rule-row').forEach(row => {
+        const name = (row.getAttribute('data-name') || '').toLowerCase();
+        const target = (row.getAttribute('data-target') || '').toLowerCase();
+        row.classList.toggle('hidden', Boolean(q && !name.includes(q) && !target.includes(q)));
+      });
+    }
   }
 
-  function closeEditModal() {
-    document.getElementById('edit-modal-backdrop').classList.add('hidden');
+  function selectCrinComponent(cid) {
+    const found = window.CRIN_COMPONENTS.find(c => c.component_id === cid);
+    if (!found) return;
+    window.location.href = `{% url 'crin:knowledge' %}?comp=${encodeURIComponent(cid)}`;
   }
 
-  document.getElementById('edit-component-form').addEventListener('submit', async function(e) {
-    e.preventDefault();
-    const cid = document.getElementById('modal-cid').value;
-    const displayName = document.getElementById('modal-display-name').value.trim();
-    const materialGrade = document.getElementById('modal-material-grade').value.trim();
+  function openCustomizeComponentModal(cid) {
+    const found = window.CRIN_COMPONENTS.find(c => c.component_id === cid) || window.ACTIVE_COMPONENT;
+    if (!found) return;
+
+    document.getElementById('cust-comp-id').value = found.component_id;
+    document.getElementById('cust-comp-id-display').textContent = `Target ID: ${found.component_id}`;
+    document.getElementById('cust-comp-name').value = found.display_name;
+    document.getElementById('cust-comp-grade').value = found.material_grade;
+    document.getElementById('cust-comp-disc').value = Array.isArray(found.discriminator_elements) ? found.discriminator_elements.join(', ') : '';
+    document.getElementById('cust-comp-notes').value = found.critical_notes || '';
+
+    document.getElementById('kb-customize-modal').classList.remove('hidden');
+  }
+
+  function closeKbCustomizeModal() {
+    document.getElementById('kb-customize-modal').classList.add('hidden');
+  }
+
+  async function saveComponentCustomization() {
+    const cid = document.getElementById('cust-comp-id').value;
+    const display_name = document.getElementById('cust-comp-name').value.trim();
+    const material_grade = document.getElementById('cust-comp-grade').value.trim();
+    const discStr = document.getElementById('cust-comp-disc').value;
+    const notes = document.getElementById('cust-comp-notes').value.trim();
+
+    const discriminators = discStr.split(',').map(s => s.trim()).filter(Boolean);
 
     try {
-      const resp = await fetch('{% url "crin_api:api_crin_components" %}', {
+      const res = await fetch(`{% url 'crin_api:api_crin_components' %}/${encodeURIComponent(cid)}`, {
         method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+        },
         body: JSON.stringify({
           component_id: cid,
-          display_name: displayName,
-          material_grade: materialGrade
-        })
+          display_name: display_name,
+          material_grade: material_grade,
+          discriminator_elements: discriminators,
+          critical_notes: notes,
+        }),
       });
-      const data = await resp.json();
-      if (data.status === 'ok') {
-        window.location.reload();
-      } else {
-        alert(data.message);
+
+      const data = await res.json();
+      if (!res.ok) {
+        alert(data.error || 'Failed to update component');
+        return;
       }
-    } catch (err) {
-      alert(`Error: ${err.message}`);
+      closeKbCustomizeModal();
+      window.location.reload();
+    } catch (e) {
+      alert(`Error saving changes: ${e.message}`);
     }
-  });
+  }
 </script>
 {% endblock %}

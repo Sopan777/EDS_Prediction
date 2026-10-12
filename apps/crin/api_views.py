@@ -2,74 +2,172 @@
 apps/crin/api_views.py
 ======================
 REST API views for the CRIN module (Customer Rejection Investigation and Notification).
-All operations are routed to crin_lab.db.
+Provides 100% contract parity with CRI endpoints for extraction, prediction, and live editing.
+All persistence operations are routed exclusively to crin_lab.db.
 """
 
 import json
+from pathlib import Path
 from django.http import JsonResponse, HttpRequest
 from django.views import View
 from django.views.decorators.csrf import csrf_exempt
 from django.utils.decorators import method_decorator
 
-from apps.crin.models import CRINAnalysisHistory
-from services.crin.engine import run_crin_prediction
+from apps.crin.models import CRINAnalysisHistory, CRINAuditLog
+from services.crin.engine import (
+    run_crin_prediction,
+    predict_single_crin_spectrum_full,
+)
 from services.eds.extractor import extract_all_spectra_from_file
 from crin_engine.reference_loader import (
     load_crin_components,
     load_crin_nap_stations,
-    save_crin_component_customization
+    save_crin_component_customization,
 )
+
 
 @method_decorator(csrf_exempt, name='dispatch')
 class CRINAnalyzeAPIView(View):
-    """POST /api/crin/analyze: runs CRIN prediction on one or more spectra."""
+    """
+    POST /api/crin/analyze: runs CRIN prediction on one or more spectra,
+    accepting either file upload (.pdf, .docx, .doc, .xlsx, .xls, .csv, .json)
+    or a JSON body with spectra. Returns the result object directly matching CRI.
+    """
     def post(self, request: HttpRequest) -> JsonResponse:
         try:
+            uploaded_file = request.FILES.get('file')
+            declared_material = request.POST.get('declared_material', '').strip() or None
+
+            if uploaded_file:
+                file_bytes = uploaded_file.read()
+                spectra, analysed_elements, metadata = extract_all_spectra_from_file(
+                    file_bytes, uploaded_file.name
+                )
+                if not spectra:
+                    return JsonResponse({'error': 'No spectra found in uploaded file'}, status=400)
+
+                result = run_crin_prediction(
+                    spectra=spectra,
+                    declared_material=declared_material,
+                    filename=uploaded_file.name,
+                    source_type='file',
+                    file_metadata=metadata,
+                )
+                return JsonResponse(result)
+
+            # JSON payload path (Manual elements or client-supplied spectra)
+            body = {}
             if request.content_type and 'application/json' in request.content_type:
-                payload = json.loads(request.body.decode('utf-8'))
+                body = json.loads(request.body.decode('utf-8'))
             else:
                 raw_json = request.POST.get('data') or request.POST.get('payload')
-                payload = json.loads(raw_json) if raw_json else request.POST.dict()
+                body = json.loads(raw_json) if raw_json else request.POST.dict()
 
-            spectra = payload.get('spectra')
+            spectra = body.get('spectra')
             if not spectra:
-                raw_vals = payload.get('values') or payload.get('composition') or payload
-                spectra = [{'values': raw_vals}]
+                raw_vals = body.get('values') or body.get('composition') or body
+                if isinstance(raw_vals, dict):
+                    spectra = [raw_vals]
+                else:
+                    return JsonResponse({'error': 'No valid spectral composition provided'}, status=400)
 
             case_info = {
-                'case_reference': payload.get('case_reference') or payload.get('caseRef') or 'CRIN-INV',
-                'injector_model': payload.get('injector_model') or payload.get('injectorModel') or '',
-                'particle_location': payload.get('particle_location') or payload.get('location') or '',
-                'length_um': float(payload['length_um']) if payload.get('length_um') else None,
-                'width_um': float(payload['width_um']) if payload.get('width_um') else None,
-                'thickness_um': float(payload['thickness_um']) if payload.get('thickness_um') else None,
+                'case_reference': body.get('case_reference') or body.get('caseRef'),
+                'injector_model': body.get('injector_model') or body.get('injectorModel'),
+                'particle_location': body.get('particle_location') or body.get('location'),
+                'length_um': float(body['length_um']) if body.get('length_um') else None,
+                'width_um': float(body['width_um']) if body.get('width_um') else None,
+                'thickness_um': float(body['thickness_um']) if body.get('thickness_um') else None,
             }
 
-            filename = payload.get('filename')
-            result = run_crin_prediction(spectra, case_info=case_info, filename=filename, source_type=payload.get('source_type', 'manual'))
-            return JsonResponse({'status': 'ok', 'result': result, 'data': result})
-        except Exception as e:
-            return JsonResponse({'status': 'error', 'message': str(e)}, status=400)
+            filename = body.get('filename') or 'Manual CRIN Entry'
+            declared_mat = body.get('declared_material') or declared_material
+
+            result = run_crin_prediction(
+                spectra=spectra,
+                declared_material=declared_mat,
+                case_info=case_info,
+                filename=filename,
+                source_type=body.get('source_type', 'manual'),
+            )
+            return JsonResponse(result)
+
+        except Exception as err:
+            return JsonResponse({'error': f'CRIN Prediction failed: {str(err)}'}, status=500)
 
 
 @method_decorator(csrf_exempt, name='dispatch')
 class CRINExtractAPIView(View):
-    """POST /api/crin/extract: extracts spectra from an uploaded SEM/EDS file."""
+    """
+    POST /api/crin/extract: extracts spectra from an uploaded SEM/EDS report.
+    Supports PDF (.pdf), Word (.docx, .doc), and Excel (.xlsx, .xls).
+    """
     def post(self, request: HttpRequest) -> JsonResponse:
         uploaded_file = request.FILES.get('file')
         if not uploaded_file:
-            return JsonResponse({'status': 'error', 'message': 'No file uploaded'}, status=400)
+            return JsonResponse({'error': 'No file uploaded'}, status=400)
         try:
-            spectra, metadata = extract_all_spectra_from_file(uploaded_file)
+            file_bytes = uploaded_file.read()
+            spectra, elements, metadata = extract_all_spectra_from_file(
+                file_bytes, uploaded_file.name
+            )
             return JsonResponse({
                 'status': 'ok',
                 'filename': uploaded_file.name,
-                'spectraCount': len(spectra),
+                'spectra_count': len(spectra),
                 'spectra': spectra,
-                'metadata': metadata
+                'analysed_elements': elements,
+                'metadata': metadata,
             })
         except Exception as e:
-            return JsonResponse({'status': 'error', 'message': str(e)}, status=400)
+            return JsonResponse({'error': str(e)}, status=400)
+
+
+@method_decorator(csrf_exempt, name='dispatch')
+class CRINPredictSingleSpectrumAPIView(View):
+    """
+    POST /api/crin/predict-spectrum: live re-predicts a single edited spectrum
+    on the CRIN results page. Updates the saved record in crin_lab.db if analysis_id is provided.
+    """
+    def post(self, request: HttpRequest) -> JsonResponse:
+        try:
+            body = json.loads(request.body.decode('utf-8'))
+            spec_index = int(body.get('spectrumIndex', body.get('index', 1)))
+            clean_spec = body.get('spectrum', body.get('composition', body.get('values', {})))
+            declared_mat = body.get('declared_material')
+            meta = body.get('metadata', {})
+            analysis_id = body.get('analysis_id')
+
+            spec_result = predict_single_crin_spectrum_full(
+                spec=clean_spec,
+                spec_index=spec_index,
+                meta=meta,
+                location_hint=body.get('location') or meta.get('location'),
+            )
+
+            if analysis_id:
+                try:
+                    rec = CRINAnalysisHistory.objects.using('crin').filter(id=analysis_id).first()
+                    if rec:
+                        full_db = rec.get_full_result() or {}
+                        if isinstance(full_db.get('perSpectrum'), list):
+                            idx_0 = spec_index - 1
+                            if 0 <= idx_0 < len(full_db['perSpectrum']):
+                                full_db['perSpectrum'][idx_0] = spec_result
+                                if isinstance(full_db.get('allSpectra'), list) and idx_0 < len(full_db['allSpectra']):
+                                    full_db['allSpectra'][idx_0] = clean_spec
+                                rec.full_result_json = json.dumps(full_db)
+                                rec.save(using='crin', update_fields=['full_result_json'])
+                except Exception as update_err:
+                    print(f"Warning: Failed to update crin_lab.db record on edit: {update_err}")
+
+            return JsonResponse({
+                'status': 'ok',
+                'spectrumResult': spec_result,
+                **spec_result,
+            })
+        except Exception as err:
+            return JsonResponse({'error': f'Failed to predict edited spectrum: {str(err)}'}, status=500)
 
 
 @method_decorator(csrf_exempt, name='dispatch')
@@ -90,7 +188,7 @@ class CRINHistoryAPIView(View):
                 'materialGrade': r.material_grade,
                 'compatibilityPct': r.compatibility_pct,
                 'napSource': r.probable_nap_source,
-                'spectraCount': r.spectra_count
+                'spectraCount': r.spectra_count,
             })
         return JsonResponse({'status': 'ok', 'count': len(data), 'analyses': data})
 
@@ -98,22 +196,52 @@ class CRINHistoryAPIView(View):
 @method_decorator(csrf_exempt, name='dispatch')
 class CRINComponentsAPIView(View):
     """GET /api/crin/components: retrieve or update CRIN component knowledge base."""
-    def get(self, request: HttpRequest) -> JsonResponse:
+    def get(self, request: HttpRequest, cid: str = None) -> JsonResponse:
         kb = load_crin_components()
+        target_cid = cid or request.GET.get('cid')
+        if target_cid:
+            comp = kb.get("components", {}).get(target_cid)
+            if comp:
+                return JsonResponse({'status': 'ok', 'component': comp})
+            return JsonResponse({'error': f'Component {target_cid} not found'}, status=404)
         return JsonResponse({'status': 'ok', 'kb': kb})
 
-    def put(self, request: HttpRequest) -> JsonResponse:
+    def put(self, request: HttpRequest, cid: str = None) -> JsonResponse:
         try:
             data = json.loads(request.body.decode('utf-8'))
-            cid = data.get('component_id')
-            if not cid:
-                return JsonResponse({'status': 'error', 'message': 'component_id required'}, status=400)
-            ok = save_crin_component_customization(cid, data)
+            target_cid = cid or data.get('component_id')
+            if not target_cid:
+                return JsonResponse({'error': 'component_id required'}, status=400)
+            ok = save_crin_component_customization(target_cid, data)
             if ok:
-                return JsonResponse({'status': 'ok', 'message': f'Component {cid} updated'})
-            return JsonResponse({'status': 'error', 'message': f'Component {cid} not found'}, status=404)
+                return JsonResponse({'status': 'ok', 'message': f'Component {target_cid} updated'})
+            return JsonResponse({'error': f'Component {target_cid} not found'}, status=404)
         except Exception as e:
-            return JsonResponse({'status': 'error', 'message': str(e)}, status=400)
+            return JsonResponse({'error': str(e)}, status=400)
+
+
+@method_decorator(csrf_exempt, name='dispatch')
+class CRINFeedbackAPIView(View):
+    """POST /api/crin/feedback: logs analyst feedback/correction in crin_lab.db."""
+    def post(self, request: HttpRequest) -> JsonResponse:
+        try:
+            body = json.loads(request.body.decode('utf-8'))
+            # Log in CRINAuditLog
+            CRINAuditLog.objects.using('crin').create(
+                id=f"audit_{uuid.uuid4().hex[:12]}",
+                timestamp=datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+                user_id="lead_metallurgist",
+                user_name=body.get('analyst_name', 'Lead Metallurgist'),
+                user_role="Metallurgist",
+                action=f"Correction logged: {body.get('confirmed_component')}",
+                action_type="feedback_correction",
+                entity_id=body.get('analysis_id'),
+                details_json=json.dumps(body),
+                impact_type="positive"
+            )
+            return JsonResponse({'status': 'ok', 'message': 'Feedback logged to crin_lab.db'})
+        except Exception as err:
+            return JsonResponse({'error': str(err)}, status=400)
 
 
 def crin_health_api(request: HttpRequest) -> JsonResponse:
