@@ -168,7 +168,7 @@ def download_excel_template_api(request: HttpRequest) -> HttpResponse:
         xlsx_bytes,
         content_type='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
     )
-    response['Content-Disposition'] = 'attachment; filename="Dhatu_Bodh_EDS_Template.xlsx"'
+    response['Content-Disposition'] = 'attachment; filename="Dhatu_Bodh_EDAX_EDS_Template.xlsx"'
     return response
 
 

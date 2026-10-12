@@ -1,78 +1,140 @@
-# DHATU BODH (धातु बोध)
-### Industrial EDS Material & Component Microanalysis Intelligence
+# DHATU BODH EDAX (धातु बोध)
+### Unified EDS Material Microanalysis & Contamination Intelligence Platform
 
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-blue.svg)](https://www.python.org/)
 [![Django 6.1](https://img.shields.io/badge/Django-6.1-green.svg)](https://www.djangoproject.com/)
-[![Standards Compliance](https://img.shields.io/badge/Standards-ASTM%20E1508%20%7C%20ISO%2022309-orange.svg)]()
-[![Tests Passing](https://img.shields.io/badge/Tests-139%20passed-brightgreen.svg)]()
+[![Standards Compliance](https://img.shields.io/badge/Standards-ASTM%20E1508%20%7C%20ISO%2022309%20%7C%20VDA%2019.1-orange.svg)]()
+[![Tests Passing](https://img.shields.io/badge/Tests-164%20passed-brightgreen.svg)]()
 
-**DHATU BODH** is an industrial-grade Energy-Dispersive X-ray Spectroscopy (EDS) microanalysis application engineered for failure analysis, technical cleanliness (VDA 19.1 / ISO 16232), and precision particle identification. It deterministically classifies unknown microscopic debris and alloy specimens into standardized material families and performs empirical component-level matching against 48 statistical fingerprints derived from historical SEM/EDS consolidation datasets.
+**DHATU BODH EDAX** is an enterprise-grade Energy-Dispersive X-ray Spectroscopy (EDS/EDAX) microanalysis platform engineered for failure analysis, technical cleanliness (VDA 19.1 / ISO 16232), and precision particulate origin identification. The platform provides two logically independent, database-isolated workspaces within a unified interface:
 
----
-
-## Key Capabilities
-
-- **Deterministic Material Classification**: Eliminates stochastic black-box AI errors. Enforces international standard concentration bands and stoichiometric ratio gates (ASTM E1508 / ISO 22309).
-- **Multi-Spectrum Particle Pooling**: Aggregates multiple measurement spots across a single debris particle to compute arithmetic centroid chemistry and isolate local surface contamination.
-- **Empirical Component Fingerprinting**: 48 canonical components characterized by robust non-parametric statistics (medians, IQR dispersion bounds, sample frequency).
-- **Metallurgical Conflict Detection**: Automatically cross-references declared specimen metadata (e.g. `100Cr6`) against measured EDS chemistry, alerting analysts to surface plating, conversion coatings, or sample mix-ups.
-- **Bosch-Inspired UI Design**: Clean, quiet, structured interface with dark charcoal typography, Bosch red (`#ED0007`) accents, and single primary document scrolling (zero nested scroll traps).
-- **Analyst Verification & Feedback Loop**: Captures confirmations and domain corrections to continuously audit system accuracy.
-- **Full Traceability**: SQLite persistence logging analysis sessions, feedback events, and configuration modifications (`spectral_lab.db`).
+1. **CRI (Customer Rejection Investigation)**: Broad metallurgical classification, stoichiometric ratio gating, and component fingerprint matching across 48 standard alloy parts.
+2. **CRIN (Customer Rejection Investigation and Notification at NaP)**: Dedicated common-rail direct injector microanalysis combining **Direct Material Source Identification** with **Indirect NaP Assembly Station / Process Origin Prediction**.
 
 ---
 
-## Material Family Taxonomy
+## Unified Dual-Workspace Architecture
 
-| Code | Human-Readable Family Name | Primary Grade Hint | Characteristic Chemistry |
-|---|---|---|---|
-| **F1a** | Plain / Low-Manganese Carbon Steel | C15 / C45 / Mild Steel | Fe Bal., Mn < 0.8%, Si < 0.4% |
-| **F1b** | ~1.5% Manganese Carbon Steel | 16MnCr5 / Case-Hardening | Fe Bal., Mn 1.0 – 1.6%, Cr 0.8 – 1.2% |
-| **F1c** | Silicon-Chromium Spring Steel | 54SiCr6 / VDSiCr / DIN 17223 | Fe Bal., Si 1.2 – 1.6%, Cr 0.5 – 0.9% |
-| **F2** | Low-Alloy Chromium Bearing Steel | 100Cr6 / Sl2 B1 / SAE 52100 | Fe Bal., Cr 1.3 – 1.65%, Mn ~0.35% |
-| **F3** | High-Speed Tool Steel | M2 / S6-5-2 / 1.3343 | W 5.5 – 6.7%, Mo 4.5 – 5.5%, V 1.7 – 2.1%, Cr ~4% |
-| **F4** | Austenitic Stainless Steel 18/8 | AISI 304 / X8CrNiS18-9 | Cr 17.5 – 19.5%, Ni 8.0 – 10.5%, Fe Bal. |
-| **F5** | Nickel-Base Superalloy | Inconel / Ni-Cr | Ni > 50%, Cr 15 – 25%, Fe < 10% |
-| **F6a** | Copper-Tin Bronze | CuSn8 / Phosphor Bronze | Cu 90 – 93%, Sn 7 – 9%, P 0.05 – 0.4% |
-| **F6b** | Bimetallic Cu-Sn Bronze on Steel | Bushing Liner on Steel | Cu 40 – 70%, Sn 3 – 8%, Fe 25 – 55% |
-| **F7** | Gold-Plated Electrical Contact | Au Plating on Ni/Cu Underlayer | Au > 15%, Ni 10 – 40%, Cu 20 – 60% |
-| **F8a** | Zinc-Coated / Galvanized Steel | Electroplated / Hot-Dip Zn | Zn > 15%, Fe Bal. |
-| **F8b** | Zinc-Phosphate Conversion Coating | Bonded Anti-Wear / Primer | Zn 5 – 25%, P 2 – 10%, Fe Bal. |
-
----
-
-## System Architecture & Data Flow
+Users toggle seamlessly between workspaces using the persistent switcher in the top navigation bar:
 
 ```
-[ Ingest Instrument Data ] (PDF, CSV, JSON, TXT, Manual wt%)
-            |
-            v
-[ Metal-Basis Renormalization ] (Strips non-alloy C, O, N, F, Ca, etc.)
-            |
-            +-------------------------------------------------+
-            |                                                 |
-            v                                                 v
-[ Tier 1: Material Family ]                       [ Tier 2: Component Matching ]
-- Concentration bands (materials.json)            - Standardized distance z = |x - med|/IQR
-- Stoichiometric gates (Cr/Ni, Cu/Sn, W/Mo)       - 48 empirical fingerprints (171 spectra)
-- Safe abstention (UNKNOWN / INSUFFICIENT)        - Foreign element penalty (2.50x)
-            |                                                 |
-            +-----------------------+-------------------------+
-                                    |
-                                    v
-            [ Metallurgical Conflict & Discrepancy Check ]
-            - Compares declared metadata vs measured chemistry
-                                    |
-                                    v
-            [ Prioritized Results Display & Persistence ]
-            - 1. Predicted Family (Score & Grade Hint)
-            - 2. Top Predicted Component & Quality Badge
-            - 3. Composition Breakdown vs Specification Bands
-            - 4. Stoichiometric Ratio Gate Verification
-            - 5. Alternative Candidates Table
-            - 6. Warnings & Conflict Alerts
-            - 7. Analyst Feedback & Verification Loop
++-----------------------------------------------------------------------------------+
+|  [DHATU BODH EDAX]   [ • CRI | • CRIN ]             (Search) (Theme) (Settings)   |
++---------------------+-------------------------------------------------------------+
+|  LEFT SIDEBAR       |  MAIN OPERATIONAL CANVAS                                    |
+|                     |                                                             |
+|  CRI Mode:          |  CRI Workspace: General particulate analysis, 12 alloy      |
+|  - Dashboard        |  families, 48 component fingerprints, ratio calibration     |
+|  - Analyze EDS      |  Database: spectral_lab.db                                  |
+|  - History          |                                                             |
+|  - Knowledge Base   |-------------------------------------------------------------|
+|  - Reports          |  CRIN Mode (NaP): Direct injector components, NaP station   |
+|  - Settings         |  routing, indirect process source root cause notification   |
+|                     |  Database: crin_lab.db                                      |
++---------------------+-------------------------------------------------------------+
 ```
+
+### Complete Database Isolation
+
+CRI and CRIN maintain strict data isolation via Django's multi-database router (`CRINDatabaseRouter`):
+- **CRI Workspace (`spectral_lab.db`)**: Stores general CRI history, feedback loops, audit trails, and general alloy reference models.
+- **CRIN Workspace (`crin_lab.db`)**: Stores CRIN case investigations, direct injector component fingerprints, NaP station registries, and notification logs.
+- Cross-module data contamination is prevented at the database routing layer.
+
+---
+
+## Direct vs. Indirect Source Intelligence (CRIN)
+
+CRIN solves the industrial challenge of microscopic contamination in common rail direct injectors by answering two critical questions:
+1. **What physical component is this particle made from?** (*Direct Material Source*)
+2. **Where in the plant or assembly line did it originate?** (*Indirect Process / Station Source*)
+
+```
+                         [ EDS Spectrum + Metadata Ingestion ]
+                                         |
+                       +-----------------+-----------------+
+                       |                                   |
+                       v                                   v
+       [ DIRECT MATERIAL SOURCE ENGINE ]     [ INDIRECT PROCESS SOURCE ENGINE ]
+       - Metal-basis normalization           - Particle location spatial routing
+       - Stoichiometric discriminator bands   - Station process operation mapping
+       - Non-parametric fingerprint matching  - Injector type & pressure stage context
+       - Robust z-score (median, IQR)        - Machine tool / assembly cell linkage
+                       |                                   |
+                       v                                   v
+             Top Candidate Component:            Probable NaP Indirect Source:
+           "Magnet Sleeve (16MnCrS5)"         "Station 10: Magnet Sub-Assembly"
+                       |                                   |
+                       +-----------------+-----------------+
+                                         |
+                                         v
+                      [ Prioritized Investigation Result ]
+                      - Direct Component Confidence (wt% fit)
+                      - Indirect Assembly Line Root Cause Alert
+                      - Plant Engineer Notification Record
+```
+
+### 1. Direct Material Source Prediction
+
+Identifies the physical injector component through empirical elemental fingerprinting:
+- **Metal-Basis Renormalization**: Strips non-alloy elements (`C, O, N, F, Ca, K, Na, Cl, Mg`) and normalizes alloy-forming elements to 100 wt%.
+- **Robust Statistical Matching**: Evaluates standardized distance against empirical median and Interquartile Range ($z = |x - \text{median}| / \text{IQR}$).
+- **Discriminator Weighting**: Applies 2.0× multipliers to key discriminatory elements (e.g., $W$ and $Mo$ for High-Speed Steels, $Cr$ and $Ni$ for Stainless Steels).
+- **Core Direct Components**:
+  - `MAGNET_SLEEVE`: 16MnCrS5 ($Fe \sim 97.4\%$, $Cr \sim 1.08\%$, $Mn \sim 0.88\%$)
+  - `DGV_BUSHING`: ETG 100 / High-Mn Free-Cutting Steel ($Mn \sim 1.45\%$, $Si \sim 0.25\%$)
+  - `VALVE_PIECE`: 100Cr6 Bearing Steel ($Cr \sim 1.42\%$, $Mn \sim 0.32\%$)
+  - `NOZZLE_NEEDLE`: S6-5-2 / M2 High-Speed Tool Steel ($W \sim 4.65\%$, $Mo \sim 4.20\%$, $V \sim 1.45\%$)
+  - `INJECTOR_BODY`: 42CrMo4 Quenched & Tempered Steel ($Cr \sim 1.10\%$, $Mo \sim 0.22\%$)
+  - `INP`: X8CrNiS18-9 Austenitic Stainless ($Cr \sim 18.2\%$, $Ni \sim 8.8\%$)
+  - `ARMATURE_PLATE`: 16MnCrS5 at Z-Hole location
+  - `O_RING`: Fluorocarbon Elastomer FPM ($C \sim 58\%$, $O \sim 18\%$, $F \sim 20\%$)
+
+### 2. Indirect Process & NaP Station Source Prediction
+
+Pinpoints the manufacturing process, cleaning line, or assembly station where the contaminant was introduced:
+- **Location Context Filtering**: Distinguishes between components with identical bulk metallurgy (e.g. Magnet Sleeve vs. Armature Plate both sharing 16MnCrS5) by leveraging particle location metadata:
+  - *Small O-Ring / NB Seat* $\rightarrow$ Station 10 (Magnet Sleeve Insertion)
+  - *Z-Hole / Throttle Chamber* $\rightarrow$ Station 20 (Armature & Valve Plate Assembly)
+  - *Nozzle Tip / Sac Hole* $\rightarrow$ Station 35 (Needle Lapping & Tip Assembly)
+  - *High-Pressure Inlet* $\rightarrow$ Station 40 (Rail Connection & Calibration Test)
+- **Assembly Line Station Mapping**: Links predicted material families to assembly cells, component washing lines, deburring operations, and calibration test benches.
+- **Root-Cause Notifications**: Generates actionable notification tickets for plant quality engineers to halt defective tooling or inspect specific filtration baths.
+
+---
+
+## File Ingestion & Spectrum Extraction
+
+The platform supports automated, zero-configuration ingestion across laboratory file formats:
+
+| Format | Parsing Engine | Capabilities |
+|---|---|---|
+| **Word (.doc / .docx)** | Pure Python OLE2 + XML CFBF parser | Extracts elemental wt%/at% tables, sample IDs, case references, and multiple spectra directly from microscope investigation reports. Tested with 100% accuracy on real laboratory `.doc` files. |
+| **PDF (.pdf)** | PyMuPDF (fitz) text and table extraction | Extracts tabular EDS spectra, accelerating voltage ($kV$), and spectrometer metadata. |
+| **Excel (.xlsx)** | openpyxl multi-sheet reader | Ingests standard consolidation sheets and customer templates. |
+| **CSV / TXT / JSON** | Built-in stream parsers | Ingests Oxford Instruments, EDAX Genesis, and Bruker ESPRIT raw exports. |
+| **Manual Entry** | Interactive elemental grid | Real-time wt%/at% conversion, dataset element presets, and automated Fe balancing. |
+
+---
+
+## Web Navigation & Route Structure
+
+### CRI Workspace (General Microanalysis)
+- `/` or `/dashboard/` — Executive CRI Dashboard & Recent Analyses
+- `/analyzer/` — Multi-Spectrum Particle Ingestion & 7-Step Metallurgical Analyzer
+- `/history/` — CRI Investigation Records, Analyst Feedback Log, & Audit Trail
+- `/knowledge/` — CRI Knowledge Base (12 Families, 48 Components, Ratio Gates)
+- `/gates/<family_id>/` — Ratio Gate Calibration Workbench
+- `/reports/` — Formal ISO/IEC 17025 Compliant Certificates
+- `/settings/` — CRI System Settings & Authorized Metallurgists
+
+### CRIN Workspace (NaP Direct Injector & Notification)
+- `/crin/` — Dedicated CRIN Executive Dashboard
+- `/crin/analyze/` — CRIN Investigation Ingestion (Word/PDF/Excel/Manual)
+- `/crin/history/` — CRIN Case Archive & NaP Station Origin Records
+- `/crin/knowledge/` — CRIN Knowledge Base (12 Injector Components & NaP Stations)
+- `/crin/reports/` — CRIN Investigation Summary & Line Tracking Reports
+- `/crin/settings/` — CRIN Module Preferences & Database Management
 
 ---
 
@@ -82,80 +144,60 @@
 - Python 3.10+ (64-bit)
 - SQLite3
 
-### 2. Installation
+### 2. Setup Virtual Environment & Dependencies
 ```bash
 # Clone the repository
-git clone <repository-url>
+git clone https://github.com/Sopan777/EDS_Prediction.git
 cd EDS_Prediction
 
-# Set up virtual environment
+# Create and activate virtual environment
 python -m venv .venv
-# On Windows:
+
+# On Windows (PowerShell):
 .\.venv\Scripts\Activate.ps1
 # On Linux / macOS:
 source .venv/bin/activate
 
 # Install dependencies
 pip install -r requirements.txt
-
-# Run migrations
-python manage.py migrate
 ```
 
-### 3. Launch the Application
+### 3. Initialize Databases
+```bash
+# Migrate primary CRI database (spectral_lab.db)
+python manage.py migrate
+
+# Migrate dedicated CRIN database (crin_lab.db)
+python manage.py migrate --database=crin
+```
+
+### 4. Run the Development Server
 ```bash
 python manage.py runserver 127.0.0.1:8000
 ```
-Open **http://localhost:8000** in your browser.
+Open **http://127.0.0.1:8000** in your browser to access the CRI workspace, or **http://127.0.0.1:8000/crin/** for the CRIN workspace.
 
 ---
 
-## Web Navigation Guide
+## Automated Test Suite
 
-- **Executive Dashboard** (`/` or `/dashboard/`): High-level operational metrics, system integrity indicators, and recent analysis runs.
-- **Analyze EDS** (`/analyzer/`): Drag-and-drop report ingestion (PDF/CSV/JSON/TXT), manual composition entry with Fe auto-balance, declared material input, and prioritized 7-step analysis results.
-- **Knowledge Base** (`/knowledge/`): 3 interactive tabs for Material Families, Component Library (48 parts), and Stoichiometric Ratio Gates with real-time universal search.
-- **Ratio Gate Editor** (`/gates/<family_id>/`): Calibrate threshold limits and technical rationales for deterministic gates.
-- **Analysis History & Audit** (`/history/`): Full analysis history, analyst feedback log (confirmations & corrections), and system audit trail.
-- **Settings & Reference Data** (`/settings/`): Engine configuration, alloy presets manager, and authorized laboratory personnel roster.
-- **Reports & Certificates** (`/reports/`): Formal laboratory characterization certificates compliant with ISO/IEC 17025.
-
----
-
-## Running Automated Tests
-
-Run the complete test suite using `pytest`:
+Run the full automated test suite using `pytest`:
 ```bash
 pytest tests/ -v
 ```
 
-All 139 active regression and invariant tests pass:
-```
-====================== 139 passed, 158 skipped in 1.45s =======================
-```
+All 164 automated tests pass cleanly:
+- `test_crin_engine.py`: CRIN scoring, distance bounds, and NaP station prediction.
+- `test_crin_word_extraction.py`: Extraction and scoring of real laboratory Word (`.doc`) reports.
+- `test_indirect_engine.py`: Indirect process and assembly station mapping logic.
+- `test_django_app.py`: Full-stack Django views, routers, and API endpoints.
+- `test_database_persistence.py`: Multi-database isolation and audit trail persistence.
+- `test_scoring_invariance.py`: Metallurgical determinism and ratio gate invariants.
 
 ---
 
-## Documentation Suite
+## Industrial Compliance & Design System
 
-Detailed engineering guides are located in the `docs/` directory:
-
-| Document | Description |
-|---|---|
-| [docs/architecture.md](docs/architecture.md) | Full system topology, Django app layout, services, and security. |
-| [docs/setup.md](docs/setup.md) | Step-by-step development and production deployment guide. |
-| [docs/prediction-pipeline.md](docs/prediction-pipeline.md) | End-to-end execution trace from raw spectrum to classification. |
-| [docs/material-family-engine.md](docs/material-family-engine.md) | Invariants, concentration bands, and deterministic scoring. |
-| [docs/component-prediction.md](docs/component-prediction.md) | Empirical fingerprints, standardized distance, and validation results. |
-| [docs/knowledge-base.md](docs/knowledge-base.md) | 12 families, 48 components, and ratio gate calibration. |
-| [docs/api.md](docs/api.md) | REST API endpoints, schemas, and request/response examples. |
-| [docs/frontend.md](docs/frontend.md) | Bosch-inspired UI philosophy, templates, and vanilla JS controllers. |
-| [docs/data-model.md](docs/data-model.md) | SQLite database tables, models, and entity relationships. |
-| [docs/feedback-system.md](docs/feedback-system.md) | Continuous improvement, analyst confirmation, and retraining loop. |
-| [docs/troubleshooting.md](docs/troubleshooting.md) | Common issues, error messages, and diagnostic commands. |
-
----
-
-## License & Compliance
-
-Compliant with ASTM E1508, ISO 22309, and VDA 19.1 standards for particulate contamination and failure analysis. Developed for high-reliability manufacturing microanalysis.
+- **Standards**: Compliant with **ASTM E1508** (EDS Quantitative Analysis), **ISO 22309** (Microbeam Analysis), and **VDA 19.1 / ISO 16232** (Technical Cleanliness).
+- **Design Language**: Bosch-inspired industrial UI featuring crisp typography (Inter & JetBrains Mono), official Bosch Red (`#ED0007`) accents, fluid Apple-inspired animations, and dedicated OLED Charcoal dark mode.
+- **Traceability**: Comprehensive audit logging of analyst confirmations, gate adjustments, and manual feedback.

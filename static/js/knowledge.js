@@ -1,7 +1,7 @@
 /**
  * static/js/knowledge.js
  * ======================
- * Controller for DHATU BODH Knowledge Base screen (/knowledge/).
+ * Controller for DHATU BODH EDAX Knowledge Base screen (/knowledge/).
  * Handles:
  *  - 5-Tab switching (Direct Families, Indirect Sources KB, Components, Spectra, Ratio Gates)
  *  - Universal search across all 5 tabs

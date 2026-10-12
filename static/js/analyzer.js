@@ -1,7 +1,7 @@
 /**
  * static/js/analyzer.js
  * =====================
- * Controller for DHATU BODH EDS Analyzer screen.
+ * Controller for DHATU BODH EDAX EDS Analyzer screen.
  * Handles single-card switchable Drag & Drop File (default) and Manual Elements
  * (dataset-driven element list) modes, wt%/at% conversion, Fe auto-balancing,
  * multi-spectrum pooling, and prioritized metallurgical results display.
