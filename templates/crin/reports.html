@@ -61,5 +61,96 @@
       <div class="text-[11px] text-emerald-700 font-bold pt-2">100% Isolated Database (crin_lab.db)</div>
     </div>
   </div>
+
+  <!-- Investigation Reports Records Table Card -->
+  <div class="bg-white border border-slate-200 rounded-xl p-6 shadow-xs space-y-4 scroll-reveal fluid-card">
+    <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+      <div>
+        <h2 class="text-base font-bold text-slate-900">CRIN Case Investigation Records</h2>
+        <p class="text-xs text-slate-500 mt-0.5">Formal records of direct component matches and indirect NaP station predictions.</p>
+      </div>
+      <span class="text-xs text-slate-500 font-mono-code font-bold">{{ analyses|length }} Stored Cases</span>
+    </div>
+
+    <div class="overflow-x-auto">
+      <table class="w-full text-left border-collapse text-xs">
+        <thead>
+          <tr class="border-b border-slate-200 bg-slate-50 text-slate-600 font-bold uppercase tracking-wider text-[11px]">
+            <th class="py-2.5 px-4">Case / ID</th>
+            <th class="py-2.5 px-4">Date &amp; Time</th>
+            <th class="py-2.5 px-4">Report File / Source</th>
+            <th class="py-2.5 px-4">Predicted Component</th>
+            <th class="py-2.5 px-4">Probable NaP Source</th>
+            <th class="py-2.5 px-4 text-center">Decision</th>
+            <th class="py-2.5 px-4 text-right">Confidence</th>
+            <th class="py-2.5 px-4 text-right">Actions</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100 font-mono-code">
+          {% for item in analyses %}
+            <tr class="hover:bg-slate-50 transition-colors">
+              <td class="py-3 px-4 font-bold text-slate-900 whitespace-nowrap">
+                <a href="{% url 'crin:history' %}?id={{ item.id }}" class="hover:text-[#ED0007] hover:underline">
+                  {{ item.id }}
+                </a>
+              </td>
+              <td class="py-3 px-4 text-slate-500 whitespace-nowrap text-[11.5px] font-sans">
+                {{ item.timestamp }}
+              </td>
+              <td class="py-3 px-4 font-sans font-medium text-slate-800 truncate max-w-[160px]">
+                {{ item.filename|default:item.source_type }}
+              </td>
+              <td class="py-3 px-4 font-sans font-bold text-slate-900">
+                {{ item.primary_component|default:"Unknown" }}
+              </td>
+              <td class="py-3 px-4 font-sans font-semibold text-blue-900">
+                {{ item.probable_nap_source|default:"General NaP Area" }}
+              </td>
+              <td class="py-3 px-4 text-center font-sans">
+                {% if item.decision == 'identified' %}
+                  <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-emerald-100 text-emerald-800 border border-emerald-200">
+                    Identified
+                  </span>
+                {% elif item.decision == 'ambiguous' %}
+                  <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-amber-100 text-amber-800 border border-amber-200">
+                    Candidate Pool
+                  </span>
+                {% elif item.decision == 'insufficient_data' %}
+                  <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-orange-100 text-orange-800 border border-orange-200">
+                    Insufficient Data
+                  </span>
+                {% else %}
+                  <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-slate-100 text-slate-600 border border-slate-200">
+                    Needs Review
+                  </span>
+                {% endif %}
+              </td>
+              <td class="py-3 px-4 text-right font-bold text-slate-900 whitespace-nowrap">
+                {{ item.compatibility_pct }}%
+              </td>
+              <td class="py-3 px-4 text-right font-sans whitespace-nowrap">
+                <div class="flex items-center justify-end gap-2">
+                  <a href="{% url 'crin:history' %}?id={{ item.id }}" class="text-xs font-semibold text-slate-700 hover:text-[#ED0007] flex items-center gap-1">
+                    <span class="material-symbols-outlined text-[15px]">visibility</span>
+                    View
+                  </a>
+                  <button onclick="window.print()" class="text-xs font-semibold text-slate-700 hover:text-[#ED0007] flex items-center gap-1">
+                    <span class="material-symbols-outlined text-[15px]">print</span>
+                    Print
+                  </button>
+                </div>
+              </td>
+            </tr>
+          {% empty %}
+            <tr>
+              <td colspan="8" class="py-8 text-center text-slate-500 font-sans">
+                No CRIN investigation records stored in <code class="font-mono-code font-bold text-slate-700">crin_lab.db</code>. Ingest reports via the Analyze CRIN interface to build history.
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
 </div>
 {% endblock %}
