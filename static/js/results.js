@@ -95,33 +95,46 @@ function renderAllResultsPage() {
 }
 
 function renderQuickSpectrumPills() {
-  const bar = document.getElementById('quick-spectrum-pills-bar');
-  if (!bar) return;
+  const bars = [
+    document.getElementById('quick-spectrum-pills-bar'),
+    document.getElementById('quick-spectrum-pills-bar-top'),
+  ].filter(Boolean);
 
-  const spectra = reportPredictionState.perSpectrum || [];
+  if (bars.length === 0) return;
+
+  const spectra = reportPredictionState ? (reportPredictionState.perSpectrum || []) : [];
   if (spectra.length === 0) {
-    bar.innerHTML = '';
+    bars.forEach(b => { b.innerHTML = ''; });
     return;
   }
 
-  bar.innerHTML = spectra.map((sp, idx) => {
+  const pillsHtml = spectra.map((sp, idx) => {
     const topName = sp.candidateComponents && sp.candidateComponents.length > 0
       ? sp.candidateComponents[0].name
       : (sp.family || `Spectrum #${idx + 1}`);
 
+    const dec = (sp.decision || 'unknown').toLowerCase();
+    const decDot = dec === 'identified' ? '#10B981' : (dec === 'ambiguous' ? '#F59E0B' : '#94A3B8');
+
     return `
       <button type="button"
-        id="quick-pill-spec-${idx}"
+        data-spec-idx="${idx}"
         onclick="scrollToSpectrum(${idx})"
         class="spectrum-pill-nav ${idx === 0 ? 'active' : ''}"
-        title="Scroll down to Spectrum #${idx + 1} (${escapeHtml(topName)})">
+        title="Quick jump to Spectrum #${idx + 1} (${escapeHtml(topName)})">
+        <span style="display:inline-block;width:7px;height:7px;border-radius:9999px;background-color:${decDot};flex-shrink:0;"></span>
         <span class="font-mono-code font-bold">#${idx + 1}</span>
         <span class="max-w-[130px] truncate">${escapeHtml(sp.label || topName)}</span>
       </button>
     `;
   }).join('');
+
+  bars.forEach(b => {
+    b.innerHTML = pillsHtml;
+  });
 }
 window.renderQuickSpectrumPills = renderQuickSpectrumPills;
+
 
 
 /* =========================================================================
@@ -176,21 +189,23 @@ function renderTopBar() {
    2. Executive Summary Table of All Spectra
    ========================================================================= */
 
-function getStatusBadgeHtml(decision) {
+function getStatusBadgeHtml(decision, idx) {
   const dec = (decision || '').toLowerCase();
+  const clickAttr = idx !== undefined ? `onclick="event.stopPropagation(); scrollToSpectrum(${idx})"` : '';
   if (dec === 'identified') {
-    return `<span class="status-pill identified"><span class="status-dot"></span><span>Identified</span></span>`;
+    return `<span ${clickAttr} class="status-pill identified cursor-pointer hover:opacity-85 transition-opacity" title="Click to view Spectrum #${idx !== undefined ? idx + 1 : ''} details"><span class="status-dot"></span><span>Identified</span></span>`;
   }
   if (dec === 'ambiguous') {
-    return `<span class="status-pill ambiguous"><span class="status-dot"></span><span>Candidate Pool</span></span>`;
+    return `<span ${clickAttr} class="status-pill ambiguous cursor-pointer hover:opacity-85 transition-opacity" title="Click to view Spectrum #${idx !== undefined ? idx + 1 : ''} details"><span class="status-dot"></span><span>Candidate Pool</span></span>`;
   }
-  return `<span class="status-pill unknown"><span class="status-dot"></span><span>Needs Review</span></span>`;
+  return `<span ${clickAttr} class="status-pill unknown cursor-pointer hover:opacity-85 transition-opacity" title="Click to view Spectrum #${idx !== undefined ? idx + 1 : ''} details"><span class="status-dot"></span><span>Needs Review</span></span>`;
 }
 
-function buildOverviewIndirectCellHtml(sp) {
+function buildOverviewIndirectCellHtml(sp, idx) {
   const ind = sp.indirectSourcePrediction;
+  const clickAttr = idx !== undefined ? `onclick="event.stopPropagation(); scrollToSpectrum(${idx})"` : '';
   if (!ind) {
-    return `<span class="text-slate-400 text-xs">Unknown / Inconclusive</span>`;
+    return `<span ${clickAttr} class="text-slate-400 text-xs cursor-pointer">Unknown / Inconclusive</span>`;
   }
 
   const indDec = (ind.decision || 'unknown').toLowerCase();
@@ -201,23 +216,27 @@ function buildOverviewIndirectCellHtml(sp) {
   if (indDec !== 'unknown' && topInd) {
     const altNames = indCands.slice(1, 3).map(c => `${c.partName} (${c.compatibilityPct}%)`).join(', ');
     return `
-      <div class="flex items-center gap-1.5 flex-wrap">
-        <span class="px-1.5 py-0.5 rounded bg-blue-900 text-white font-mono-code text-[10px] font-bold">${escapeHtml(topInd.material || indFam)}</span>
-        <span class="font-bold text-slate-900">${escapeHtml(topInd.partName)}</span>
-        <span class="text-[11px] font-mono-code font-bold text-blue-700">(${topInd.compatibilityPct}%)</span>
+      <div ${clickAttr} class="cursor-pointer group" title="Click to inspect Spectrum #${idx !== undefined ? idx + 1 : ''} details">
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <span class="px-1.5 py-0.5 rounded bg-blue-900 text-white font-mono-code text-[10px] font-bold group-hover:bg-[#ED0007] transition-colors">${escapeHtml(topInd.material || indFam)}</span>
+          <span class="font-bold text-slate-900 group-hover:text-[#ED0007] transition-colors">${escapeHtml(topInd.partName)}</span>
+          <span class="text-[11px] font-mono-code font-bold text-blue-700">(${topInd.compatibilityPct}%)</span>
+        </div>
+        <div class="text-[11px] text-slate-500 mt-0.5">
+          ${topInd.location ? `Loc: ${escapeHtml(topInd.location)}` : ''}
+          ${topInd.withinToleranceElements && topInd.withinToleranceElements.length > 0 ? ` • In tol: ${escapeHtml(topInd.withinToleranceElements.join(', '))}` : ''}
+        </div>
+        ${altNames ? `<div class="text-[11px] text-slate-500">Also plausible: ${escapeHtml(altNames)}</div>` : ''}
       </div>
-      <div class="text-[11px] text-slate-500 mt-0.5">
-        ${topInd.location ? `Loc: ${escapeHtml(topInd.location)}` : ''}
-        ${topInd.withinToleranceElements && topInd.withinToleranceElements.length > 0 ? ` • In tol: ${escapeHtml(topInd.withinToleranceElements.join(', '))}` : ''}
-      </div>
-      ${altNames ? `<div class="text-[11px] text-slate-500">Also plausible: ${escapeHtml(altNames)}</div>` : ''}
     `;
   }
 
   return `
-    <div class="font-bold text-slate-500 text-xs">Unknown / Inconclusive</div>
-    <div class="text-[11px] text-slate-400 mt-0.5">
-      ${indFam !== 'Unknown / Inconclusive' ? `Family: ${escapeHtml(indFam)} (Outside tolerance)` : 'No matching indirect family'}
+    <div ${clickAttr} class="cursor-pointer" title="Click to inspect Spectrum #${idx !== undefined ? idx + 1 : ''} details">
+      <div class="font-bold text-slate-500 text-xs">Unknown / Inconclusive</div>
+      <div class="text-[11px] text-slate-400 mt-0.5">
+        ${indFam !== 'Unknown / Inconclusive' ? `Family: ${escapeHtml(indFam)} (Outside tolerance)` : 'No matching indirect family'}
+      </div>
     </div>
   `;
 }
@@ -230,7 +249,7 @@ function renderSummaryTable() {
   tbody.innerHTML = spectra.map((sp, idx) => {
     const comp = sp.composition || {};
     const elBadges = Object.entries(comp)
-      .map(([el, val]) => `<span class="px-2 py-0.5 rounded bg-slate-100 border border-slate-200 font-mono-code text-[11px] font-bold text-slate-800">${escapeHtml(el)}: ${Number(val).toFixed(2)}%</span>`)
+      .map(([el, val]) => `<span onclick="event.stopPropagation(); scrollToSpectrum(${idx})" class="cursor-pointer px-2 py-0.5 rounded bg-slate-100 border border-slate-200 font-mono-code text-[11px] font-bold text-slate-800 transition-all hover:border-[#ED0007] hover:bg-red-50 dark:hover:bg-red-950/40" title="Click to inspect Spectrum #${idx + 1}">${escapeHtml(el)}: ${Number(val).toFixed(2)}%</span>`)
       .join(' ');
 
     const famCode = sp.familyCode && sp.familyCode !== 'NONE' ? sp.familyCode : '—';
@@ -243,21 +262,23 @@ function renderSummaryTable() {
       const top1 = cands[0];
       const runnerUps = cands.slice(1, 3).map(c => c.name).join(', ');
       compHtml = `
-        <div class="font-bold text-slate-900">${escapeHtml(top1.name)} <span class="text-[11px] font-mono-code text-emerald-700">(${top1.confidence || compatPct}%)</span></div>
-        ${runnerUps ? `<div class="text-[11px] text-slate-500">Also compatible: ${escapeHtml(runnerUps)}</div>` : ''}
+        <div onclick="event.stopPropagation(); scrollToSpectrum(${idx})" class="cursor-pointer hover:text-[#ED0007] transition-colors" title="Click to inspect Spectrum #${idx + 1}">
+          <div class="font-bold text-slate-900">${escapeHtml(top1.name)} <span class="text-[11px] font-mono-code text-emerald-700">(${top1.confidence || compatPct}%)</span></div>
+          ${runnerUps ? `<div class="text-[11px] text-slate-500">Also compatible: ${escapeHtml(runnerUps)}</div>` : ''}
+        </div>
       `;
     } else if (cands.length > 0) {
       const topNames = cands.slice(0, 2).map(c => `${c.name} (${c.confidence}%)`).join(', ');
-      compHtml = `<div class="text-xs text-slate-600">Closest ref: ${escapeHtml(topNames)}</div>`;
+      compHtml = `<div onclick="event.stopPropagation(); scrollToSpectrum(${idx})" class="cursor-pointer text-xs text-slate-600 hover:text-[#ED0007] transition-colors" title="Click to inspect Spectrum #${idx + 1}">Closest ref: ${escapeHtml(topNames)}</div>`;
     }
 
-    const indirectHtml = buildOverviewIndirectCellHtml(sp);
+    const indirectHtml = buildOverviewIndirectCellHtml(sp, idx);
 
     return `
-      <tr id="summary-row-spec-${idx}" class="spectrum-summary-row" onclick="scrollToSpectrum(${idx})" title="Click to inspect Spectrum #${idx + 1} details">
-        <td class="font-mono-code font-bold text-slate-700 whitespace-nowrap">#${idx + 1}</td>
-        <td>
-          <div class="font-bold text-slate-900 flex items-center gap-1.5">
+      <tr id="summary-row-spec-${idx}" class="spectrum-summary-row cursor-pointer" onclick="scrollToSpectrum(${idx})" title="Click to inspect Spectrum #${idx + 1} details">
+        <td class="font-mono-code font-bold text-slate-700 whitespace-nowrap" onclick="scrollToSpectrum(${idx})">#${idx + 1}</td>
+        <td onclick="scrollToSpectrum(${idx})">
+          <div class="font-bold text-slate-900 flex items-center gap-1.5 hover:text-[#ED0007] transition-colors">
             <span>${escapeHtml(sp.label || `Spectrum ${idx + 1}`)}</span>
             <span class="material-symbols-outlined text-[13px] text-slate-400">arrow_downward</span>
           </div>
@@ -267,9 +288,9 @@ function renderSummaryTable() {
           <div class="flex flex-wrap gap-1 max-w-md">${elBadges}</div>
         </td>
         <td>
-          <div class="flex items-center gap-1.5">
-            <span class="px-1.5 py-0.5 rounded bg-slate-800 text-white font-mono-code text-[10.5px] font-bold shrink-0">${escapeHtml(famCode)}</span>
-            <span class="font-bold text-slate-900">${escapeHtml(famName)}</span>
+          <div onclick="event.stopPropagation(); scrollToSpectrum(${idx})" class="cursor-pointer group flex items-center gap-1.5" title="Click to inspect Spectrum #${idx + 1}">
+            <span class="px-1.5 py-0.5 rounded bg-slate-800 text-white font-mono-code text-[10.5px] font-bold shrink-0 group-hover:bg-[#ED0007] transition-colors">${escapeHtml(famCode)}</span>
+            <span class="font-bold text-slate-900 group-hover:text-[#ED0007] transition-colors">${escapeHtml(famName)}</span>
           </div>
           <div class="text-[11px] text-slate-500 mt-0.5">
             Compatibility: <strong class="font-mono-code text-slate-800">${compatPct}%</strong>
@@ -278,7 +299,7 @@ function renderSummaryTable() {
         </td>
         <td>${compHtml}</td>
         <td>${indirectHtml}</td>
-        <td class="whitespace-nowrap">${getStatusBadgeHtml(sp.decision)}</td>
+        <td class="whitespace-nowrap">${getStatusBadgeHtml(sp.decision, idx)}</td>
         <td class="whitespace-nowrap" style="text-align: right;">
           <div class="inline-flex items-center gap-1.5 justify-end">
             <button type="button" onclick="event.stopPropagation(); scrollToSpectrum(${idx})" class="btn-outline whitespace-nowrap" style="padding: 5px 9px; font-size: 11.5px;" title="Jump to Detailed Spectrum Card">
@@ -298,6 +319,7 @@ function renderSummaryTable() {
 }
 
 /* =========================================================================
+
    3. Detailed Per-Spectrum Cards & Inline Value Editor
    ========================================================================= */
 
@@ -679,7 +701,10 @@ window.toggleSpectrumEditor = toggleSpectrumEditor;
 
 function scrollToSpectrum(idx) {
   const card = document.getElementById(`spectrum-card-${idx}`);
-  if (!card) return;
+  if (!card) {
+    console.warn(`Spectrum card spectrum-card-${idx} not found.`);
+    return;
+  }
 
   // 1. Highlight selected row in summary table
   document.querySelectorAll('.spectrum-summary-row').forEach((row, i) => {
@@ -690,26 +715,30 @@ function scrollToSpectrum(idx) {
     }
   });
 
-  // 2. Highlight active pill in navigator
-  document.querySelectorAll('.spectrum-pill-nav').forEach((pill, i) => {
-    if (i === idx) {
+  // 2. Highlight active pill in all navigator bars
+  document.querySelectorAll('.spectrum-pill-nav').forEach((pill) => {
+    const pIdx = parseInt(pill.getAttribute('data-spec-idx'), 10);
+    if (pIdx === idx) {
       pill.classList.add('active');
     } else {
       pill.classList.remove('active');
     }
   });
 
-  // 3. Smooth scroll with top header offset (85px)
-  const headerOffset = 85;
-  const elementPosition = card.getBoundingClientRect().top;
-  const offsetPosition = elementPosition + window.pageYOffset - headerOffset;
+  // 3. Smooth scroll to target card with header offset (95px)
+  const headerOffset = 95;
+  const targetTop = card.getBoundingClientRect().top + window.scrollY - headerOffset;
 
   window.scrollTo({
-    top: Math.max(0, offsetPosition),
+    top: Math.max(0, targetTop),
     behavior: 'smooth'
   });
 
-  // 4. Trigger pulse highlight animation
+  try {
+    card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  } catch (e) {}
+
+  // 4. Trigger prominent pulse highlight animation on the target card
   card.classList.remove('spectrum-card-highlight');
   void card.offsetWidth; // Force CSS reflow
   card.classList.add('spectrum-card-highlight');
@@ -719,6 +748,7 @@ function scrollToSpectrum(idx) {
   }, 2500);
 }
 window.scrollToSpectrum = scrollToSpectrum;
+
 
 function jumpAndEditSpectrum(idx) {
   openEditorIndices.add(idx);
