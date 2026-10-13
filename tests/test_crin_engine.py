@@ -121,3 +121,33 @@ def test_crin_database_isolation():
     # CRI database must remain strictly unchanged!
     cri_count_after = AnalysisHistory.objects.using("default").count()
     assert cri_count_after == cri_count_before
+
+
+def test_crin_knowledge_view_and_api():
+    """Test CRIN Knowledge view renders successfully with families and components."""
+    from django.test import Client
+    client = Client()
+    response = client.get('/crin/knowledge/')
+    assert response.status_code == 200
+    assert 'CRIN Knowledge Base' in response.content.decode()
+    assert 'Material Families' in response.content.decode()
+    assert 'Injector Components' in response.content.decode()
+
+    # Test Families API
+    api_resp = client.get('/api/crin/families')
+    assert api_resp.status_code == 200
+    data = api_resp.json()
+    assert data['status'] == 'ok'
+    assert data['total_families'] >= 13
+    assert any(f['family_id'] == 'CRIN-F2' for f in data['families'])
+
+    # Test single family API
+    f2_resp = client.get('/api/crin/families/CRIN-F2')
+    assert f2_resp.status_code == 200
+    f2_data = f2_resp.json()
+    assert f2_data['status'] == 'ok'
+    assert f2_data['family']['label'] == 'Low-Alloy Cr Bearing Steel'
+
+
+
+

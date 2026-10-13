@@ -226,6 +226,26 @@ class CRINComponentsAPIView(View):
 
 
 @method_decorator(csrf_exempt, name='dispatch')
+class CRINMaterialFamiliesAPIView(View):
+    """GET /api/crin/families: retrieve CRIN material families."""
+    def get(self, request: HttpRequest, fid: str = None) -> JsonResponse:
+        from crin_engine.reference_loader import load_crin_material_families
+        kb = load_crin_material_families()
+        families = kb.get("families", {})
+        target_fid = fid or request.GET.get('fid')
+        if target_fid:
+            fdef = families.get(target_fid)
+            if fdef:
+                return JsonResponse({'status': 'ok', 'family': fdef})
+            return JsonResponse({'error': f'Family {target_fid} not found'}, status=404)
+        return JsonResponse({
+            'status': 'ok',
+            'families': list(families.values()),
+            'total_families': len(families),
+        })
+
+
+@method_decorator(csrf_exempt, name='dispatch')
 class CRINFeedbackAPIView(View):
     """POST /api/crin/feedback: logs analyst feedback/correction in crin_lab.db."""
     def post(self, request: HttpRequest) -> JsonResponse:

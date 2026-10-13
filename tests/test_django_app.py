@@ -35,10 +35,15 @@ def test_django_views_render(client):
         '/users/',
         '/settings/',
         '/reports/',
+        '/crin/',
+        '/crin/analyze/',
+        '/crin/knowledge/',
+        '/crin/history/',
     ]
     for url in views:
         res = client.get(url)
         assert res.status_code == 200, f"Failed rendering view: {url}"
+
 
 
 def test_health_api(client):
