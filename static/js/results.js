@@ -90,8 +90,39 @@ function renderAllResultsPage() {
 
   renderTopBar();
   renderSummaryTable();
+  renderQuickSpectrumPills();
   renderSpectrumCards();
 }
+
+function renderQuickSpectrumPills() {
+  const bar = document.getElementById('quick-spectrum-pills-bar');
+  if (!bar) return;
+
+  const spectra = reportPredictionState.perSpectrum || [];
+  if (spectra.length === 0) {
+    bar.innerHTML = '';
+    return;
+  }
+
+  bar.innerHTML = spectra.map((sp, idx) => {
+    const topName = sp.candidateComponents && sp.candidateComponents.length > 0
+      ? sp.candidateComponents[0].name
+      : (sp.family || `Spectrum #${idx + 1}`);
+
+    return `
+      <button type="button"
+        id="quick-pill-spec-${idx}"
+        onclick="scrollToSpectrum(${idx})"
+        class="spectrum-pill-nav ${idx === 0 ? 'active' : ''}"
+        title="Scroll down to Spectrum #${idx + 1} (${escapeHtml(topName)})">
+        <span class="font-mono-code font-bold">#${idx + 1}</span>
+        <span class="max-w-[130px] truncate">${escapeHtml(sp.label || topName)}</span>
+      </button>
+    `;
+  }).join('');
+}
+window.renderQuickSpectrumPills = renderQuickSpectrumPills;
+
 
 /* =========================================================================
    1. Top Report Header & Metadata Strip
@@ -223,10 +254,13 @@ function renderSummaryTable() {
     const indirectHtml = buildOverviewIndirectCellHtml(sp);
 
     return `
-      <tr>
+      <tr id="summary-row-spec-${idx}" class="spectrum-summary-row" onclick="scrollToSpectrum(${idx})" title="Click to inspect Spectrum #${idx + 1} details">
         <td class="font-mono-code font-bold text-slate-700 whitespace-nowrap">#${idx + 1}</td>
         <td>
-          <div class="font-bold text-slate-900">${escapeHtml(sp.label || `Spectrum ${idx + 1}`)}</div>
+          <div class="font-bold text-slate-900 flex items-center gap-1.5">
+            <span>${escapeHtml(sp.label || `Spectrum ${idx + 1}`)}</span>
+            <span class="material-symbols-outlined text-[13px] text-slate-400">arrow_downward</span>
+          </div>
           <div class="text-[11px] text-slate-500">Page ${sp.page || 1} • ${escapeHtml(sp.siteName || 'Site 1')}</div>
         </td>
         <td>
@@ -246,13 +280,20 @@ function renderSummaryTable() {
         <td>${indirectHtml}</td>
         <td class="whitespace-nowrap">${getStatusBadgeHtml(sp.decision)}</td>
         <td class="whitespace-nowrap" style="text-align: right;">
-          <button type="button" onclick="jumpAndEditSpectrum(${idx})" class="btn-outline whitespace-nowrap" style="padding: 5px 10px; font-size: 11.5px; white-space: nowrap;">
-            <span class="material-symbols-outlined text-[14px] text-blue-600">edit</span>
-            <span>Edit Values</span>
-          </button>
+          <div class="inline-flex items-center gap-1.5 justify-end">
+            <button type="button" onclick="event.stopPropagation(); scrollToSpectrum(${idx})" class="btn-outline whitespace-nowrap" style="padding: 5px 9px; font-size: 11.5px;" title="Jump to Detailed Spectrum Card">
+              <span class="material-symbols-outlined text-[14px] text-emerald-600">visibility</span>
+              <span>Details</span>
+            </button>
+            <button type="button" onclick="event.stopPropagation(); jumpAndEditSpectrum(${idx})" class="btn-outline whitespace-nowrap" style="padding: 5px 9px; font-size: 11.5px;" title="Open Inline Value Editor">
+              <span class="material-symbols-outlined text-[14px] text-blue-600">edit</span>
+              <span>Edit</span>
+            </button>
+          </div>
         </td>
       </tr>
     `;
+
   }).join('');
 }
 
@@ -270,8 +311,9 @@ function renderSpectrumCards() {
 
 function buildIndirectCardBoxHtml(sp) {
   const ind = sp.indirectSourcePrediction || {};
+  const isCrin = window.CRIN_MODE === true;
   const indDec = (ind.decision || 'unknown').toLowerCase();
-  const indFam = ind.indirectFamily || 'Unknown / Inconclusive';
+  const indFam = ind.indirectFamily || (isCrin ? 'NaP Assembly Area' : 'Unknown / Inconclusive');
   const indFamLabel = ind.indirectFamilyLabel || indFam;
   const topInd = ind.topIndirectSource || null;
   const indCands = ind.candidates || [];
@@ -279,6 +321,9 @@ function buildIndirectCardBoxHtml(sp) {
   const badgeClass = indDec === 'identified'
     ? 'bg-blue-700 text-white'
     : (indDec === 'ambiguous' ? 'bg-amber-600 text-white' : 'bg-slate-600 text-white');
+
+  const indTitle = isCrin ? '3. Probable NaP Assembly Station' : '3. Probable Indirect Source';
+  const stageSubtitle = isCrin ? 'NaP Assembly Area:' : 'Stage 1 Indirect Family:';
 
   let checksHtml = '';
   if (topInd && Array.isArray(topInd.elementChecks) && topInd.elementChecks.length > 0) {
@@ -313,15 +358,16 @@ function buildIndirectCardBoxHtml(sp) {
   return `
     <div class="pred-box-indirect">
       <div class="flex items-center justify-between gap-2">
-        <span class="text-[11px] font-bold uppercase tracking-wider text-blue-800">3. Probable Indirect Source</span>
+        <span class="text-[11px] font-bold uppercase tracking-wider text-blue-800">${escapeHtml(indTitle)}</span>
         <span class="px-2 py-0.5 rounded font-mono-code text-[10.5px] font-bold ${badgeClass}">
           ${escapeHtml(indFam)}
         </span>
       </div>
 
       <div class="text-[11px] text-slate-600 mt-1">
-        Stage 1 Indirect Family: <strong>${escapeHtml(indFamLabel)}</strong>
+        ${escapeHtml(stageSubtitle)} <strong>${escapeHtml(indFamLabel)}</strong>
       </div>
+
 
       ${topInd && indDec !== 'unknown' ? `
         <div class="mt-2 flex items-baseline justify-between gap-2">
@@ -568,7 +614,7 @@ function buildSingleSpectrumCardHtml(sp, idx) {
           <!-- Column 2: Probable Component / Source(s) (Direct Injector Component Engine) -->
           <div class="pred-box">
             <div class="flex items-center justify-between">
-              <span class="text-[11px] font-bold uppercase tracking-wider text-[#ED0007]">2. Probable Component / Source(s)</span>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-[#ED0007]">${window.CRIN_MODE ? '2. Probable Direct Injector Component' : '2. Probable Component / Source(s)'}</span>
               <span class="text-[11px] font-mono-code text-slate-500">
                 ${cands.length} Candidate${cands.length === 1 ? '' : 's'}
               </span>
@@ -631,15 +677,56 @@ function toggleSpectrumEditor(idx) {
 }
 window.toggleSpectrumEditor = toggleSpectrumEditor;
 
+function scrollToSpectrum(idx) {
+  const card = document.getElementById(`spectrum-card-${idx}`);
+  if (!card) return;
+
+  // 1. Highlight selected row in summary table
+  document.querySelectorAll('.spectrum-summary-row').forEach((row, i) => {
+    if (i === idx) {
+      row.classList.add('selected-spectrum-row');
+    } else {
+      row.classList.remove('selected-spectrum-row');
+    }
+  });
+
+  // 2. Highlight active pill in navigator
+  document.querySelectorAll('.spectrum-pill-nav').forEach((pill, i) => {
+    if (i === idx) {
+      pill.classList.add('active');
+    } else {
+      pill.classList.remove('active');
+    }
+  });
+
+  // 3. Smooth scroll with top header offset (85px)
+  const headerOffset = 85;
+  const elementPosition = card.getBoundingClientRect().top;
+  const offsetPosition = elementPosition + window.pageYOffset - headerOffset;
+
+  window.scrollTo({
+    top: Math.max(0, offsetPosition),
+    behavior: 'smooth'
+  });
+
+  // 4. Trigger pulse highlight animation
+  card.classList.remove('spectrum-card-highlight');
+  void card.offsetWidth; // Force CSS reflow
+  card.classList.add('spectrum-card-highlight');
+
+  setTimeout(() => {
+    card.classList.remove('spectrum-card-highlight');
+  }, 2500);
+}
+window.scrollToSpectrum = scrollToSpectrum;
+
 function jumpAndEditSpectrum(idx) {
   openEditorIndices.add(idx);
   renderSpectrumCards();
-  const card = document.getElementById(`spectrum-card-${idx}`);
-  if (card) {
-    card.scrollIntoView({ behavior: 'smooth', block: 'center' });
-  }
+  scrollToSpectrum(idx);
 }
 window.jumpAndEditSpectrum = jumpAndEditSpectrum;
+
 
 function onSpectrumInputChanged(specIdx, elSym, rawVal) {
   const sp = reportPredictionState.perSpectrum[specIdx];

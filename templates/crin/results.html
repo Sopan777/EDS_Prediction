@@ -88,6 +88,18 @@
   .summary-table tr:hover td {
     background: #F8FAFC;
   }
+  .spectrum-summary-row {
+    cursor: pointer;
+    transition: background 0.15s ease;
+  }
+  .spectrum-summary-row:hover td {
+    background: #F1F5F9 !important;
+  }
+  .selected-spectrum-row td {
+    background: rgba(237, 0, 7, 0.07) !important;
+    border-top: 1px solid rgba(237, 0, 7, 0.35) !important;
+    border-bottom: 1px solid rgba(237, 0, 7, 0.35) !important;
+  }
   .spectrum-card {
     background: #FFFFFF;
     border: 1px solid #CBD5E1;
@@ -96,10 +108,25 @@
     box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
     margin-bottom: 24px;
     overflow: hidden;
-    transition: box-shadow 0.2s ease, border-color 0.2s ease;
+    scroll-margin-top: 85px;
+    transition: box-shadow 0.25s ease, border-color 0.25s ease, transform 0.25s ease;
+  }
+  .spectrum-card.status-identified {
+    border-left-color: #059669;
+  }
+  .spectrum-card.status-ambiguous {
+    border-left-color: #D97706;
+  }
+  .spectrum-card.status-unknown {
+    border-left-color: #64748B;
   }
   .spectrum-card:hover {
-    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+  }
+  .spectrum-card-highlight {
+    outline: 3px solid #ED0007 !important;
+    box-shadow: 0 0 28px rgba(237, 0, 7, 0.35) !important;
+    transform: translateY(-2px);
   }
   .spectrum-card-header {
     padding: 16px 24px;
@@ -114,38 +141,125 @@
   .spectrum-card-body {
     padding: 20px 24px;
   }
-  .spectrum-editor-box {
-    margin-top: 16px;
-    padding: 16px 20px;
+  .el-badges-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .el-val-box {
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-radius: 8px;
+    padding: 6px 12px;
+    min-width: 82px;
+    display: flex;
+    flex-direction: column;
+  }
+  .el-val-box .el-sym {
+    font-size: 11px;
+    font-weight: 700;
+    color: #64748B;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .el-val-box .el-num {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 14px;
+    font-weight: 800;
+    color: #0F172A;
+    margin-top: 2px;
+  }
+  .el-editor-panel {
+    margin-top: 14px;
+    padding: 16px;
     border-radius: 10px;
     background: #F8FAFC;
-    border: 1.5px dashed #CBD5E1;
+    border: 1.5px solid #3B82F6;
   }
-  .spec-el-input-card {
+  .el-editor-grid {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 10px;
+  }
+  @media (max-width: 1024px) {
+    .el-editor-grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 640px) {
+    .el-editor-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  .el-edit-item {
     background: #FFFFFF;
     border: 1px solid #CBD5E1;
     border-radius: 8px;
     padding: 8px 10px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
   }
-  .spec-el-input-card input {
-    width: 68px;
-    font-family: ui-monospace, monospace;
-    font-weight: 700;
-    text-align: right;
-    padding: 4px 6px;
+  .el-edit-item input {
+    width: 100%;
     border: 1px solid #CBD5E1;
     border-radius: 6px;
+    padding: 4px 8px;
+    text-align: right;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 13px;
+    font-weight: 700;
+    color: #0F172A;
+    margin-top: 4px;
+  }
+  .pred-three-col {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+    margin-top: 18px;
+    padding-top: 18px;
+    border-top: 1px solid #E2E8F0;
+  }
+  @media (max-width: 1150px) {
+    .pred-three-col {
+      grid-template-columns: 1fr;
+    }
+  }
+  .pred-box {
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-radius: 10px;
+    padding: 16px 18px;
+  }
+  .pred-box-indirect {
+    background: #F5F9FF;
+    border: 1px solid #BFDBFE;
+    border-radius: 10px;
+    padding: 16px 18px;
+  }
+  .btn-navy {
+    background: #0B2239;
+    color: #FFFFFF;
     font-size: 12px;
+    font-weight: 700;
+    padding: 8px 14px;
+    border-radius: 8px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    border: none;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .btn-navy:hover {
+    background: #153454;
   }
   .btn-outline {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    padding: 8px 16px;
+    padding: 7px 14px;
     border-radius: 8px;
     border: 1px solid #CBD5E1;
     background: #FFFFFF;
@@ -163,7 +277,7 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    padding: 8px 18px;
+    padding: 8px 16px;
     border-radius: 8px;
     background: #ED0007;
     color: #FFFFFF;
@@ -187,6 +301,7 @@
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.05em;
+    white-space: nowrap;
   }
   .status-pill.identified {
     background: #ECFDF5;
@@ -208,6 +323,168 @@
     height: 6px;
     border-radius: 9999px;
     background: currentColor;
+  }
+  .spectrum-pill-nav {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 8px;
+    border: 1px solid #CBD5E1;
+    background: #FFFFFF;
+    color: #1E293B;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .spectrum-pill-nav:hover {
+    background: #F1F5F9;
+    border-color: #94A3B8;
+  }
+  .spectrum-pill-nav.active {
+    background: #0B2239;
+    color: #FFFFFF;
+    border-color: #0B2239;
+  }
+
+  /* ----------------------------------------------------
+     Dark Mode Overrides for Results Shell
+     ---------------------------------------------------- */
+  html.dark .results-topbar,
+  html.dark .summary-card,
+  html.dark .spectrum-card {
+    background: #131A2A !important;
+    border-color: #223048 !important;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35) !important;
+  }
+  html.dark .spectrum-card-header {
+    background: #0E1524 !important;
+    border-bottom-color: #223048 !important;
+  }
+  html.dark .meta-pill {
+    background: #0E1524 !important;
+    border-color: #223048 !important;
+    color: #CBD5E1 !important;
+  }
+  html.dark .meta-pill strong {
+    color: #F8FAFC !important;
+  }
+  html.dark .summary-table th {
+    background: #0E1524 !important;
+    color: #94A3B8 !important;
+    border-bottom-color: #223048 !important;
+  }
+  html.dark .summary-table td {
+    border-bottom-color: #1A2538 !important;
+    color: #E2E8F0 !important;
+  }
+  html.dark .summary-table tr:hover td {
+    background: #182236 !important;
+  }
+  html.dark .spectrum-summary-row:hover td {
+    background: #182236 !important;
+  }
+  html.dark .selected-spectrum-row td {
+    background: rgba(237, 0, 7, 0.2) !important;
+  }
+  html.dark .el-val-box {
+    background: #0E1524 !important;
+    border-color: #223048 !important;
+  }
+  html.dark .el-val-box .el-sym {
+    color: #94A3B8 !important;
+  }
+  html.dark .el-val-box .el-num {
+    color: #F8FAFC !important;
+  }
+  html.dark .el-editor-panel {
+    background: #0E1524 !important;
+    border-color: #3B82F6 !important;
+  }
+  html.dark .el-edit-item {
+    background: #131A2A !important;
+    border-color: #273752 !important;
+  }
+  html.dark .el-edit-item input {
+    background: #090D16 !important;
+    color: #F8FAFC !important;
+    border-color: #334155 !important;
+  }
+  html.dark .pred-three-col {
+    border-top-color: #223048 !important;
+  }
+  html.dark .pred-box {
+    background: #0E1524 !important;
+    border-color: #223048 !important;
+  }
+  html.dark .pred-box-indirect {
+    background: rgba(30, 58, 138, 0.22) !important;
+    border-color: rgba(59, 130, 246, 0.35) !important;
+  }
+  html.dark .status-pill.identified {
+    background: rgba(6, 78, 59, 0.55) !important;
+    color: #6EE7B7 !important;
+    border-color: rgba(16, 185, 129, 0.35) !important;
+  }
+  html.dark .status-pill.ambiguous {
+    background: rgba(120, 53, 15, 0.55) !important;
+    color: #FCD34D !important;
+    border-color: rgba(245, 158, 11, 0.35) !important;
+  }
+  html.dark .status-pill.unknown {
+    background: #182236 !important;
+    color: #94A3B8 !important;
+    border-color: #273752 !important;
+  }
+  html.dark .btn-outline {
+    background: #182236 !important;
+    color: #F8FAFC !important;
+    border-color: #273752 !important;
+  }
+  html.dark .btn-outline:hover {
+    background: #202D47 !important;
+    border-color: #384C6E !important;
+  }
+  html.dark .spectrum-pill-nav {
+    background: #182236 !important;
+    color: #CBD5E1 !important;
+    border-color: #273752 !important;
+  }
+  html.dark .spectrum-pill-nav:hover {
+    background: #202D47 !important;
+    color: #F8FAFC !important;
+  }
+  html.dark .spectrum-pill-nav.active {
+    background: #ED0007 !important;
+    color: #FFFFFF !important;
+    border-color: #ED0007 !important;
+  }
+  html.dark .results-shell .text-slate-900 {
+    color: #F8FAFC !important;
+  }
+  html.dark .results-shell .text-slate-800 {
+    color: #E2E8F0 !important;
+  }
+  html.dark .results-shell .text-slate-700 {
+    color: #CBD5E1 !important;
+  }
+  html.dark .results-shell .text-slate-600 {
+    color: #94A3B8 !important;
+  }
+  html.dark .results-shell .bg-slate-100 {
+    background-color: #1A2538 !important;
+  }
+  html.dark .results-shell .border-slate-200 {
+    border-color: #223048 !important;
+  }
+  html.dark .results-shell .border-slate-300 {
+    border-color: #273752 !important;
+  }
+  html.dark .results-shell select {
+    background-color: #0E1524 !important;
+    color: #F8FAFC !important;
+    border-color: #273752 !important;
   }
 </style>
 
@@ -328,6 +605,17 @@
         Detailed Per-Spectrum Predictions &amp; Interactive Value Editor
       </h2>
       <span class="text-xs text-slate-500">Direct Injector Component &amp; NaP Assembly Stations evaluated independently</span>
+    </div>
+
+    <!-- Quick Spectrum Jump Navigator -->
+    <div id="quick-spectrum-navigator" class="p-3 rounded-xl bg-white dark:bg-[#131A2A] border border-slate-200 dark:border-slate-800 flex items-center gap-2 overflow-x-auto shadow-xs">
+      <span class="text-xs font-bold uppercase tracking-wider text-slate-500 shrink-0 flex items-center gap-1.5 pl-1">
+        <span class="material-symbols-outlined text-[16px] text-[#ED0007]">ads_click</span>
+        <span>Select Spectrum:</span>
+      </span>
+      <div id="quick-spectrum-pills-bar" class="flex items-center gap-1.5 flex-wrap">
+        <!-- Populated by JS -->
+      </div>
     </div>
 
     <div id="per-spectrum-cards-container">

@@ -88,6 +88,18 @@
   .summary-table tr:hover td {
     background: #F8FAFC;
   }
+  .spectrum-summary-row {
+    cursor: pointer;
+    transition: background 0.15s ease;
+  }
+  .spectrum-summary-row:hover td {
+    background: #F1F5F9 !important;
+  }
+  .selected-spectrum-row td {
+    background: rgba(237, 0, 7, 0.07) !important;
+    border-top: 1px solid rgba(237, 0, 7, 0.35) !important;
+    border-bottom: 1px solid rgba(237, 0, 7, 0.35) !important;
+  }
   .spectrum-card {
     background: #FFFFFF;
     border: 1px solid #CBD5E1;
@@ -96,7 +108,8 @@
     box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
     margin-bottom: 24px;
     overflow: hidden;
-    transition: box-shadow 0.2s ease, border-color 0.2s ease;
+    scroll-margin-top: 85px;
+    transition: box-shadow 0.25s ease, border-color 0.25s ease, transform 0.25s ease;
   }
   .spectrum-card.status-identified {
     border-left-color: #059669;
@@ -107,6 +120,38 @@
   .spectrum-card.status-unknown {
     border-left-color: #64748B;
   }
+  .spectrum-card:hover {
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+  }
+  .spectrum-card-highlight {
+    outline: 3px solid #ED0007 !important;
+    box-shadow: 0 0 28px rgba(237, 0, 7, 0.35) !important;
+    transform: translateY(-2px);
+  }
+  .spectrum-pill-nav {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 8px;
+    border: 1px solid #CBD5E1;
+    background: #FFFFFF;
+    color: #1E293B;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .spectrum-pill-nav:hover {
+    background: #F1F5F9;
+    border-color: #94A3B8;
+  }
+  .spectrum-pill-nav.active {
+    background: #0B2239;
+    color: #FFFFFF;
+    border-color: #0B2239;
+  }
+
   .spectrum-card-header {
     padding: 16px 24px;
     background: #F8FAFC;
@@ -504,9 +549,21 @@
       <span class="text-xs text-slate-500">Direct Injector Component &amp; Cleaning Area Indirect Material Source evaluated independently</span>
     </div>
 
+    <!-- Quick Spectrum Jump Navigator -->
+    <div id="quick-spectrum-navigator" class="p-3 rounded-xl bg-white dark:bg-[#131A2A] border border-slate-200 dark:border-slate-800 flex items-center gap-2 overflow-x-auto shadow-xs">
+      <span class="text-xs font-bold uppercase tracking-wider text-slate-500 shrink-0 flex items-center gap-1.5 pl-1">
+        <span class="material-symbols-outlined text-[16px] text-[#ED0007]">ads_click</span>
+        <span>Select Spectrum:</span>
+      </span>
+      <div id="quick-spectrum-pills-bar" class="flex items-center gap-1.5 flex-wrap">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+
     <div id="per-spectrum-cards-container">
       <!-- Populated by JS -->
     </div>
+
 
   </div>
 </div>
