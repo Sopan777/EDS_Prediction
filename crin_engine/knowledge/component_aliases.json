@@ -1,120 +1,425 @@
 {
+  "version": "2.0.0",
   "aliases": {
-    "Magnet Sleeve": "MAGNET_SLEEVE",
-    "magnet sleeve": "MAGNET_SLEEVE",
-    "MAGNET SLEEVE": "MAGNET_SLEEVE",
-    "MAGNET_SLEEVE": "MAGNET_SLEEVE",
-    "Magnet Core": "MAGNET_CORE",
-    "magnet core": "MAGNET_CORE",
-    "MAGNET CORE": "MAGNET_CORE",
-    "MAGNET_CORE": "MAGNET_CORE",
-    "DGV bushing": "DGV_BUSHING",
-    "dgv bushing": "DGV_BUSHING",
-    "DGV BUSHING": "DGV_BUSHING",
-    "DGV Bushing": "DGV_BUSHING",
-    "DGV_BUSHING": "DGV_BUSHING",
-    "Valve piece": "VALVE_PIECE",
-    "valve piece": "VALVE_PIECE",
-    "VALVE PIECE": "VALVE_PIECE",
-    "Valve Piece": "VALVE_PIECE",
-    "VALVE_PIECE": "VALVE_PIECE",
-    "Nozzle Needle": "NOZZLE_NEEDLE",
-    "nozzle needle": "NOZZLE_NEEDLE",
-    "NOZZLE NEEDLE": "NOZZLE_NEEDLE",
-    "NOZZLE_NEEDLE": "NOZZLE_NEEDLE",
-    "Injector Body": "INJECTOR_BODY",
-    "injector body": "INJECTOR_BODY",
-    "INJECTOR BODY": "INJECTOR_BODY",
-    "INJECTOR_BODY": "INJECTOR_BODY",
-    "Retaining screw": "RETAINING_SCREW",
-    "retaining screw": "RETAINING_SCREW",
-    "RETAINING SCREW": "RETAINING_SCREW",
-    "Retaining Screw": "RETAINING_SCREW",
-    "RETAINING_SCREW": "RETAINING_SCREW",
-    "Armature plate": "ARMATURE_PLATE",
-    "armature plate": "ARMATURE_PLATE",
-    "ARMATURE PLATE": "ARMATURE_PLATE",
-    "Armature Plate": "ARMATURE_PLATE",
-    "ARMATURE_PLATE": "ARMATURE_PLATE",
     "Adjusting Disc": "ADJUSTING_DISC",
     "adjusting disc": "ADJUSTING_DISC",
     "ADJUSTING DISC": "ADJUSTING_DISC",
-    "ADJUSTING_DISC": "ADJUSTING_DISC",
-    "nozzle spring": "NOZZLE_SPRING",
-    "NOZZLE SPRING": "NOZZLE_SPRING",
-    "Nozzle Spring": "NOZZLE_SPRING",
-    "NOZZLE_SPRING": "NOZZLE_SPRING",
-    "IC stud": "IC_STUD",
+    "Armature Bolt": "ARMATURE_BOLT",
+    "armature bolt": "ARMATURE_BOLT",
+    "ARMATURE BOLT": "ARMATURE_BOLT",
+    "Armature Plate": "ARMATURE_PLATE",
+    "armature plate": "ARMATURE_PLATE",
+    "ARMATURE PLATE": "ARMATURE_PLATE",
+    "Armature Spring": "ARMATURE_SPRING",
+    "armature spring": "ARMATURE_SPRING",
+    "ARMATURE SPRING": "ARMATURE_SPRING",
+    "Armature Washer": "ARMATURE_WASHER",
+    "armature washer": "ARMATURE_WASHER",
+    "ARMATURE WASHER": "ARMATURE_WASHER",
+    "Ball Guidance": "BALL_GUIDANCE",
+    "ball guidance": "BALL_GUIDANCE",
+    "BALL GUIDANCE": "BALL_GUIDANCE",
+    "Ball (Magnet)": "BALL_MAGNET",
+    "ball (magnet)": "BALL_MAGNET",
+    "BALL (MAGNET)": "BALL_MAGNET",
+    "Cap Nut": "CAP_NUT",
+    "cap nut": "CAP_NUT",
+    "CAP NUT": "CAP_NUT",
+    "Connector Pin": "CONNECTOR_PIN",
+    "connector pin": "CONNECTOR_PIN",
+    "CONNECTOR PIN": "CONNECTOR_PIN",
+    "DGV Bushing": "DGV_BUSHING",
+    "dgv bushing": "DGV_BUSHING",
+    "DGV BUSHING": "DGV_BUSHING",
+    "Dowel Pin": "DOWEL_PIN",
+    "dowel pin": "DOWEL_PIN",
+    "DOWEL PIN": "DOWEL_PIN",
+    "Dowel Pin (EDS Identified)": "DOWEL_PIN_EDS",
+    "dowel pin (eds identified)": "DOWEL_PIN_EDS",
+    "DOWEL PIN (EDS IDENTIFIED)": "DOWEL_PIN_EDS",
+    "Edge Filter": "EDGE_FILTER",
+    "edge filter": "EDGE_FILTER",
+    "EDGE FILTER": "EDGE_FILTER",
+    "Grub Screw": "GRUB_SCREW",
+    "grub screw": "GRUB_SCREW",
+    "GRUB SCREW": "GRUB_SCREW",
+    "High Pressure Connector": "HIGH_PRESSURE_CONNECTOR",
+    "high pressure connector": "HIGH_PRESSURE_CONNECTOR",
+    "HIGH PRESSURE CONNECTOR": "HIGH_PRESSURE_CONNECTOR",
+    "IC Stud": "IC_STUD",
     "ic stud": "IC_STUD",
     "IC STUD": "IC_STUD",
-    "IC Stud": "IC_STUD",
-    "IC_STUD": "IC_STUD",
+    "Injector Body": "INJECTOR_BODY",
+    "injector body": "INJECTOR_BODY",
+    "INJECTOR BODY": "INJECTOR_BODY",
+    "Intermediate Pin": "INTERMEDIATE_PIN",
+    "intermediate pin": "INTERMEDIATE_PIN",
+    "INTERMEDIATE PIN": "INTERMEDIATE_PIN",
+    "Lift Setting Ring Gauge": "LIFT_SETTING_RING_GAUGE",
+    "lift setting ring gauge": "LIFT_SETTING_RING_GAUGE",
+    "LIFT SETTING RING GAUGE": "LIFT_SETTING_RING_GAUGE",
+    "Magnet Coil Connector (Internal)": "MAGNET_COIL_CONNECTOR",
+    "magnet coil connector (internal)": "MAGNET_COIL_CONNECTOR",
+    "MAGNET COIL CONNECTOR (INTERNAL)": "MAGNET_COIL_CONNECTOR",
+    "Magnet Core": "MAGNET_CORE",
+    "magnet core": "MAGNET_CORE",
+    "MAGNET CORE": "MAGNET_CORE",
+    "Magnet Core Coil": "MAGNET_CORE_COIL",
+    "magnet core coil": "MAGNET_CORE_COIL",
+    "MAGNET CORE COIL": "MAGNET_CORE_COIL",
+    "Magnet Group Plastic Material": "MAGNET_GROUP_PLASTIC",
+    "magnet group plastic material": "MAGNET_GROUP_PLASTIC",
+    "MAGNET GROUP PLASTIC MATERIAL": "MAGNET_GROUP_PLASTIC",
+    "Magnet Housing": "MAGNET_HOUSING",
+    "magnet housing": "MAGNET_HOUSING",
+    "MAGNET HOUSING": "MAGNET_HOUSING",
+    "Magnet Nut": "MAGNET_NUT",
+    "magnet nut": "MAGNET_NUT",
+    "MAGNET NUT": "MAGNET_NUT",
+    "Magnet Sleeve": "MAGNET_SLEEVE",
+    "magnet sleeve": "MAGNET_SLEEVE",
+    "MAGNET SLEEVE": "MAGNET_SLEEVE",
+    "Magnet Threaded Terminal Locking Clip": "MAGNET_TERMINAL_LOCKING_CLIP",
+    "magnet threaded terminal locking clip": "MAGNET_TERMINAL_LOCKING_CLIP",
+    "MAGNET THREADED TERMINAL LOCKING CLIP": "MAGNET_TERMINAL_LOCKING_CLIP",
+    "Nozzle Body": "NOZZLE_BODY",
+    "nozzle body": "NOZZLE_BODY",
+    "NOZZLE BODY": "NOZZLE_BODY",
+    "Nozzle Needle": "NOZZLE_NEEDLE",
+    "nozzle needle": "NOZZLE_NEEDLE",
+    "NOZZLE NEEDLE": "NOZZLE_NEEDLE",
+    "Nozzle Nut": "NOZZLE_NUT",
+    "nozzle nut": "NOZZLE_NUT",
+    "NOZZLE NUT": "NOZZLE_NUT",
+    "Nozzle Spring": "NOZZLE_SPRING",
+    "nozzle spring": "NOZZLE_SPRING",
+    "NOZZLE SPRING": "NOZZLE_SPRING",
+    "Overlift Setting Ring Gauge": "OVERLIFT_SETTING_RING_GAUGE",
+    "overlift setting ring gauge": "OVERLIFT_SETTING_RING_GAUGE",
+    "OVERLIFT SETTING RING GAUGE": "OVERLIFT_SETTING_RING_GAUGE",
+    "O-Ring (FPM Rubber)": "O_RING",
+    "o-ring (fpm rubber)": "O_RING",
+    "O-RING (FPM RUBBER)": "O_RING",
+    "Pin O-Ring": "PIN_O_RING",
+    "pin o-ring": "PIN_O_RING",
+    "PIN O-RING": "PIN_O_RING",
+    "Piston Rod": "PISTON_ROD",
+    "piston rod": "PISTON_ROD",
+    "PISTON ROD": "PISTON_ROD",
+    "Piston Washer (Setting Ring Gauge)": "PISTON_WASHER",
+    "piston washer (setting ring gauge)": "PISTON_WASHER",
+    "PISTON WASHER (SETTING RING GAUGE)": "PISTON_WASHER",
+    "Retaining Screw": "RETAINING_SCREW",
+    "retaining screw": "RETAINING_SCREW",
+    "RETAINING SCREW": "RETAINING_SCREW",
+    "Sealing Ring": "SEALING_RING",
+    "sealing ring": "SEALING_RING",
+    "SEALING RING": "SEALING_RING",
+    "Seal Ball": "SEAL_BALL",
+    "seal ball": "SEAL_BALL",
+    "SEAL BALL": "SEAL_BALL",
+    "Setting Ring Gauge": "SETTING_RING_GAUGE",
+    "setting ring gauge": "SETTING_RING_GAUGE",
+    "SETTING RING GAUGE": "SETTING_RING_GAUGE",
+    "Solenoid": "SOLENOID",
+    "solenoid": "SOLENOID",
+    "SOLENOID": "SOLENOID",
+    "Support Ring": "SUPPORT_RING",
+    "support ring": "SUPPORT_RING",
+    "SUPPORT RING": "SUPPORT_RING",
+    "Terminal": "TERMINAL",
+    "terminal": "TERMINAL",
+    "TERMINAL": "TERMINAL",
+    "Valve Ball": "VALVE_BALL",
+    "valve ball": "VALVE_BALL",
+    "VALVE BALL": "VALVE_BALL",
+    "Valve Piece": "VALVE_PIECE",
+    "valve piece": "VALVE_PIECE",
+    "VALVE PIECE": "VALVE_PIECE",
+    "Valve Piston": "VALVE_PISTON",
+    "valve piston": "VALVE_PISTON",
+    "VALVE PISTON": "VALVE_PISTON",
+    "Valve Spring": "VALVE_SPRING",
+    "valve spring": "VALVE_SPRING",
+    "VALVE SPRING": "VALVE_SPRING",
+    "VFK Spring (Small Dia)": "VFK_SPRING_SMALL",
+    "vfk spring (small dia)": "VFK_SPRING_SMALL",
+    "VFK SPRING (SMALL DIA)": "VFK_SPRING_SMALL",
+    "Winding in Solenoid": "WINDING_IN_SOLENOID",
+    "winding in solenoid": "WINDING_IN_SOLENOID",
+    "WINDING IN SOLENOID": "WINDING_IN_SOLENOID",
+    "Nozzle body": "NOZZLE_BODY",
+    "Dowel Pin- actual by EDS": "DOWEL_PIN_EDS",
+    "dowel pin- actual by eds": "DOWEL_PIN_EDS",
+    "DOWEL PIN- ACTUAL BY EDS": "DOWEL_PIN_EDS",
+    "Intermediate pin": "INTERMEDIATE_PIN",
+    "DGV bushing": "DGV_BUSHING",
     "O Ring": "O_RING",
     "o ring": "O_RING",
     "O RING": "O_RING",
-    "O-Ring": "O_RING",
-    "O_RING": "O_RING"
+    "Sealing ring": "SEALING_RING",
+    "Valve piece": "VALVE_PIECE",
+    "Retaining screw": "RETAINING_SCREW",
+    "Ball guidance": "BALL_GUIDANCE",
+    "Armature spring": "ARMATURE_SPRING",
+    "Armature plate": "ARMATURE_PLATE",
+    "Armature bolt": "ARMATURE_BOLT",
+    "Pin O-ring": "PIN_O_RING",
+    "Magnet nut": "MAGNET_NUT",
+    "Lift Setting ring Gauge": "LIFT_SETTING_RING_GAUGE",
+    "High Pressure Connecter": "HIGH_PRESSURE_CONNECTOR",
+    "high pressure connecter": "HIGH_PRESSURE_CONNECTOR",
+    "HIGH PRESSURE CONNECTER": "HIGH_PRESSURE_CONNECTOR",
+    "VFK (Magnet) Spring-Small Dia": "VFK_SPRING_SMALL",
+    "vfk (magnet) spring-small dia": "VFK_SPRING_SMALL",
+    "VFK (MAGNET) SPRING-SMALL DIA": "VFK_SPRING_SMALL",
+    "IC stud": "IC_STUD"
   },
   "canonical": {
-    "MAGNET_SLEEVE": {
-      "display_name": "Magnet Sleeve",
-      "material_grade": "16MnCrS5",
-      "family_class": "Cr-Mn Steel"
+    "ADJUSTING_DISC": {
+      "display_name": "Adjusting Disc",
+      "family_class": "Plain Carbon Steel",
+      "material_grade": "C45"
     },
-    "MAGNET_CORE": {
-      "display_name": "Magnet Core",
-      "material_grade": "16MnCr5",
-      "family_class": "Cr-Mn Steel"
-    },
-    "DGV_BUSHING": {
-      "display_name": "DGV Bushing",
-      "material_grade": "ETG 100",
-      "family_class": "Mn Steel"
-    },
-    "VALVE_PIECE": {
-      "display_name": "Valve Piece",
-      "material_grade": "100Cr6",
-      "family_class": "Bearing Steel"
-    },
-    "NOZZLE_NEEDLE": {
-      "display_name": "Nozzle Needle",
-      "material_grade": "S6-5-2 (M2 HSS)",
-      "family_class": "High Speed Steel"
-    },
-    "INJECTOR_BODY": {
-      "display_name": "Injector Body",
-      "material_grade": "42CrMo4",
-      "family_class": "Cr-Mo Steel"
-    },
-    "RETAINING_SCREW": {
-      "display_name": "Retaining Screw",
-      "material_grade": "C45Pb",
-      "family_class": "Plain Carbon Steel"
+    "ARMATURE_BOLT": {
+      "display_name": "Armature Bolt",
+      "family_class": "Bearing Steel",
+      "material_grade": "Sl2 B1/ 100Cr6"
     },
     "ARMATURE_PLATE": {
       "display_name": "Armature Plate",
-      "material_grade": "16MnCrS5",
-      "family_class": "Cr-Mn Steel"
+      "family_class": "Cr-Mn Case-Hardening Steel",
+      "material_grade": "16MnCrS5"
     },
-    "ADJUSTING_DISC": {
-      "display_name": "Adjusting Disc",
-      "material_grade": "C45",
-      "family_class": "Plain Carbon Steel"
+    "ARMATURE_SPRING": {
+      "display_name": "Armature Spring",
+      "family_class": "Spring Steel",
+      "material_grade": "VDSiCrDIN 17223-Sl2B4"
     },
-    "NOZZLE_SPRING": {
-      "display_name": "Nozzle Spring",
-      "material_grade": "VDSiCr",
-      "family_class": "Spring Steel"
+    "ARMATURE_WASHER": {
+      "display_name": "Armature Washer",
+      "family_class": "Plain Carbon Steel",
+      "material_grade": "Unknown"
+    },
+    "BALL_GUIDANCE": {
+      "display_name": "Ball Guidance",
+      "family_class": "Bearing Steel",
+      "material_grade": "Sl2 B1/ 100Cr6"
+    },
+    "BALL_MAGNET": {
+      "display_name": "Ball (Magnet)",
+      "family_class": "Bearing Steel",
+      "material_grade": "Unknown"
+    },
+    "CAP_NUT": {
+      "display_name": "Cap Nut",
+      "family_class": "Free-Cutting Steel (ETG)",
+      "material_grade": "Unknown"
+    },
+    "CONNECTOR_PIN": {
+      "display_name": "Connector Pin",
+      "family_class": "Unknown / Insufficient Data",
+      "material_grade": "Unknown"
+    },
+    "DGV_BUSHING": {
+      "display_name": "DGV Bushing",
+      "family_class": "Free-Cutting Steel (ETG)",
+      "material_grade": "ETG 100"
+    },
+    "DOWEL_PIN": {
+      "display_name": "Dowel Pin",
+      "family_class": "Cr-Mo Structural Steel",
+      "material_grade": "1. K40CrMoV51"
+    },
+    "DOWEL_PIN_EDS": {
+      "display_name": "Dowel Pin (EDS Identified)",
+      "family_class": "Unknown / Insufficient Data",
+      "material_grade": "Unknown"
+    },
+    "EDGE_FILTER": {
+      "display_name": "Edge Filter",
+      "family_class": "Free-Cutting Lead Steel",
+      "material_grade": "11SMnPb30"
+    },
+    "GRUB_SCREW": {
+      "display_name": "Grub Screw",
+      "family_class": "Free-Cutting Steel (ETG)",
+      "material_grade": "Polished"
+    },
+    "HIGH_PRESSURE_CONNECTOR": {
+      "display_name": "High Pressure Connector",
+      "family_class": "Cr-Mo Structural Steel",
+      "material_grade": "50CrMo4"
     },
     "IC_STUD": {
       "display_name": "IC Stud",
-      "material_grade": "C-Steel",
-      "family_class": "Plain Carbon Steel"
+      "family_class": "Unknown / Insufficient Data",
+      "material_grade": "Unknown"
+    },
+    "INJECTOR_BODY": {
+      "display_name": "Injector Body",
+      "family_class": "Cr-Mo Structural Steel",
+      "material_grade": "42 CrMo4 (VS18696 SL)"
+    },
+    "INTERMEDIATE_PIN": {
+      "display_name": "Intermediate Pin",
+      "family_class": "Bearing Steel",
+      "material_grade": "Sl2 B1/ 100Cr6"
+    },
+    "LIFT_SETTING_RING_GAUGE": {
+      "display_name": "Lift Setting Ring Gauge",
+      "family_class": "Plain Carbon Steel",
+      "material_grade": "C45 (5 114 572 000)"
+    },
+    "MAGNET_COIL_CONNECTOR": {
+      "display_name": "Magnet Coil Connector (Internal)",
+      "family_class": "Tin-based Alloy",
+      "material_grade": "Unknown"
+    },
+    "MAGNET_CORE": {
+      "display_name": "Magnet Core",
+      "family_class": "Cr-Mn Case-Hardening Steel",
+      "material_grade": "F00RJ00571, 16MnCr5"
+    },
+    "MAGNET_CORE_COIL": {
+      "display_name": "Magnet Core Coil",
+      "family_class": "Copper-Tin Bronze",
+      "material_grade": "Polished"
+    },
+    "MAGNET_GROUP_PLASTIC": {
+      "display_name": "Magnet Group Plastic Material",
+      "family_class": "Unknown / Insufficient Data",
+      "material_grade": "Unknown"
+    },
+    "MAGNET_HOUSING": {
+      "display_name": "Magnet Housing",
+      "family_class": "Cr-Mn Case-Hardening Steel",
+      "material_grade": "16MnCrS5"
+    },
+    "MAGNET_NUT": {
+      "display_name": "Magnet Nut",
+      "family_class": "Free-Cutting Steel (ETG)",
+      "material_grade": "ETG 100"
+    },
+    "MAGNET_SLEEVE": {
+      "display_name": "Magnet Sleeve",
+      "family_class": "Cr-Mo Structural Steel",
+      "material_grade": "Unknown"
+    },
+    "MAGNET_TERMINAL_LOCKING_CLIP": {
+      "display_name": "Magnet Threaded Terminal Locking Clip",
+      "family_class": "Tin-based Alloy",
+      "material_grade": "Unknown"
+    },
+    "NOZZLE_BODY": {
+      "display_name": "Nozzle Body",
+      "family_class": "Austenitic Stainless Steel",
+      "material_grade": "18CrNi8(Sl48 )"
+    },
+    "NOZZLE_NEEDLE": {
+      "display_name": "Nozzle Needle",
+      "family_class": "High Speed Steel",
+      "material_grade": "Sl2b17(S6-5-2)"
+    },
+    "NOZZLE_NUT": {
+      "display_name": "Nozzle Nut",
+      "family_class": "Plain Carbon Steel (Leaded)",
+      "material_grade": "C45 PbK"
+    },
+    "NOZZLE_SPRING": {
+      "display_name": "Nozzle Spring",
+      "family_class": "Spring Steel",
+      "material_grade": "VDSiCrDIN 17223"
+    },
+    "OVERLIFT_SETTING_RING_GAUGE": {
+      "display_name": "Overlift Setting Ring Gauge",
+      "family_class": "Austenitic Stainless Steel",
+      "material_grade": "K12CrNi177K1"
     },
     "O_RING": {
-      "display_name": "O-Ring",
-      "material_grade": "Fluorocarbon Rubber (FPM)",
-      "family_class": "Polymer / Rubber"
+      "display_name": "O-Ring (FPM Rubber)",
+      "family_class": "Polymer / Rubber",
+      "material_grade": "FPM(N28GW13)"
+    },
+    "PIN_O_RING": {
+      "display_name": "Pin O-Ring",
+      "family_class": "Unknown / Insufficient Data",
+      "material_grade": "Unknown"
+    },
+    "PISTON_ROD": {
+      "display_name": "Piston Rod",
+      "family_class": "High Speed Steel",
+      "material_grade": "Unknown"
+    },
+    "PISTON_WASHER": {
+      "display_name": "Piston Washer (Setting Ring Gauge)",
+      "family_class": "Plain Carbon Steel",
+      "material_grade": "Unknown"
+    },
+    "RETAINING_SCREW": {
+      "display_name": "Retaining Screw",
+      "family_class": "Plain Carbon Steel (Leaded)",
+      "material_grade": "C45 Pb"
+    },
+    "SEALING_RING": {
+      "display_name": "Sealing Ring",
+      "family_class": "Polymer / Rubber",
+      "material_grade": "CuSn6 along PTFE"
+    },
+    "SEAL_BALL": {
+      "display_name": "Seal Ball",
+      "family_class": "Bearing Steel",
+      "material_grade": "Sl2b1/100 Cr6(N31BKU"
+    },
+    "SETTING_RING_GAUGE": {
+      "display_name": "Setting Ring Gauge",
+      "family_class": "Cr-Mo Structural Steel",
+      "material_grade": "42CrMoS4"
+    },
+    "SOLENOID": {
+      "display_name": "Solenoid",
+      "family_class": "Unknown / Insufficient Data",
+      "material_grade": "Unknown"
+    },
+    "SUPPORT_RING": {
+      "display_name": "Support Ring",
+      "family_class": "Plain Carbon Steel",
+      "material_grade": "C60"
+    },
+    "TERMINAL": {
+      "display_name": "Terminal",
+      "family_class": "Unknown / Insufficient Data",
+      "material_grade": "CuSn8 R660"
+    },
+    "VALVE_BALL": {
+      "display_name": "Valve Ball",
+      "family_class": "Bearing Steel",
+      "material_grade": "Sl2 B1/ 100Cr6"
+    },
+    "VALVE_PIECE": {
+      "display_name": "Valve Piece",
+      "family_class": "Bearing Steel",
+      "material_grade": "Sl2 B1/ 100Cr6"
+    },
+    "VALVE_PISTON": {
+      "display_name": "Valve Piston",
+      "family_class": "High Speed Steel",
+      "material_grade": "Sl2b17(S6-5-2)"
+    },
+    "VALVE_SPRING": {
+      "display_name": "Valve Spring",
+      "family_class": "Spring Steel",
+      "material_grade": "VDSiCrDIN 17223"
+    },
+    "VFK_SPRING_SMALL": {
+      "display_name": "VFK Spring (Small Dia)",
+      "family_class": "Spring Steel",
+      "material_grade": "Unknown"
+    },
+    "WINDING_IN_SOLENOID": {
+      "display_name": "Winding in Solenoid",
+      "family_class": "Unknown / Insufficient Data",
+      "material_grade": "Unknown"
     }
   }
 }

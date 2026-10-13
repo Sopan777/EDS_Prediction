@@ -1,52 +1,81 @@
 """
 crin_engine/scoring.py
 ======================
-Deterministic component scoring and prediction engine for CRIN
-(Customer Rejection Investigation and Notification) direct injector components.
+Deterministic Material Family First -> Compatible Component Ranking Second
+prediction engine for CRIN (Customer Rejection Investigation and Notification)
+direct injector components.
+
+Implements the strict two-phase workflow:
+  1. Material Family & Material Grade Prediction (explainable rule-based evaluation)
+  2. Compatible Component Ranking (scoped to the identified material family)
+  3. Indirect NaP Assembly Station Correlation
 """
 
 import math
 from typing import Dict, Any, List, Optional, Tuple
-from crin_engine.reference_loader import load_crin_components, load_crin_nap_stations
 
-NON_ALLOY_ELEMENTS = {"C", "O", "N", "F", "Ca", "K", "Na", "Cl", "Mg", "Br", "Rb", "Ta"}
-ALLOY_ELEMENTS = ["Fe", "Cr", "Mn", "Ni", "Mo", "Cu", "Sn", "Zn", "Si", "Al", "V", "W", "P", "S", "Ti"]
-
-def normalize_crin_spectrum(raw_values: Dict[str, float]) -> Tuple[Dict[str, float], float, Dict[str, float]]:
-    """
-    Clamps negative values to 0.0, calculates metal-basis normalized wt%,
-    and checks total metal fraction.
-    """
-    clamped = {k: max(0.0, float(v)) for k, v in raw_values.items() if float(v) > -5.0}
-    
-    total_raw = sum(clamped.values())
-    alloy_sum = sum(v for k, v in clamped.items() if k not in NON_ALLOY_ELEMENTS)
-    
-    if alloy_sum <= 0.01:
-        # Non-metallic spectrum
-        return clamped, 0.0, clamped
-
-    metal_basis = {}
-    for el in ALLOY_ELEMENTS:
-        val = clamped.get(el, 0.0)
-        metal_basis[el] = (val / alloy_sum) * 100.0
-
-    metal_fraction = alloy_sum / total_raw if total_raw > 0 else 0.0
-    return metal_basis, metal_fraction, clamped
+from crin_engine.reference_loader import (
+    load_crin_components,
+    load_crin_nap_stations,
+    load_crin_material_families,
+)
+from crin_engine.material_families import (
+    normalize_crin_spectrum,
+    predict_crin_material_family,
+    MaterialDecision,
+    ALLOY_ELEMENTS,
+    NON_ALLOY_ELEMENTS,
+)
 
 
 def score_crin_component(
     metal_basis: Dict[str, float],
     comp_data: Dict[str, Any],
-    location_hint: Optional[str] = None
+    location_hint: Optional[str] = None,
+    family_compatibility: float = 0.85,
 ) -> Dict[str, Any]:
     """
-    Scores a normalized EDS spectrum against a single CRIN component fingerprint.
+    Scores a single CRIN component against the normalized EDS spectrum.
+    If the component has no empirical reference spectra (sample_count == 0),
+    it is assigned a baseline family compatibility and clearly flagged as
+    requiring empirical data.
     """
     cid = comp_data["component_id"]
+    display_name = comp_data.get("display_name", cid)
     elem_stats = comp_data.get("elements", {})
     discriminators = set(comp_data.get("discriminator_elements", []))
+    sample_count = comp_data.get("sample_count", 0)
+    quality = comp_data.get("fingerprint_quality", "LOW")
+    mat_grade = comp_data.get("material_grade", "")
+    family_class = comp_data.get("family_class", "")
 
+    # Handle components with 0 empirical spectra (registered for completeness)
+    if sample_count == 0 or not elem_stats:
+        base_compat = min(0.35, family_compatibility * 0.40)
+        return {
+            "component_id": cid,
+            "display_name": display_name,
+            "name": display_name,
+            "material_body": comp_data.get("material_body", mat_grade),
+            "material_grade": mat_grade,
+            "family_class": family_class,
+            "compatibility": round(base_compat, 3),
+            "compatibility_pct": round(base_compat * 100),
+            "confidence": round(base_compat * 100),
+            "fingerprint_quality": "NO_DATA",
+            "quality": "NO_DATA",
+            "sample_count": 0,
+            "data_sufficient": False,
+            "discriminators": list(discriminators),
+            "critical_notes": (
+                f"INSUFFICIENT DATA: '{display_name}' is a registered direct injector component ({mat_grade}), "
+                "but has 0 reference EDS spectra in the database. Requires empirical spectra for confident prediction."
+            ),
+            "z_scores": {},
+            "matched_elements": [],
+        }
+
+    # Empirical element scoring
     z_scores = {}
     weighted_z_sum = 0.0
     weight_sum = 0.0
@@ -76,9 +105,14 @@ def score_crin_component(
 
         if measured > 0.01:
             matched_elements.append(el)
-            denom = iqr if iqr > 0.05 else (std if std > 0.05 else max(0.1, median * 0.1))
+            denom = max(
+                iqr if iqr > 0.05 else 0.0,
+                std if std > 0.05 else 0.0,
+                0.75,
+                median * 0.12,
+            )
             z = abs(measured - median) / denom
-            z = min(5.0, z)  # cap z score
+            z = min(4.0, z)
         else:
             if role == "expected" and median > 0.20:
                 missing_expected += 1
@@ -91,154 +125,295 @@ def score_crin_component(
         weight_sum += w
 
     mean_weighted_z2 = weighted_z_sum / max(0.1, weight_sum)
-    base_fit = math.exp(-0.35 * mean_weighted_z2)
+    base_fit = math.exp(-0.25 * mean_weighted_z2)
 
     # Missing expected element penalty
     penalty = max(0.1, 1.0 - (0.15 * missing_expected))
-    
-    # Check for foreign high-concentration elements not expected
+
+    # Foreign element penalty
     foreign_penalty = 1.0
     for el, measured in metal_basis.items():
         if measured > 1.0 and el not in elem_stats:
             foreign_penalty -= 0.15
-        elif measured > 1.0 and elem_stats.get(el, {}).get("role") == "rare" and elem_stats.get(el, {}).get("max", 0.0) < measured:
+        elif (
+            measured > 1.0
+            and elem_stats.get(el, {}).get("role") == "rare"
+            and elem_stats.get(el, {}).get("max", 0.0) < measured
+        ):
             foreign_penalty -= 0.10
     foreign_penalty = max(0.2, foreign_penalty)
 
-    compatibility = min(0.98, base_fit * penalty * foreign_penalty)
+    compatibility = min(0.96, base_fit * penalty * foreign_penalty)
 
-    # Quality adjustment
-    quality = comp_data.get("fingerprint_quality", "LOW")
+    # Adjust based on fingerprint quality
     if quality == "LOW":
-        compatibility = min(0.70, compatibility)
+        compatibility = min(0.55, compatibility)
+    elif quality == "MEDIUM":
+        compatibility = min(0.85, compatibility)
 
     # Location heuristic boost (e.g. Magnet Sleeve / Core / Valve piece near NB Seat)
     if location_hint:
         hint_lower = location_hint.lower()
         if "nb seat" in hint_lower or "nozzle" in hint_lower:
-            if cid in ["MAGNET_SLEEVE", "VALVE_PIECE", "NOZZLE_NEEDLE"]:
-                compatibility = min(0.98, compatibility * 1.05)
+            if cid in ["MAGNET_SLEEVE", "VALVE_PIECE", "NOZZLE_NEEDLE", "NOZZLE_BODY"]:
+                compatibility = min(0.98, compatibility * 1.06)
         elif "z hole" in hint_lower:
-            if cid in ["DGV_BUSHING", "MAGNET_CORE", "VALVE_PIECE"]:
-                compatibility = min(0.98, compatibility * 1.05)
-        elif "o ring" in hint_lower:
-            if cid in ["O_RING", "MAGNET_CORE", "MAGNET_SLEEVE"]:
-                compatibility = min(0.98, compatibility * 1.05)
+            if cid in ["DGV_BUSHING", "MAGNET_CORE", "VALVE_PIECE", "ARMATURE_PLATE"]:
+                compatibility = min(0.98, compatibility * 1.06)
+        elif "o ring" in hint_lower or "pressing" in hint_lower:
+            if cid in ["O_RING", "PIN_O_RING", "MAGNET_SLEEVE"]:
+                compatibility = min(0.98, compatibility * 1.06)
+
+    compat_pct = round(compatibility * 100)
+
+    notes = comp_data.get("critical_notes", "")
+    if quality == "LOW" and not notes:
+        notes = f"LOW QUALITY fingerprint: only {sample_count} reference spectra available."
 
     return {
         "component_id": cid,
-        "display_name": comp_data["display_name"],
-        "material_body": comp_data["material_body"],
-        "material_grade": comp_data["material_grade"],
-        "family_class": comp_data["family_class"],
+        "display_name": display_name,
+        "name": display_name,
+        "material_body": comp_data.get("material_body", mat_grade),
+        "material_grade": mat_grade,
+        "family_class": family_class,
         "compatibility": round(compatibility, 3),
+        "compatibility_pct": compat_pct,
+        "confidence": compat_pct,
         "fingerprint_quality": quality,
-        "sample_count": comp_data.get("sample_count", 0),
+        "quality": quality,
+        "sample_count": sample_count,
+        "data_sufficient": sample_count >= 5,
         "discriminators": list(discriminators),
-        "critical_notes": comp_data.get("critical_notes", ""),
+        "critical_notes": notes,
         "z_scores": z_scores,
-        "matched_elements": matched_elements
+        "matched_elements": matched_elements,
     }
 
 
 def predict_crin_spectrum(
     raw_values: Dict[str, float],
-    location_hint: Optional[str] = None
+    location_hint: Optional[str] = None,
 ) -> Dict[str, Any]:
     """
     Main prediction logic for a single CRIN EDS spectrum.
+    Follows strictly:
+      Phase 1: Predict Material Family & Material Grade First
+      Phase 2: Rank Compatible Direct Injector Components Second
+      Phase 3: Correlate NaP Production Area
     """
     kb = load_crin_components()
     components = kb.get("components", {})
 
-    metal_basis, metal_fraction, clamped = normalize_crin_spectrum(raw_values)
+    # =========================================================================
+    # Phase 1: Predict Material Family & Material Grade First
+    # =========================================================================
+    mat_pred = predict_crin_material_family(raw_values)
+    mat_decision = mat_pred["decision"]
+    top_fam = mat_pred.get("top_family")
+    cand_fams = mat_pred.get("candidate_families", [])
+    metal_basis = mat_pred.get("metal_basis", {})
+    clamped = mat_pred.get("clamped_raw", {})
 
-    # 1. Non-metallic / Polymer detection (e.g. O-Ring)
-    if metal_fraction < 0.20 or (clamped.get("C", 0.0) + clamped.get("O", 0.0) > 60.0 and clamped.get("Fe", 0.0) < 15.0):
+    # If non-metallic (e.g. O-Ring, PTFE seal, plastic)
+    if mat_pred.get("is_non_metallic", False):
         o_ring_comp = components.get("O_RING", {})
+        cand_list = []
+        for cid in ["O_RING", "PIN_O_RING", "MAGNET_GROUP_PLASTIC"]:
+            if cid in components:
+                c = components[cid]
+                sc = score_crin_component(metal_basis, c, location_hint=location_hint, family_compatibility=0.92)
+                cand_list.append(sc)
+
+        cand_list.sort(key=lambda x: (x.get("data_sufficient", False), x["compatibility"]), reverse=True)
+        top_comp = cand_list[0] if cand_list else {}
+
+        nap_kb = load_crin_nap_stations()
+        suggested_station = "Station 11.1 (Pressing Unit & Seal Ring Socket)"
+        if location_hint and "vision" in location_hint.lower():
+            suggested_station = "Visual Bench Assembly / Vision Tool Bench"
+
         return {
             "decision": "IDENTIFIED",
-            "decision_code": "NON_METALLIC",
-            "primary_component": o_ring_comp.get("display_name", "O-Ring"),
-            "component_id": "O_RING",
-            "material_body": "FPM (N28GW13)",
-            "material_grade": "Fluorocarbon Rubber (FPM)",
-            "family_class": "Polymer / Rubber",
-            "compatibility": 0.90,
-            "confidence_label": "High (Polymer/Elastomer Signature)",
+            "decision_code": "non_metallic",
+            "material_family": top_fam["label"] if top_fam else "Polymer / Fluoroelastomer / Non-Metallic",
+            "family": top_fam["label"] if top_fam else "Polymer / Fluoroelastomer / Non-Metallic",
+            "familyName": top_fam["label"] if top_fam else "Polymer / Fluoroelastomer / Non-Metallic",
+            "familyCode": top_fam["family_id"] if top_fam else "CRIN-F10",
+            "material_grade": top_fam["grade_hint"] if top_fam else "FPM (Viton) / PTFE",
+            "gradeHint": top_fam["grade_hint"] if top_fam else "FPM (Viton) / PTFE",
+            "family_compatibility": 0.92,
+            "family_compatibility_pct": 92,
+            "primary_component": top_comp.get("display_name", "O-Ring (FPM Rubber)"),
+            "component_id": top_comp.get("component_id", "O_RING"),
+            "compatibility": top_comp.get("compatibility", 0.90),
+            "compatibility_pct": top_comp.get("compatibility_pct", 90),
             "is_ambiguous": False,
-            "candidates": [{
-                "component_id": "O_RING",
-                "display_name": "O-Ring (FPM Rubber)",
-                "material_grade": "FPM (N28GW13)",
-                "compatibility": 0.90
-            }],
+            "ambiguous_note": "",
+            "candidates": cand_list,
+            "topCandidate": top_comp,
+            "probable_nap_source": suggested_station,
             "metal_basis": metal_basis,
             "clamped_raw": clamped,
-            "notes": "Low alloy metal fraction (<20%). High carbon/oxygen content indicative of O-Ring elastomer."
+            "checks": top_fam.get("checks", []) if top_fam else [],
+            "notes": "Non-metallic organic composition (high C/O, metal fraction < 20%). Identified as elastomer/polymer.",
         }
 
-    # 2. Score all metallic injector components
-    scored_list = []
-    for cid, cdata in components.items():
-        if cid == "O_RING":
-            continue
-        sc = score_crin_component(metal_basis, cdata, location_hint=location_hint)
-        scored_list.append(sc)
+    # If insufficient metallic data or completely unknown
+    if mat_decision == MaterialDecision.INSUFFICIENT_DATA.value:
+        return {
+            "decision": "INSUFFICIENT_DATA",
+            "decision_code": "insufficient_data",
+            "material_family": "Insufficient Metallic Signal",
+            "family": "Insufficient Metallic Signal",
+            "familyName": "Insufficient Metallic Signal",
+            "familyCode": "UNKNOWN",
+            "material_grade": "Unknown",
+            "gradeHint": "Unknown",
+            "family_compatibility": 0.0,
+            "family_compatibility_pct": 0,
+            "primary_component": "Unknown / Insufficient Data",
+            "component_id": "UNKNOWN",
+            "compatibility": 0.0,
+            "compatibility_pct": 0,
+            "is_ambiguous": False,
+            "ambiguous_note": mat_pred.get("reason", "Too few metallic elements measured."),
+            "candidates": [],
+            "topCandidate": {},
+            "probable_nap_source": "General Assembly Line / NaP Area",
+            "metal_basis": metal_basis,
+            "clamped_raw": clamped,
+            "checks": [],
+            "notes": mat_pred.get("reason", ""),
+        }
 
-    scored_list.sort(key=lambda x: x["compatibility"], reverse=True)
-
-    if not scored_list:
+    if mat_decision == MaterialDecision.UNKNOWN.value or not top_fam:
         return {
             "decision": "UNKNOWN",
-            "decision_code": "UNKNOWN",
-            "primary_component": "Unknown",
+            "decision_code": "unknown",
+            "material_family": "Unclassified Alloy",
+            "family": "Unclassified Alloy",
+            "familyName": "Unclassified Alloy",
+            "familyCode": "UNKNOWN",
+            "material_grade": "Unknown",
+            "gradeHint": "Unknown",
+            "family_compatibility": 0.0,
+            "family_compatibility_pct": 0,
+            "primary_component": "Unknown Component",
+            "component_id": "UNKNOWN",
             "compatibility": 0.0,
-            "candidates": []
+            "compatibility_pct": 0,
+            "is_ambiguous": False,
+            "ambiguous_note": mat_pred.get("reason", "Does not match known direct injector materials."),
+            "candidates": [],
+            "topCandidate": {},
+            "probable_nap_source": "General Assembly Line / NaP Area",
+            "metal_basis": metal_basis,
+            "clamped_raw": clamped,
+            "checks": top_fam.get("checks", []) if top_fam else [],
+            "notes": mat_pred.get("reason", ""),
         }
 
-    top = scored_list[0]
-    runner_up = scored_list[1] if len(scored_list) > 1 else None
+    # =========================================================================
+    # Phase 2: Rank Compatible Components Second (Scoped to Material Family)
+    # =========================================================================
+    # Determine the pool of candidate components based on the identified family
+    # or candidate families if ambiguous
+    candidate_cids = set()
+    if mat_decision == MaterialDecision.IDENTIFIED.value:
+        candidate_cids.update(top_fam.get("components", []))
+    else:
+        for f in cand_fams:
+            candidate_cids.update(f.get("components", []))
 
-    # 3. Handle known ambiguity: Magnet Sleeve vs Armature Plate (both 16MnCrS5)
-    is_ambiguous = False
+    # If candidate pool is somehow empty, fall back to components sharing family_class
+    if not candidate_cids:
+        candidate_cids = {
+            cid for cid, c in components.items()
+            if c.get("family_class") == top_fam.get("label") or c.get("family_id") == top_fam.get("family_id")
+        }
+
+    # Score each component in the candidate pool
+    scored_candidates = []
+    fam_compat = top_fam.get("compatibility", 0.85)
+
+    for cid in candidate_cids:
+        if cid in components:
+            cdata = components[cid]
+            sc = score_crin_component(
+                metal_basis=metal_basis,
+                comp_data=cdata,
+                location_hint=location_hint,
+                family_compatibility=fam_compat,
+            )
+            scored_candidates.append(sc)
+
+    # Sort candidates descending:
+    # 1. Components with empirical data (data_sufficient) and highest compatibility
+    # 2. Components without empirical data ranked by baseline compatibility
+    scored_candidates.sort(
+        key=lambda x: (
+            1 if x.get("data_sufficient", False) else 0,
+            x.get("compatibility", 0.0),
+            x.get("sample_count", 0),
+        ),
+        reverse=True,
+    )
+
+    top_comp = scored_candidates[0] if scored_candidates else {}
+    runner_up = scored_candidates[1] if len(scored_candidates) > 1 else None
+
+    # Handle known metallurgical overlap:
+    # Magnet Sleeve vs Armature Plate (both 16MnCrS5 under CRIN-F4)
+    is_ambiguous = (mat_decision == MaterialDecision.AMBIGUOUS.value)
     ambiguous_note = ""
+
     if runner_up:
-        margin = top["compatibility"] - runner_up["compatibility"]
-        pair = {top["component_id"], runner_up["component_id"]}
+        margin = top_comp.get("compatibility", 0) - runner_up.get("compatibility", 0)
+        pair = {top_comp.get("component_id"), runner_up.get("component_id")}
         if pair == {"MAGNET_SLEEVE", "ARMATURE_PLATE"} and margin < 0.15:
             is_ambiguous = True
-            ambiguous_note = "Metallurgical overlap: Both components share 16MnCrS5 steel. Particle location will determine probable primary source."
-        elif margin < 0.05 and top["compatibility"] >= 0.40:
+            ambiguous_note = (
+                "Metallurgical overlap: Both components share 16MnCrS5 case-hardening steel. "
+                "Particle location (Z Hole vs Magnet Area) will determine probable primary source."
+            )
+        elif pair == {"MAGNET_SLEEVE", "MAGNET_CORE"}:
+            has_sleeve_location = bool(
+                location_hint
+                and any(w in location_hint.lower() for w in ["o ring", "pressing", "sleeve"])
+            )
+            if has_sleeve_location:
+                is_ambiguous = False
+                ambiguous_note = ""
+            else:
+                is_ambiguous = True
+                ambiguous_note = (
+                    "Metallurgical overlap: Magnet Sleeve and Magnet Core both share 16MnCr5 steel. "
+                    "Particle location (Magnet Small O-Ring / Sleeve vs Core) helps pinpoint primary source."
+                )
+        elif (
+            margin < 0.05
+            and top_comp.get("compatibility", 0) >= 0.40
+            and (
+                top_comp.get("fingerprint_quality") == runner_up.get("fingerprint_quality")
+                or runner_up.get("data_sufficient", False)
+            )
+        ):
             is_ambiguous = True
-            ambiguous_note = f"Close compatibility match between {top['display_name']} and {runner_up['display_name']}."
+            ambiguous_note = f"Close compatibility match between {top_comp.get('display_name')} and {runner_up.get('display_name')}."
 
-    # Decision mapping
-    if top["compatibility"] >= 0.65:
-        decision = "AMBIGUOUS" if is_ambiguous else "IDENTIFIED"
-    elif top["compatibility"] >= 0.40:
-        decision = "AMBIGUOUS"
+    if is_ambiguous:
+        overall_decision = "AMBIGUOUS"
+    elif top_comp.get("compatibility", 0) >= 0.60:
+        overall_decision = "IDENTIFIED"
+    elif top_comp.get("compatibility", 0) >= 0.35:
+        overall_decision = "AMBIGUOUS"
     else:
-        decision = "INSUFFICIENT_DATA"
+        overall_decision = "INSUFFICIENT_DATA"
 
-    # Map candidate components
-    candidates = []
-    for c in scored_list[:5]:
-        candidates.append({
-            "component_id": c["component_id"],
-            "name": c["display_name"],
-            "display_name": c["display_name"],
-            "material_body": c["material_body"],
-            "material_grade": c["material_grade"],
-            "family_class": c["family_class"],
-            "compatibility": c["compatibility"],
-            "compatibility_pct": round(c["compatibility"] * 100),
-            "quality": c["fingerprint_quality"],
-            "discriminators": c["discriminators"]
-        })
-
-    # Predict NaP Production Station
-    nap_kb = load_crin_nap_stations()
+    # =========================================================================
+    # Phase 3: Correlate NaP Production Station
+    # =========================================================================
     suggested_station = "General Assembly Line / NaP Area"
     if location_hint:
         loc = location_hint.lower()
@@ -251,21 +426,32 @@ def predict_crin_spectrum(
         elif "vision" in loc or "bench" in loc:
             suggested_station = "Visual Bench Assembly / Vision Tool Bench"
 
+    # Format return dictionary with complete contract parity
     return {
-        "decision": decision,
-        "decision_code": decision.lower(),
-        "primary_component": top["display_name"],
-        "component_id": top["component_id"],
-        "material_body": top["material_body"],
-        "material_grade": top["material_grade"],
-        "family_class": top["family_class"],
-        "compatibility": top["compatibility"],
-        "compatibility_pct": round(top["compatibility"] * 100),
+        "decision": overall_decision,
+        "decision_code": overall_decision.lower(),
+        "material_family": top_fam.get("label", "Unknown"),
+        "family": top_fam.get("label", "Unknown"),
+        "familyName": top_fam.get("label", "Unknown"),
+        "familyCode": top_fam.get("family_id", "CRIN"),
+        "material_grade": top_fam.get("grade_hint", ""),
+        "gradeHint": top_fam.get("grade_hint", ""),
+        "family_compatibility": top_fam.get("compatibility", 0.0),
+        "family_compatibility_pct": top_fam.get("compatibility_pct", 0),
+        "primary_component": top_comp.get("display_name", "Unknown"),
+        "component_id": top_comp.get("component_id", "UNKNOWN"),
+        "compatibility": top_comp.get("compatibility", 0.0),
+        "compatibility_pct": top_comp.get("compatibility_pct", 0),
         "is_ambiguous": is_ambiguous,
         "ambiguous_note": ambiguous_note,
         "probable_nap_source": suggested_station,
-        "candidates": candidates,
-        "topCandidate": candidates[0],
+        "candidates": scored_candidates[:6],
+        "topCandidate": top_comp,
         "metal_basis": metal_basis,
-        "clamped_raw": clamped
+        "clamped_raw": clamped,
+        "checks": top_fam.get("checks", []),
+        "notes": (
+            f"Phase 1: Identified {top_fam.get('label')} ({top_fam.get('grade_hint')}) via elemental bands. "
+            f"Phase 2: Ranked {top_comp.get('display_name')} as primary compatible component."
+        ),
     }

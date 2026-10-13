@@ -204,7 +204,12 @@ class CRINComponentsAPIView(View):
             if comp:
                 return JsonResponse({'status': 'ok', 'component': comp})
             return JsonResponse({'error': f'Component {target_cid} not found'}, status=404)
-        return JsonResponse({'status': 'ok', 'kb': kb})
+        return JsonResponse({
+            'status': 'ok',
+            'kb': kb,
+            'components': list(kb.get("components", {}).values()),
+            'total_components': len(kb.get("components", {})),
+        })
 
     def put(self, request: HttpRequest, cid: str = None) -> JsonResponse:
         try:

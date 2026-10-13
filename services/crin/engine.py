@@ -52,6 +52,14 @@ def predict_single_crin_spectrum_full(
     label = meta.get("label") or f"Site #{meta.get('site_name', '1')} — Spectrum {spec_index}"
     site_name = meta.get("site_name") or f"Site {meta.get('page', 1)}"
 
+    mat_family = sp_pred.get("material_family") or sp_pred.get("family", "Unknown")
+    mat_code = sp_pred.get("familyCode", "CRIN")
+    mat_grade = sp_pred.get("material_grade") or sp_pred.get("gradeHint", "")
+    primary_comp = sp_pred.get("primary_component", "Unknown")
+    comp_id = sp_pred.get("component_id", "UNKNOWN")
+    fam_compat = sp_pred.get("family_compatibility", compat)
+    fam_compat_pct = sp_pred.get("family_compatibility_pct", compat_pct)
+
     return {
         "index": spec_index,
         "spectrumIndex": spec_index,
@@ -69,37 +77,51 @@ def predict_single_crin_spectrum_full(
         "chemistryMeta": meta.get("chemistry", ""),
         "surfaceCoatingMeta": meta.get("surface_coating", ""),
         "decision": dec_val,
-        "family": sp_pred.get("primary_component", "Unknown"),
-        "familyName": sp_pred.get("primary_component", "Unknown"),
-        "familyCode": sp_pred.get("component_id", "CRIN"),
-        "gradeHint": sp_pred.get("material_grade", ""),
-        "compatibility": compat,
-        "compatibilityPct": compat_pct,
+        "family": mat_family,
+        "familyName": mat_family,
+        "familyCode": mat_code,
+        "materialFamily": mat_family,
+        "materialGrade": mat_grade,
+        "gradeHint": mat_grade,
+        "compatibility": fam_compat,
+        "compatibilityPct": fam_compat_pct,
         "margin": 0.15,
-        "reason": sp_pred.get("notes") or f"Identified as {sp_pred.get('primary_component')} ({sp_pred.get('material_grade')}) at NaP based on empirical injector fingerprints.",
+        "reason": sp_pred.get("notes") or f"Phase 1: {mat_family} ({mat_grade}). Phase 2: {primary_comp}.",
         "caveats": [sp_pred.get("ambiguous_note")] if is_ambiguous else [],
-        "checks": [],
+        "checks": sp_pred.get("checks", []),
+        "primary_component": primary_comp,
+        "component_id": comp_id,
         "topCandidate": {
-            "name": sp_pred.get("primary_component", "Unknown"),
-            "confidence": compat_pct,
-            "compatibility": compat,
-            "compatibilityPct": compat_pct,
-            "gradeHint": sp_pred.get("material_grade", ""),
+            "name": top_cand.get("name") or top_cand.get("display_name") or primary_comp,
+            "component_id": top_cand.get("component_id") or comp_id,
+            "confidence": top_cand.get("compatibility_pct", compat_pct),
+            "compatibility": top_cand.get("compatibility", compat),
+            "compatibilityPct": top_cand.get("compatibility_pct", compat_pct),
+            "gradeHint": top_cand.get("material_grade") or mat_grade,
+            "fingerprintQuality": top_cand.get("fingerprint_quality", "LOW"),
+            "dataSufficient": top_cand.get("data_sufficient", False),
+            "sampleCount": top_cand.get("sample_count", 0),
+            "notes": top_cand.get("critical_notes", ""),
         },
         "candidateComponents": [
             {
                 "name": c.get("name") or c.get("display_name"),
+                "component_id": c.get("component_id"),
                 "confidence": c.get("compatibility_pct", round(c.get("compatibility", 0) * 100)),
                 "compatibility": c.get("compatibility", 0),
-                "compatibilityPct": c.get("compatibility_pct", 0),
+                "compatibilityPct": c.get("compatibility_pct", round(c.get("compatibility", 0) * 100)),
                 "gradeHint": c.get("material_grade", ""),
+                "fingerprintQuality": c.get("fingerprint_quality", "LOW"),
+                "dataSufficient": c.get("data_sufficient", False),
+                "sampleCount": c.get("sample_count", 0),
+                "notes": c.get("critical_notes", ""),
             }
             for c in candidates
         ],
         "componentDecision": dec_val,
         "internalSourcePrediction": {
             "status": dec_val,
-            "primaryComponent": sp_pred.get("primary_component"),
+            "primaryComponent": primary_comp,
             "confidence": compat_pct,
             "candidates": candidates,
         },
@@ -223,11 +245,12 @@ def run_crin_prediction(
         "spectraCount": len(per_spectrum_results),
         "decision": top_spec.get("decision", "identified"),
         "overallDecision": top_spec.get("decision", "identified"),
-        "materialFamily": top_spec.get("family", "Unknown"),
-        "family": top_spec.get("family", "Unknown"),
+        "materialFamily": top_spec.get("materialFamily") or top_spec.get("family", "Unknown"),
+        "familyName": top_spec.get("materialFamily") or top_spec.get("family", "Unknown"),
+        "family": top_spec.get("primary_component") or top_spec.get("materialFamily", "Unknown"),
         "familyCode": top_spec.get("familyCode", "UNKNOWN"),
         "gradeHint": top_spec.get("gradeHint", ""),
-        "primary_component": top_spec.get("family", "Unknown"),
+        "primary_component": top_spec.get("primary_component") or top_spec.get("topCandidate", {}).get("name", "Unknown"),
         "compatibility": round(avg_compat, 4),
         "compatibilityPct": round(avg_compat * 100),
         "topCandidate": top_spec.get("topCandidate", {}),
@@ -246,6 +269,8 @@ def run_crin_prediction(
 
     # Persist to crin_lab.db (isolated)
     try:
+        primary_comp_name = top_spec.get("primary_component") or top_spec.get("topCandidate", {}).get("name", "Unknown")
+        mat_fam_name = top_spec.get("materialFamily") or top_spec.get("family", "Unknown")
         CRINAnalysisHistory.objects.using("crin").create(
             id=rec_id,
             timestamp=timestamp_str,
@@ -258,9 +283,9 @@ def run_crin_prediction(
             width_um=case_info.get("width_um"),
             thickness_um=case_info.get("thickness_um"),
             decision=top_spec.get("decision", "identified"),
-            primary_component=top_spec.get("family"),
-            material_body=top_spec.get("familyCode"),
-            material_grade=top_spec.get("gradeHint"),
+            primary_component=primary_comp_name,
+            material_body=mat_fam_name,
+            material_grade=top_spec.get("gradeHint", ""),
             compatibility=avg_compat,
             probable_nap_source=(
                 top_spec.get("indirectSourcePrediction", {})

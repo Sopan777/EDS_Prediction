@@ -13,6 +13,20 @@ KNOWLEDGE_DIR = Path(__file__).resolve().parent / "knowledge"
 _INJECTOR_CACHE: Optional[Dict[str, Any]] = None
 _ALIASES_CACHE: Optional[Dict[str, Any]] = None
 _NAP_CACHE: Optional[Dict[str, Any]] = None
+_FAMILIES_CACHE: Optional[Dict[str, Any]] = None
+
+def load_crin_material_families(force_reload: bool = False) -> Dict[str, Any]:
+    global _FAMILIES_CACHE
+    if _FAMILIES_CACHE is not None and not force_reload:
+        return _FAMILIES_CACHE
+    
+    path = KNOWLEDGE_DIR / "material_families.json"
+    if not path.exists():
+        return {}
+    with open(path, "r", encoding="utf-8") as f:
+        _FAMILIES_CACHE = json.load(f)
+    return _FAMILIES_CACHE
+
 
 def load_crin_components(force_reload: bool = False) -> Dict[str, Any]:
     global _INJECTOR_CACHE
