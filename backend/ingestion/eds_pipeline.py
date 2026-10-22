@@ -141,8 +141,17 @@ def run_pipeline(input_path: str, per_spectrum: bool = True) -> dict:
     if not path.exists():
         raise FileNotFoundError("File not found: " + str(path))
 
-    pdf_path = resolve_to_pdf(path)
-    extraction = extract_tables(str(pdf_path))
+    if path.suffix.lower() == ".docx":
+        from services.eds.extractor import extract_all_spectra_from_file
+        raw_spectra, elements, meta = extract_all_spectra_from_file(path.read_bytes(), path.name)
+        extraction = {
+            "eds_tables": meta.get("eds_tables", []),
+            "report_metadata": meta.get("report_metadata", {}),
+            "filename": path.name,
+        }
+    else:
+        pdf_path = resolve_to_pdf(path)
+        extraction = extract_tables(str(pdf_path))
 
     for table in extraction.get("eds_tables", []):
         columns = [e for e in table.get("elements", []) if e != "Total"]
