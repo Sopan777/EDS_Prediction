@@ -59,7 +59,7 @@
        ========================================================================= -->
   <div id="kb-view-families" class="grid grid-cols-1 lg:grid-cols-12 gap-6 scroll-reveal">
     <!-- Left Column: Families Navigation List (4 cols) -->
-    <div class="lg:col-span-4 bg-white border border-slate-200 rounded-xl p-4 shadow-xs space-y-2 fluid-card">
+    <div class="lg:col-span-4 lg:sticky lg:top-[85px] lg:self-start lg:max-h-[calc(100vh-105px)] flex flex-col bg-white border border-slate-200 rounded-xl p-4 shadow-xs space-y-2 fluid-card">
       <div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-2">
         <div>
           <span class="text-xs font-bold uppercase tracking-wider text-slate-500 block">Direct Alloy Taxonomy</span>
@@ -68,7 +68,7 @@
         <span class="px-2 py-0.5 rounded text-[10px] font-mono-code font-bold bg-slate-100 text-slate-700">Phase 1 Target</span>
       </div>
 
-      <div id="families-list-container" class="space-y-1.5 max-h-[760px] overflow-y-auto pr-1">
+      <div id="families-list-container" class="space-y-1.5 flex-1 overflow-y-auto pr-1 min-h-0">
         {% for fam in families %}
           <div data-code="{{ fam.code }}" data-name="{{ fam.name }}" data-desc="{{ fam.description }} {{ fam.gradeHint }}" onclick="selectCrinFamily('{{ fam.code }}')" class="family-item p-3 rounded-lg border cursor-pointer transition-all {% if fam.code == active_family.code %}border-[#ED0007] bg-[#FFF1F2] border-l-4 border-l-[#ED0007]{% else %}border-slate-200 hover:border-slate-300 bg-white{% endif %}">
             <div class="flex items-center justify-between gap-2 mb-1">
@@ -276,7 +276,7 @@
        ========================================================================= -->
   <div id="kb-view-components" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6 scroll-reveal">
     <!-- Left Column: Components Navigation List (4 cols) -->
-    <div class="lg:col-span-4 bg-white border border-slate-200 rounded-xl p-4 shadow-xs space-y-2 fluid-card">
+    <div class="lg:col-span-4 lg:sticky lg:top-[85px] lg:self-start lg:max-h-[calc(100vh-105px)] flex flex-col bg-white border border-slate-200 rounded-xl p-4 shadow-xs space-y-2 fluid-card">
       <div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-2">
         <div>
           <span class="text-xs font-bold uppercase tracking-wider text-slate-500 block">Direct Injector Taxonomy</span>
@@ -288,7 +288,7 @@
         </button>
       </div>
 
-      <div id="components-list-container" class="space-y-1.5 max-h-[760px] overflow-y-auto pr-1">
+      <div id="components-list-container" class="space-y-1.5 flex-1 overflow-y-auto pr-1 min-h-0">
         {% for comp in components %}
           <div data-cid="{{ comp.component_id }}" data-name="{{ comp.display_name }}" data-desc="{{ comp.description }} {{ comp.material_grade }}" onclick="selectCrinComponent('{{ comp.component_id }}')" class="component-item p-3 rounded-lg border cursor-pointer transition-all {% if comp.component_id == active_component.component_id %}border-[#ED0007] bg-[#FFF1F2] border-l-4 border-l-[#ED0007]{% else %}border-slate-200 hover:border-slate-300 bg-white{% endif %}">
             <div class="flex items-center justify-between gap-2 mb-1">

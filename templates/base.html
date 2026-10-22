@@ -264,7 +264,7 @@
   <div class="flex-1 flex min-h-0">
     
     <!-- LEFT SIDEBAR NAVIGATION (Width: 230px, Light Neutral, Sticky) -->
-    <aside class="w-[230px] bg-white border-r border-slate-200 shrink-0 hidden md:flex flex-col justify-between py-4">
+    <aside class="w-[230px] bg-white border-r border-slate-200 shrink-0 hidden md:flex flex-col justify-between py-4 sticky top-[69px] self-start h-[calc(100vh-69px)] overflow-y-auto z-20">
       <!-- Primary Nav Items -->
       <nav class="space-y-1">
         {% if current_module == 'crin' %}
@@ -363,7 +363,7 @@
       </div>
 
       <!-- Main Body Content Block with Fluid Smooth Page Transition -->
-      <main class="flex-1 p-6 lg:p-8 max-w-[1400px] w-full mx-auto page-transition">
+      <main class="flex-1 p-6 lg:p-8 w-full max-w-[1600px] page-transition">
         {% block content %}{% endblock %}
       </main>
 
