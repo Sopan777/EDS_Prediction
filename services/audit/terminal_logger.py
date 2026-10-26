@@ -1,12 +1,12 @@
 """
 services/audit/terminal_logger.py
 =================================
-ANSI Color-Coded Terminal Logging for Dhatu Bodh (Spectral Lab - MaterialID).
+Enterprise-Grade Clean Terminal Logging for Dhatu Bodh (Spectral Lab - MaterialID).
 Provides:
   - Windows VT100 ANSI escape sequence activation
   - ColoredFormatter for Python/Django standard logging (`django.server`, `django.request`, `dhatu_bodh`)
-  - ColoredRequestLoggingMiddleware for HTTP request/response timing and status colorization
-  - Helper functions for rich, structured rule-engine & knowledge-base terminal output
+  - ColoredRequestLoggingMiddleware for HTTP request/response timing
+  - Clean, professional formatting without garish neon background blocks or noisy banners
 """
 
 import logging
@@ -42,39 +42,41 @@ class ANSI:
     BOLD = "\033[1m"
     DIM = "\033[2m"
 
-    # Foreground colors (bright / high-contrast for dark & light terminals)
-    CYAN = "\033[96m"
-    BLUE = "\033[94m"
-    GREEN = "\033[92m"
-    YELLOW = "\033[93m"
-    RED = "\033[91m"
-    MAGENTA = "\033[95m"
-    WHITE = "\033[97m"
+    # Subtle standard foreground colors (clean, professional enterprise palette)
+    CYAN = "\033[36m"
+    BLUE = "\033[34m"
+    GREEN = "\033[32m"
+    YELLOW = "\033[33m"
+    RED = "\033[31m"
+    MAGENTA = "\033[35m"
+    WHITE = "\033[37m"
     GRAY = "\033[90m"
 
-    # Background badges
-    BG_BLUE = "\033[44;97;1m"
-    BG_GREEN = "\033[42;30;1m"
-    BG_YELLOW = "\033[43;30;1m"
-    BG_RED = "\033[41;97;1m"
-    BG_MAGENTA = "\033[45;97;1m"
-    BG_CYAN = "\033[46;30;1m"
+    # Background badges disabled to maintain a clean, professional terminal
+    BG_BLUE = ""
+    BG_GREEN = ""
+    BG_YELLOW = ""
+    BG_RED = ""
+    BG_MAGENTA = ""
+    BG_CYAN = ""
 
 
 LEVEL_COLORS = {
     "DEBUG": ANSI.GRAY,
     "INFO": ANSI.CYAN,
     "WARNING": ANSI.YELLOW,
+    "WARN": ANSI.YELLOW,
     "ERROR": ANSI.RED,
-    "CRITICAL": ANSI.BG_RED,
+    "CRITICAL": ANSI.RED,
 }
 
-METHOD_COLORS = {
-    "GET": ANSI.CYAN,
-    "POST": ANSI.GREEN,
-    "PUT": ANSI.YELLOW,
-    "PATCH": ANSI.YELLOW,
-    "DELETE": ANSI.RED,
+LEVEL_NAMES = {
+    "DEBUG": "DEBUG",
+    "INFO": "INFO ",
+    "WARNING": "WARN ",
+    "WARN": "WARN ",
+    "ERROR": "ERROR",
+    "CRITICAL": "CRIT ",
 }
 
 
@@ -90,37 +92,42 @@ def _status_color(status_code: int) -> str:
 
 class ColoredFormatter(logging.Formatter):
     """
-    Custom logging.Formatter that adds ANSI colors to timestamps, log levels,
-    logger names, and Django runserver status lines.
+    Clean, professional terminal logging formatter for Django runserver.
+    Formats logs with standard timestamps, aligned level indicators,
+    muted logger names, and subtle status code highlighting.
     """
 
     def format(self, record: logging.LogRecord) -> str:
-        ts = datetime.fromtimestamp(record.created).strftime("%H:%M:%S")
-        level_name = record.levelname
-        lvl_color = LEVEL_COLORS.get(level_name, ANSI.WHITE)
+        ts = datetime.fromtimestamp(record.created).strftime("%Y-%m-%d %H:%M:%S")
+        level_raw = record.levelname
+        lvl_display = LEVEL_NAMES.get(level_raw, f"{level_raw:<5}")
+        lvl_color = LEVEL_COLORS.get(level_raw, ANSI.WHITE)
         msg = record.getMessage()
 
-        # Colorize standard django.server output if present
-        status_code = getattr(record, "status_code", None)
+        # Clean status code highlighting for django.server access logs
         if record.name == "django.server":
+            status_code = getattr(record, "status_code", None)
             if status_code:
                 try:
                     sc = int(status_code)
                     sc_col = _status_color(sc)
-                    msg = f"{sc_col}{msg}{ANSI.RESET}"
+                    sc_str = f" {sc} "
+                    if sc_str in msg:
+                        msg = msg.replace(sc_str, f" {sc_col}{sc}{ANSI.RESET} ", 1)
                 except Exception:
                     pass
-            elif '"GET ' in msg or '"POST ' in msg or '"PUT ' in msg or '"DELETE ' in msg:
-                for method, m_col in METHOD_COLORS.items():
-                    token = f'"{method} '
-                    if token in msg:
-                        msg = msg.replace(token, f'"{m_col}{ANSI.BOLD}{method}{ANSI.RESET} ')
+            else:
+                for sc in (200, 201, 204, 301, 302, 304, 400, 401, 403, 404, 405, 500, 502, 503):
+                    sc_str = f" {sc} "
+                    if sc_str in msg:
+                        sc_col = _status_color(sc)
+                        msg = msg.replace(sc_str, f" {sc_col}{sc}{ANSI.RESET} ", 1)
                         break
 
         prefix = (
             f"{ANSI.GRAY}[{ts}]{ANSI.RESET} "
-            f"{lvl_color}{ANSI.BOLD}{level_name:<7}{ANSI.RESET} "
-            f"{ANSI.MAGENTA}[{record.name}]{ANSI.RESET}"
+            f"[{lvl_color}{lvl_display}{ANSI.RESET}] "
+            f"{ANSI.GRAY}[{record.name}]{ANSI.RESET}"
         )
 
         formatted = f"{prefix} {msg}"
@@ -134,48 +141,9 @@ def get_terminal_logger(name: str = "dhatu_bodh") -> logging.Logger:
     return logging.getLogger(name)
 
 
-def log_prediction_summary(
-    analysis_id: str,
-    decision: str,
-    family_code: str,
-    family_name: str,
-    confidence: int,
-    top_component: str,
-    indirect_family: str,
-    indirect_source: str,
-    indirect_decision: str,
-    spectra_count: int,
-    elapsed_s: float,
-) -> None:
-    """Print a rich color-coded summary box to the terminal whenever an EDS prediction runs."""
-    logger = get_terminal_logger("dhatu_bodh.engine")
-
-    dec_upper = str(decision).upper()
-    if dec_upper == "IDENTIFIED":
-        dec_badge = f"{ANSI.BG_GREEN} IDENTIFIED {ANSI.RESET}"
-    elif dec_upper == "AMBIGUOUS":
-        dec_badge = f"{ANSI.BG_YELLOW} AMBIGUOUS {ANSI.RESET}"
-    else:
-        dec_badge = f"{ANSI.BG_RED} {dec_upper} {ANSI.RESET}"
-
-    ind_upper = str(indirect_decision).upper()
-    if ind_upper == "IDENTIFIED":
-        ind_col = ANSI.GREEN
-    elif ind_upper == "AMBIGUOUS":
-        ind_col = ANSI.YELLOW
-    else:
-        ind_col = ANSI.RED
-
-    line = (
-        f"{ANSI.BG_BLUE} EDS PREDICTION {ANSI.RESET} "
-        f"{ANSI.CYAN}{ANSI.BOLD}{analysis_id}{ANSI.RESET} "
-        f"({spectra_count} spec, {elapsed_s * 1000:.1f}ms) | "
-        f"Direct: {dec_badge} {ANSI.BOLD}{ANSI.WHITE}[{family_code}] {family_name}{ANSI.RESET} "
-        f"({ANSI.GREEN}{confidence}%{ANSI.RESET}) -> "
-        f"Comp: {ANSI.CYAN}{ANSI.BOLD}{top_component}{ANSI.RESET} | "
-        f"Indirect: {ind_col}{ANSI.BOLD}[{indirect_family}] {indirect_source}{ANSI.RESET}"
-    )
-    logger.info(line)
+def log_prediction_summary(*args: Any, **kwargs: Any) -> None:
+    """No-op: Removed noisy terminal prediction banner per user request."""
+    pass
 
 
 def log_kb_customization(
@@ -183,19 +151,15 @@ def log_kb_customization(
     identifier: str,
     summary: str,
 ) -> None:
-    """Print a color-coded terminal message when Knowledge Base data is customized."""
+    """Log knowledge base customization cleanly."""
     logger = get_terminal_logger("dhatu_bodh.kb")
-    logger.info(
-        f"{ANSI.BG_MAGENTA} KB CUSTOMIZED {ANSI.RESET} "
-        f"{ANSI.YELLOW}{ANSI.BOLD}{target_type}{ANSI.RESET} "
-        f"{ANSI.CYAN}[{identifier}]{ANSI.RESET} — {ANSI.WHITE}{summary}{ANSI.RESET}"
-    )
+    logger.info(f"KB Customized: [{target_type}] {identifier} - {summary}")
 
 
 class ColoredRequestLoggingMiddleware:
     """
-    Logs every HTTP request with color-coded method, path, status code, and execution time in ms.
-    Skips noisy static file requests unless they error.
+    Middleware that records HTTP request execution time.
+    Logs at DEBUG level to avoid duplicating django.server request lines during runserver.
     """
 
     def __init__(self, get_response):
@@ -210,25 +174,12 @@ class ColoredRequestLoggingMiddleware:
         path = request.get_full_path()
         status_code = getattr(response, "status_code", 200)
 
-        # Skip routine static assets if 200/304 to keep terminal clean
+        # Skip routine static assets
         if path.startswith("/static/") and status_code < 400:
             return response
 
         method = request.method.upper()
-        m_col = METHOD_COLORS.get(method, ANSI.WHITE)
-        s_col = _status_color(status_code)
-
-        if elapsed_ms < 100:
-            t_col = ANSI.GREEN
-        elif elapsed_ms < 500:
-            t_col = ANSI.YELLOW
-        else:
-            t_col = ANSI.RED
-
-        self.logger.info(
-            f"{m_col}{ANSI.BOLD}{method:<6}{ANSI.RESET} "
-            f"{ANSI.WHITE}{path:<42}{ANSI.RESET} "
-            f"{s_col}{ANSI.BOLD}{status_code}{ANSI.RESET} "
-            f"{t_col}({elapsed_ms:.1f}ms){ANSI.RESET}"
+        self.logger.debug(
+            f"{method:<6} {path:<40} {status_code} ({elapsed_ms:.1f}ms)"
         )
         return response

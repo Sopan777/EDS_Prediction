@@ -15,7 +15,6 @@ from typing import List, Dict, Any, Optional
 
 from apps.crin.models import CRINAnalysisHistory
 from crin_engine.scoring import predict_crin_spectrum
-from services.audit.terminal_logger import ANSI
 
 
 def predict_single_crin_spectrum_full(
@@ -304,11 +303,6 @@ def run_crin_prediction(
             candidate_components_json=json.dumps(top_spec.get("candidateComponents", [])),
             full_result_json=json.dumps(full_payload),
             processing_time_s=elapsed,
-        )
-        print(
-            f"{ANSI.BOLD}{ANSI.CYAN}[CRIN PREDICTION]{ANSI.RESET} Case {case_ref} -> "
-            f"{ANSI.GREEN}{top_spec.get('family')}{ANSI.RESET} ({round(avg_compat*100)}%) | "
-            f"NaP: {ANSI.YELLOW}{top_spec.get('indirectSourcePrediction', {}).get('topIndirectSource', {}).get('partName')}{ANSI.RESET}"
         )
     except Exception as e:
         print(f"Error persisting CRIN analysis history: {e}")
