@@ -445,15 +445,12 @@ def _extract_spectra_from_docx_bytes(
 ) -> Tuple[List[Dict[str, float]], List[str], Dict[str, Any]]:
     """
     Extract elemental spectra and particle/report metadata directly from an uploaded
-    Word (.docx) material-analysis report using python-docx.
+    Word (.docx) material-analysis report using Python's standard library (zipfile + xml.etree).
+    Zero external dependencies, works across all Python environments without requiring python-docx.
     Supports:
       - New nested-table format (outer layout table, nested particle details, nested EDS spectra table)
       - Standard flat DOCX tables
     """
-    import docx
-
-    doc = docx.Document(io.BytesIO(file_bytes))
-
     report_meta: Dict[str, Any] = {
         "report_no": "",
         "complaint_no": "",
@@ -479,34 +476,80 @@ def _extract_spectra_from_docx_bytes(
     if complaint_m:
         report_meta["complaint_no"] = complaint_m.group(0)
 
-    # 1. Parse header table (doc.tables[0]) for report metadata if it looks like a metadata table
-    start_table_idx = 0
-    if len(doc.tables) > 0:
-        t0 = doc.tables[0]
-        t0_text = " ".join([c.text.lower() for r in t0.rows for c in r.cells])
-        if any(kw in t0_text for kw in ("report no", "complaint no", "report date", "requisition dept", "subject")):
-            start_table_idx = 1
-            for row in t0.rows:
-                cells = [c.text.strip() for c in row.cells]
-                for i in range(len(cells)):
-                    c_text = cells[i]
-                    c_lower = c_text.lower()
-                    if "report no." in c_lower and i + 1 < len(cells) and cells[i + 1]:
-                        report_meta["report_no"] = cells[i + 1]
-                    elif "report date" in c_lower and i + 1 < len(cells) and cells[i + 1]:
-                        report_meta["report_date"] = cells[i + 1]
-                    elif "complaint no." in c_lower and i + 1 < len(cells) and cells[i + 1]:
-                        report_meta["complaint_no"] = cells[i + 1]
-                    elif "customer" in c_lower and i + 1 < len(cells) and cells[i + 1]:
-                        report_meta["customer"] = cells[i + 1]
-                    elif "location" in c_lower and i + 1 < len(cells) and cells[i + 1]:
-                        loc_val = cells[i + 1].strip()
-                        loc_val = re.sub(r'(?i)\batra\b', 'Area', loc_val).strip()
-                        report_meta["location"] = loc_val
-                    elif "subject" in c_lower:
-                        val = c_text.split(":", 1)[-1].strip() if ":" in c_text else (cells[i + 1] if i + 1 < len(cells) else "")
-                        if val:
-                            report_meta["subject"] = val
+    # 1. Primary: Standard-library XML extraction from docx zip archive
+    parsed_tables: List[List[List[str]]] = []
+    try:
+        bio = io.BytesIO(file_bytes)
+        with zipfile.ZipFile(bio) as z:
+            doc_xml = z.read("word/document.xml")
+        root = ET.fromstring(doc_xml)
+        ns = {"w": "http://schemas.openxmlformats.org/wordprocessingml/2006/main"}
+
+        for tbl_elem in root.findall(".//w:tbl", ns):
+            grid: List[List[str]] = []
+            for tr in tbl_elem.findall("./w:tr", ns):
+                row_cells: List[str] = []
+                for tc in tr.findall("./w:tc", ns):
+                    cell_p_texts = []
+                    for p in tc.findall("./w:p", ns):
+                        p_txt = "".join(p.itertext()).strip()
+                        if p_txt:
+                            cell_p_texts.append(p_txt)
+                    row_cells.append(" ".join(cell_p_texts).strip())
+                if any(row_cells):
+                    grid.append(row_cells)
+            if grid:
+                parsed_tables.append(grid)
+    except Exception as xml_err:
+        parsed_tables = []
+
+    # 2. Secondary fallback: python-docx if XML parser encountered an issue
+    if not parsed_tables:
+        try:
+            import docx
+            doc = docx.Document(io.BytesIO(file_bytes))
+            for tbl in doc.tables:
+                grid = []
+                for row in tbl.rows:
+                    cells = [c.text.strip() for c in row.cells]
+                    if any(cells):
+                        grid.append(cells)
+                if grid:
+                    parsed_tables.append(grid)
+        except Exception:
+            pass
+
+    if not parsed_tables:
+        return [], [], {
+            "filename": filename,
+            "tables_count": 0,
+            "spectra_count": 0,
+            "eds_tables": [],
+            "report_metadata": report_meta,
+            "spectra_details": [],
+        }
+
+    # 3. Parse report metadata from the first table
+    t0 = parsed_tables[0]
+    for row in t0:
+        for i, c_text in enumerate(row):
+            c_lower = c_text.lower()
+            if "report no." in c_lower and i + 1 < len(row) and row[i + 1]:
+                report_meta["report_no"] = row[i + 1]
+            elif "report date" in c_lower and i + 1 < len(row) and row[i + 1]:
+                report_meta["report_date"] = row[i + 1]
+            elif "complaint no." in c_lower and i + 1 < len(row) and row[i + 1]:
+                report_meta["complaint_no"] = row[i + 1]
+            elif "customer" in c_lower and i + 1 < len(row) and row[i + 1]:
+                report_meta["customer"] = row[i + 1]
+            elif "location" in c_lower and i + 1 < len(row) and row[i + 1]:
+                loc_val = row[i + 1].strip()
+                loc_val = re.sub(r'(?i)\batra\b', 'Area', loc_val).strip()
+                report_meta["location"] = loc_val
+            elif "subject" in c_lower:
+                val = c_text.split(":", 1)[-1].strip() if ":" in c_text else (row[i + 1] if i + 1 < len(row) else "")
+                if val:
+                    report_meta["subject"] = val
 
     stat_labels = {
         "mean", "average", "avg", "std deviation", "std. deviation",
@@ -514,74 +557,70 @@ def _extract_spectra_from_docx_bytes(
         "max", "maximum", "min", "minimum", "median", "total", "total wt%"
     }
 
-    # 2. Extract particle blocks and EDS tables
+    # 4. Extract particle blocks and EDS tables in sequential order
     extracted_particles: List[Dict[str, Any]] = []
+    current_particle_meta: Dict[str, Any] = {}
 
-    for t_idx in range(start_table_idx, len(doc.tables)):
-        top_table = doc.tables[t_idx]
-        particle_meta: Dict[str, Any] = {}
-        eds_tables_for_block = []
-        seen_table_ids = set()
+    for t_idx, grid in enumerate(parsed_tables):
+        if len(grid) == 0:
+            continue
+        first_row_lower = [c.lower() for c in grid[0]]
+        all_text_lower = " ".join(" ".join(row).lower() for row in grid)
 
-        # Check for nested tables inside top_table cells
-        for row in top_table.rows:
-            for cell in row.cells:
-                for sub_t in cell.tables:
-                    sub_el = getattr(sub_t, "_element", sub_t)
-                    if sub_el in seen_table_ids or len(sub_t.rows) == 0:
-                        continue
-                    seen_table_ids.add(sub_el)
+        # Check if this is a Particle Details table
+        if any("particle details" in x or "length in" in x for x in first_row_lower) or ("length in" in all_text_lower and "chemistry" in all_text_lower):
+            current_particle_meta = {}
+            for row in grid:
+                if len(row) >= 2:
+                    k = row[0].lower().strip()
+                    v = row[1].strip()
+                    if "length" in k:
+                        current_particle_meta["length_um"] = v
+                    elif "width" in k:
+                        current_particle_meta["width_um"] = v
+                    elif "chemistry" in k:
+                        v = re.sub(r'[\ufffd\x96\x97\u2013\u2014]+', '-', v)
+                        v = re.sub(r'\s+', ' ', v).strip()
+                        current_particle_meta["chemistry"] = v
+                    elif "surfacing" in k or "coating" in k:
+                        current_particle_meta["surface_coating"] = v
+                    elif "probable injector" in k:
+                        current_particle_meta["probable_injector_source"] = v
+                    elif "probable indirect" in k:
+                        current_particle_meta["probable_indirect_source"] = v
+                    elif "probable external" in k:
+                        current_particle_meta["probable_external_source"] = v
+                    elif "remarks" in k:
+                        current_particle_meta["remarks"] = v
+            continue
 
-                    first_row_cells = [c.text.strip().lower() for c in sub_t.rows[0].cells]
-                    first_col_cells = [r.cells[0].text.strip().lower() for r in sub_t.rows if len(r.cells) > 0]
+        # Check if this is an EDS Spectra table (scan first 4 rows for element headers)
+        header_row_idx = None
+        col_to_elem: Dict[int, str] = {}
+        for r_i in range(min(4, len(grid))):
+            row_candidates: Dict[int, str] = {}
+            for c_i, cell in enumerate(grid[r_i]):
+                el = _clean_element_header(cell)
+                if el:
+                    row_candidates[c_i] = el
+            # If at least 2 valid elements in this row, it is an EDS header row!
+            if len(row_candidates) >= 2:
+                header_row_idx = r_i
+                col_to_elem = row_candidates
+                break
 
-                    # Is this a Particle Details table?
-                    if any("particle details" in x or "length in" in x or "chemistry" in x or "probable" in x for x in first_row_cells + first_col_cells):
-                        for pr in sub_t.rows:
-                            if len(pr.cells) >= 2:
-                                k = pr.cells[0].text.strip().lower()
-                                v = pr.cells[1].text.strip()
-                                if "length" in k:
-                                    particle_meta["length_um"] = v
-                                elif "width" in k:
-                                    particle_meta["width_um"] = v
-                                elif "chemistry" in k:
-                                    v = re.sub(r'[\ufffd\x96\x97\u2013\u2014]+', '-', v)
-                                    v = re.sub(r'\s+', ' ', v).strip()
-                                    particle_meta["chemistry"] = v
-                                elif "surfacing" in k or "coating" in k:
-                                    particle_meta["surface_coating"] = v
-                                elif "probable injector" in k:
-                                    particle_meta["probable_injector_source"] = v
-                                elif "probable indirect" in k:
-                                    particle_meta["probable_indirect_source"] = v
-                                elif "probable external" in k:
-                                    particle_meta["probable_external_source"] = v
-                                elif "remarks" in k:
-                                    particle_meta["remarks"] = v
-
-                    # Is this an EDS Spectra Table?
-                    has_wt = any("wt%" in x for x in first_row_cells)
-                    has_elem = any(_clean_element_header(x) is not None for x in first_row_cells)
-                    if (has_wt or has_elem) and len(sub_t.rows) >= 2:
-                        eds_tables_for_block.append(sub_t)
-
-        # If no nested EDS table was found, check if top_table itself is an EDS table
-        if not eds_tables_for_block and len(top_table.rows) >= 2:
-            first_row_cells = [c.text.strip().lower() for c in top_table.rows[0].cells]
-            has_wt = any("wt%" in x for x in first_row_cells)
-            has_elem = any(_clean_element_header(x) is not None for x in first_row_cells)
-            if has_wt or has_elem:
-                eds_tables_for_block.append(top_table)
-
-        for eds_tbl in eds_tables_for_block:
+        if header_row_idx is not None and col_to_elem:
             extracted_particles.append({
                 "particle_idx": len(extracted_particles) + 1,
-                "meta": particle_meta,
-                "eds_table": eds_tbl,
+                "meta": dict(current_particle_meta),
+                "grid": grid,
+                "header_row_idx": header_row_idx,
+                "col_to_elem": col_to_elem,
             })
+            # Reset meta after pairing with an EDS table
+            current_particle_meta = {}
 
-    # 3. Parse spectra from each EDS table
+    # 5. Parse spectra from each particle block
     all_spectra: List[Dict[str, float]] = []
     spectra_details: List[Dict[str, Any]] = []
     elements_set = set()
@@ -590,33 +629,19 @@ def _extract_spectra_from_docx_bytes(
     for p in extracted_particles:
         p_idx = p["particle_idx"]
         pmeta = p["meta"]
-        tbl = p["eds_table"]
-
-        if len(tbl.rows) < 2:
-            continue
-
-        header_cells = [c.text.strip().replace("\n", " ") for c in tbl.rows[0].cells]
-        col_to_elem: Dict[int, str] = {}
-
-        for c_i, h in enumerate(header_cells):
-            el = _clean_element_header(h)
-            if el:
-                col_to_elem[c_i] = el
-                elements_set.add(el)
-
+        grid = p["grid"]
+        h_idx = p["header_row_idx"]
+        col_to_elem = p["col_to_elem"]
+        elements_set.update(col_to_elem.values())
         table_elements = list(dict.fromkeys(col_to_elem.values()))
-        if not table_elements:
-            continue
 
         table_rows_extracted = []
         table_spectra_records = []
 
-        for r_i, row in enumerate(tbl.rows[1:], start=1):
-            cell_texts = [c.text.strip() for c in row.cells]
-            if not cell_texts or not any(cell_texts):
+        for row in grid[h_idx + 1:]:
+            if not row or not any(row):
                 continue
-
-            label = cell_texts[0]
+            label = row[0].strip()
             norm_label = label.rstrip(".").lower()
             if norm_label in stat_labels or label.lower() in stat_labels:
                 continue
@@ -625,9 +650,9 @@ def _extract_spectra_from_docx_bytes(
             raw_row_vals: Dict[str, Any] = {}
 
             for c_i, el in col_to_elem.items():
-                if c_i < len(cell_texts):
-                    val_str = cell_texts[c_i].replace("%", "").replace(",", ".").strip()
-                    raw_row_vals[el] = cell_texts[c_i].strip()
+                if c_i < len(row):
+                    val_str = row[c_i].replace("%", "").replace(",", ".").strip()
+                    raw_row_vals[el] = row[c_i].strip()
                     if val_str not in ("", "-", "n/a", "none"):
                         try:
                             fval = float(val_str)
@@ -650,7 +675,7 @@ def _extract_spectra_from_docx_bytes(
             })
 
             global_idx = len(all_spectra)
-            s_detail = {
+            spectra_details.append({
                 "index": global_idx,
                 "spectrum_id": str(label) or str(global_idx),
                 "label": f"Particle #{p_idx} (Page {p_idx}) — Spectrum {label}",
@@ -669,8 +694,7 @@ def _extract_spectra_from_docx_bytes(
                 "probable_indirect_source": pmeta.get("probable_indirect_source", ""),
                 "probable_external_source": pmeta.get("probable_external_source", ""),
                 "particle_details": pmeta,
-            }
-            spectra_details.append(s_detail)
+            })
 
         eds_tables_list.append({
             "site_name": f"Particle #{p_idx}",
@@ -712,8 +736,6 @@ def _extract_spectra_from_docx_bytes(
     }
 
     return all_spectra, analysed_elements, metadata
-
-
 def extract_all_spectra_from_file(
     file_bytes: Any,
     filename: Optional[str] = None,
@@ -749,17 +771,16 @@ def extract_all_spectra_from_file(
         return raw_spectra, analysed_elements, metadata
 
     elif fname_lower.endswith(".docx"):
-        # First attempt native docx extraction (supports nested particle tables & standard docx tables)
-        try:
-            docx_spectra, docx_elements, docx_metadata = _extract_spectra_from_docx_bytes(
-                file_bytes, filename
-            )
-            if docx_spectra:
-                return docx_spectra, docx_elements, docx_metadata
-        except Exception:
-            pass  # Fall through to PDF conversion pipeline
+        # Native direct docx extraction (standard library zipfile + xml.etree, zero external dependencies)
+        docx_spectra, docx_elements, docx_metadata = _extract_spectra_from_docx_bytes(
+            file_bytes, filename
+        )
+        if docx_spectra:
+            return docx_spectra, docx_elements, docx_metadata
+        # If native extraction found 0 spectra, raise a clear informative error instead of obscure PDF error
+        raise ValueError(f"No EDS spectra tables found in Word report '{filename}'. Please verify the report contains EDS/EDAX composition tables.")
 
-    if fname_lower.endswith((".pdf", ".docx", ".doc")):
+    if fname_lower.endswith((".pdf", ".doc")):
         from backend.ingestion.eds_pipeline import resolve_to_pdf, extract_tables as pipeline_extract_tables
         from backend.ingestion.eds_extractor import STAT_LABEL_ALIASES
 
