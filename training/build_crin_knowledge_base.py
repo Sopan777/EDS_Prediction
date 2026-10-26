@@ -33,16 +33,8 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 KNOWLEDGE_DIR = PROJECT_ROOT / "crin_engine" / "knowledge"
 
 # Paths to both Excel files
-FILE1 = (
-    Path(r"C:\Users\sopan\.gemini\antigravity\brain\0069441d-bab5-400d-9730-29517e0cb8e1")
-    / ".user_uploaded"
-    / "media_1791863074119.xlsx"
-)
-FILE2 = (
-    Path(r"C:\Users\sopan\.gemini\antigravity\brain\0069441d-bab5-400d-9730-29517e0cb8e1")
-    / ".user_uploaded"
-    / "media_1791863079199.xlsx"
-)
+FILE1 = PROJECT_ROOT / "data" / "primary" / "CRIN_Injector_Components_Master.xlsx"
+FILE2 = PROJECT_ROOT / "data" / "primary" / "CRIN_Direct_Injector_EDAX_Extract.xlsx"
 
 NON_ALLOY_ELEMENTS = {"C", "O", "N", "F", "Ca", "K", "Na", "Cl", "Mg", "Br", "Rb", "Ta"}
 ALLOY_ELEMENTS = ["Fe", "Cr", "Mn", "Ni", "Mo", "Cu", "Sn", "Zn", "Si", "Al", "V", "W", "P", "S", "Ti", "Co", "Pb", "Au"]

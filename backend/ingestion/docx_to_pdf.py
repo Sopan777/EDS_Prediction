@@ -391,16 +391,16 @@ def _run_extraction(pdf_paths: List[Path], out_dir: Path):
             continue
 
         json_path = pdf_path.with_suffix(".json")
-        with open(json_path, "w") as f:
-            json.dump(result, f, indent=2)
+        with open(json_path, "w", encoding="utf-8") as f:
+            json.dump(result, f, indent=2, ensure_ascii=False)
 
         n_tables = len(result.get("eds_tables", []))
         print(f"  {pdf_path.name}: {n_tables} EDS table(s) -> {json_path.name}")
         combined[pdf_path.name] = result
 
     combined_path = out_dir / "all_eds_results.json"
-    with open(combined_path, "w") as f:
-        json.dump(combined, f, indent=2)
+    with open(combined_path, "w", encoding="utf-8") as f:
+        json.dump(combined, f, indent=2, ensure_ascii=False)
     print(f"\nCombined results written to: {combined_path}")
 
 

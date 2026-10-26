@@ -7,10 +7,20 @@ dist/
 build/
 *.egg
 
+# Testing & Cache
+.pytest_cache/
+.coverage
+htmlcov/
+
 # Virtual environments
 .venv/
 venv/
 env/
+ENV/
+
+# Environment secrets
+.env
+.env.local
 
 # IDE
 .idea/
@@ -18,8 +28,13 @@ env/
 *.swp
 *.swo
 
-# Generated output artifacts (reproducible via training scripts)
-outputs/*.json
+# Media & Uploads (preserve .gitkeep)
+media/uploads/*
+!media/uploads/.gitkeep
+
+# Generated output artifacts (reproducible via scripts)
+outputs/
+*.log
 
 # Node & Frontend dependencies
 node_modules/
@@ -35,7 +50,5 @@ package-lock.json
 .DS_Store
 Thumbs.db
 
-# Raw data and workbooks
-data/
+# Raw workbooks (large binaries)
 *.xlsx
-

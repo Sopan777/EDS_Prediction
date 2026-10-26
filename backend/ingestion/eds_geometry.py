@@ -340,9 +340,22 @@ def _extract_cover_metadata(rows: Sequence[List[_Word]]) -> Dict[str, str]:
 def extract_tables(pdf_path: str) -> Optional[dict]:
     """Extract every composition table in ``pdf_path`` (spectra only; statistics rows are skipped).
 
+    Supports Word (.docx, .doc) reports and PDF (.pdf) reports.
     Returns ``{"eds_tables": [...], "report_metadata": {...}}``, or ``None``
-    if PyMuPDF is unavailable so the caller can fall back.
+    if PyMuPDF is unavailable on PDF so the caller can fall back.
     """
+    path = Path(pdf_path)
+    if path.suffix.lower() in (".docx", ".doc"):
+        from services.eds.extractor import extract_all_spectra_from_file
+        spectra, elements, meta = extract_all_spectra_from_file(path.read_bytes(), path.name)
+        return {
+            "eds_tables": meta.get("eds_tables", []),
+            "report_metadata": meta.get("report_metadata", {}),
+            "filename": path.name,
+            "spectra_count": len(spectra),
+            "analysed_elements": elements,
+        }
+
     if not _HAVE_FITZ:
         return None
 
@@ -434,7 +447,7 @@ if __name__ == "__main__":  # pragma: no cover - manual inspection aid
     import sys
 
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-    targets = sys.argv[1:] or sorted(glob.glob("*.pdf"))
+    targets = sys.argv[1:] or sorted(glob.glob("*.pdf") + glob.glob("*.docx") + glob.glob("*.doc"))
     for path in targets:
         result = extract_tables(path)
         print("=" * 74)
@@ -442,4 +455,4 @@ if __name__ == "__main__":  # pragma: no cover - manual inspection aid
         if result is None:
             print("  PyMuPDF unavailable")
             continue
-        print(json.dumps(result, indent=2)[:4000])
+        print(json.dumps(result, indent=2, ensure_ascii=False)[:4000])

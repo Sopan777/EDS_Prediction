@@ -118,18 +118,26 @@ LEADING_TOKEN_RE = re.compile(r"^\S+")
 
 def _pdf_to_layout_text(pdf_path: str) -> str:
     """Run `pdftotext -layout` to get column-aligned text, page by page.
-
-    Bytes are decoded explicitly as UTF-8 (rather than relying on
-    subprocess's platform default, which on Windows is often cp1252 and
-    raises UnicodeDecodeError on the special characters these lab reports
-    commonly contain, e.g. micro signs and smart quotes).
+    Falls back to PyMuPDF fitz layout extraction if pdftotext executable is not available.
     """
-    result = subprocess.run(
-        ["pdftotext", "-layout", pdf_path, "-"],
-        capture_output=True,
-        check=True,
-    )
-    return result.stdout.decode("utf-8", errors="replace")
+    try:
+        result = subprocess.run(
+            ["pdftotext", "-layout", pdf_path, "-"],
+            capture_output=True,
+            check=True,
+        )
+        return result.stdout.decode("utf-8", errors="replace")
+    except Exception:
+        try:
+            import fitz
+            doc = fitz.open(pdf_path)
+            pages_text = []
+            for page in doc:
+                pages_text.append(page.get_text("layout") or page.get_text("text"))
+            doc.close()
+            return "\f".join(pages_text)
+        except Exception:
+            return ""
 
 
 def _tokens_with_positions(line: str) -> List[Tuple[int, int, str]]:
@@ -401,9 +409,39 @@ def _extract_tables_from_page(page_text: str, page_num: int) -> List[dict]:
 # Public API
 # --------------------------------------------------------------------------
 
-def extract_eds_tables(pdf_path: str) -> dict:
-    """Extract every EDS/EDAX composition table from the given PDF file."""
-    full_text = _pdf_to_layout_text(pdf_path)
+def extract_eds_tables(file_path: str) -> dict:
+    """Extract every EDS/EDAX composition table from the given PDF or Word (.docx, .doc) report."""
+    path = Path(file_path)
+    suffix = path.suffix.lower()
+
+    if suffix in (".docx", ".doc"):
+        from services.eds.extractor import extract_all_spectra_from_file
+        spectra, elements, meta = extract_all_spectra_from_file(path.read_bytes(), path.name)
+        tables = meta.get("eds_tables", [])
+        if not tables and not spectra:
+            return {
+                "eds_tables": [],
+                "message": f"No EDS/EDAX elemental composition table was found in {path.name}.",
+            }
+        return {
+            "eds_tables": tables,
+            "report_metadata": meta.get("report_metadata", {}),
+            "filename": path.name,
+            "spectra_count": len(spectra),
+            "analysed_elements": elements,
+        }
+
+    # If it is a PDF and PyMuPDF geometry extractor is available, try it first
+    try:
+        from backend.ingestion import eds_geometry
+        if eds_geometry is not None and eds_geometry.available():
+            geom_res = eds_geometry.extract_tables(str(path))
+            if geom_res and geom_res.get("eds_tables"):
+                return geom_res
+    except Exception:
+        pass
+
+    full_text = _pdf_to_layout_text(str(file_path))
     pages = full_text.split("\f")
 
     all_tables = []
@@ -415,7 +453,7 @@ def extract_eds_tables(pdf_path: str) -> dict:
     if not all_tables:
         return {
             "eds_tables": [],
-            "message": "No EDS/EDAX elemental composition table was found in this PDF.",
+            "message": f"No EDS/EDAX elemental composition table was found in this file: {path.name}.",
         }
 
     return {"eds_tables": all_tables}
@@ -430,16 +468,21 @@ if __name__ == "__main__":
     import json
     import sys
 
+    try:
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    except Exception:
+        pass
+
     if len(sys.argv) < 2:
-        print("Usage: python eds_extractor.py <path-to-pdf> [output.json]")
+        print("Usage: python eds_extractor.py <path-to-file (.docx, .doc, .pdf)> [output.json]")
         sys.exit(1)
 
-    pdf_path = sys.argv[1]
-    result = extract_eds_tables(pdf_path)
-    output_json = json.dumps(result, indent=2)
+    input_path = sys.argv[1]
+    result = extract_eds_tables(input_path)
+    output_json = json.dumps(result, indent=2, ensure_ascii=False)
 
     if len(sys.argv) >= 3:
-        with open(sys.argv[2], "w") as f:
+        with open(sys.argv[2], "w", encoding="utf-8") as f:
             f.write(output_json)
         print(f"Wrote {sys.argv[2]}")
     else:

@@ -18,11 +18,11 @@ from django.core.files.uploadedfile import SimpleUploadedFile
 
 def test_crin_word_doc_extraction_and_analysis():
     c = Client()
-    uploaded_dir = Path(r"C:\Users\sopan\.gemini\antigravity\brain\0069441d-bab5-400d-9730-29517e0cb8e1\.user_uploaded")
-    test_file = uploaded_dir / "media_1791786318947.doc"
+    reports_dir = Path(__file__).resolve().parent.parent / "data" / "reports"
+    test_file = reports_dir / "CRIN_23_78.doc"
     
     if not test_file.exists():
-        pytest.skip("Test Word file not present in local artifacts")
+        pytest.skip("Test Word file not present in data/reports directory")
 
     with open(test_file, "rb") as f:
         file_bytes = f.read()

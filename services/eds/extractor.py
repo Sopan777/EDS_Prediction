@@ -16,6 +16,11 @@ from typing import Any, Dict, List, Optional, Tuple
 from xml.etree import ElementTree as ET
 
 import re
+import sys
+PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
+
 from rule_engine.elements import ELEMENT_SYMBOLS, canonical_element_symbol
 
 try:
@@ -495,7 +500,9 @@ def _extract_spectra_from_docx_bytes(
                     elif "customer" in c_lower and i + 1 < len(cells) and cells[i + 1]:
                         report_meta["customer"] = cells[i + 1]
                     elif "location" in c_lower and i + 1 < len(cells) and cells[i + 1]:
-                        report_meta["location"] = cells[i + 1]
+                        loc_val = cells[i + 1].strip()
+                        loc_val = re.sub(r'(?i)\batra\b', 'Area', loc_val).strip()
+                        report_meta["location"] = loc_val
                     elif "subject" in c_lower:
                         val = c_text.split(":", 1)[-1].strip() if ":" in c_text else (cells[i + 1] if i + 1 < len(cells) else "")
                         if val:
@@ -539,6 +546,8 @@ def _extract_spectra_from_docx_bytes(
                                 elif "width" in k:
                                     particle_meta["width_um"] = v
                                 elif "chemistry" in k:
+                                    v = re.sub(r'[\ufffd\x96\x97\u2013\u2014]+', '-', v)
+                                    v = re.sub(r'\s+', ' ', v).strip()
                                     particle_meta["chemistry"] = v
                                 elif "surfacing" in k or "coating" in k:
                                     particle_meta["surface_coating"] = v
@@ -706,14 +715,22 @@ def _extract_spectra_from_docx_bytes(
 
 
 def extract_all_spectra_from_file(
-    file_bytes: bytes,
-    filename: str,
+    file_bytes: Any,
+    filename: Optional[str] = None,
 ) -> Tuple[List[Dict[str, float]], List[str], Dict[str, Any]]:
     """
     Parse uploaded file and extract ALL spectra (excluding Mean, Std. deviation, Min, Max).
     Supports: PDF (.pdf), Word (.docx, .doc), Excel (.xlsx, .xls), CSV (.csv), JSON (.json).
+    Accepts raw bytes, Path, or str file path.
     Returns: (spectra_list, analysed_elements, metadata)
     """
+    if isinstance(file_bytes, (str, Path)):
+        p = Path(file_bytes)
+        filename = filename or p.name
+        file_bytes = p.read_bytes()
+    elif not filename:
+        filename = "uploaded_file"
+
     fname_lower = filename.lower()
     raw_spectra: List[Dict[str, Any]] = []
     analysed_elements: List[str] = []
@@ -981,3 +998,37 @@ def clean_numeric_composition(
 
     elements = analysed_elements or list(numeric_composition.keys())
     return numeric_composition, elements
+
+
+if __name__ == "__main__":
+    try:
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    except Exception:
+        pass
+
+    if len(sys.argv) < 2:
+        print("Usage: python services/eds/extractor.py <file-path (.docx, .doc, .pdf, .xlsx, .csv)> [output.json]")
+        sys.exit(1)
+
+    target_path = Path(sys.argv[1])
+    if not target_path.exists():
+        print(f"Error: File not found: {target_path}", file=sys.stderr)
+        sys.exit(1)
+
+    spectra, elements, metadata = extract_all_spectra_from_file(target_path.read_bytes(), target_path.name)
+    result_data = {
+        "filename": target_path.name,
+        "spectra_count": len(spectra),
+        "analysed_elements": elements,
+        "metadata": metadata,
+        "spectra": spectra,
+    }
+
+    result_json = json.dumps(result_data, indent=2, ensure_ascii=False)
+    if len(sys.argv) >= 3:
+        with open(sys.argv[2], "w", encoding="utf-8") as f:
+            f.write(result_json)
+        print(f"Wrote {sys.argv[2]}")
+    else:
+        print(result_json)
+

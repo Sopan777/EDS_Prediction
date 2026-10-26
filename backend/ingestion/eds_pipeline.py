@@ -87,20 +87,18 @@ def resolve_to_pdf(input_path: Path, out_dir: Optional[Path] = None) -> Path:
 
 
 def extract_tables(pdf_path: str) -> dict:
-    """Extract every composition table, preferring word-geometry parsing.
-
-    The character-offset extractor in eds_extractor.py mis-parses these
-    reports: narrow columns are separated by a single space rather than the
-    2+ spaces it requires, and numeric cells are not aligned to the header's
-    character offsets. Confirmed on all three sample reports - the 26-146
-    table came back as elements=['O','F'] with every value None against a
-    real C/O/F/Cr/Cu/Sn table. eds_geometry.py fixes this by anchoring columns
-    to each word's bounding-box centre instead of character position.
-
-    Falls back to the text-based extractor only when PyMuPDF is unavailable,
-    so this pipeline still runs (with degraded ingest) rather than failing
-    outright on an incomplete environment.
-    """
+    """Extract every composition table from PDF or Word (.docx, .doc) reports."""
+    path = Path(pdf_path)
+    if path.suffix.lower() in DOC_EXTENSIONS:
+        from services.eds.extractor import extract_all_spectra_from_file
+        raw_spectra, elements, meta = extract_all_spectra_from_file(path.read_bytes(), path.name)
+        return {
+            "eds_tables": meta.get("eds_tables", []),
+            "report_metadata": meta.get("report_metadata", {}),
+            "filename": path.name,
+            "spectra_count": len(raw_spectra),
+            "analysed_elements": elements,
+        }
     if eds_geometry is not None and eds_geometry.available():
         result = eds_geometry.extract_tables(pdf_path)
         if result is not None:

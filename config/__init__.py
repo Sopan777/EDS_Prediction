@@ -1,12 +1,21 @@
-import importlib.util
+"""
+config package
+==============
+Central configuration for Dhatu Bodh EDAX & rule engine settings.
+"""
+
 from pathlib import Path
 
-# Preserve root config.py exports for rule_engine compatibility
-_config_py = Path(__file__).resolve().parent.parent / "config.py"
-if _config_py.exists():
-    _spec = importlib.util.spec_from_file_location("_legacy_config", _config_py)
-    _mod = importlib.util.module_from_spec(_spec)
-    _spec.loader.exec_module(_mod)
-    for _k, _v in _mod.__dict__.items():
-        if not _k.startswith("__"):
-            globals()[_k] = _v
+BASE_DIR = Path(__file__).resolve().parent.parent
+
+# Rule engine defaults
+RULE_ENGINE_DIR = BASE_DIR / "rule_engine"
+RULES_DIR = RULE_ENGINE_DIR / "rules"
+RULES_FILE = RULES_DIR / "rules.json"
+RULE_CONFIDENCE_THRESHOLD = 0.40
+RULE_MIN_SUPPORT = 3
+RULE_ENGINE_VERSION = "1.0.0"
+
+# Target column for dataset evaluation
+TARGET_COLUMN = "ComponentName"
+ID_COLUMNS = ["Sr No.", "Spectrum", "Fe", "C", "O"]

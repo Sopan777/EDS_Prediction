@@ -17,9 +17,15 @@ from django.test import Client
 from django.core.files.uploadedfile import SimpleUploadedFile
 from services.eds.extractor import extract_all_spectra_from_file
 
-DOCX_DIR = Path(__file__).resolve().parent.parent
+DOCX_DIR = Path(__file__).resolve().parent.parent / "data" / "reports"
+DOCX_DIR_ALT = Path(__file__).resolve().parent.parent
 FILE_IC_STUD = DOCX_DIR / "0Km CRI.I. 26-189 Particle In IC Stud (TML) .....08.docx"
+if not FILE_IC_STUD.exists():
+    FILE_IC_STUD = DOCX_DIR_ALT / "0Km CRI.I. 26-189 Particle In IC Stud (TML) .....08.docx"
+
 FILE_NB_SEAT = DOCX_DIR / "0Km CRI.I. 26-96 Particles In NB Seat Area 3252 (TCL) ...... 17.docx"
+if not FILE_NB_SEAT.exists():
+    FILE_NB_SEAT = DOCX_DIR_ALT / "0Km CRI.I. 26-96 Particles In NB Seat Area 3252 (TCL) ...... 17.docx"
 
 
 def test_docx_extraction_ic_stud():
@@ -126,3 +132,34 @@ def test_api_predict_endpoints_with_docx():
     cri_res = resp_cri.json()
     assert len(cri_res.get("perSpectrum", [])) == 19
     assert len(cri_res.get("allSpectra", [])) == 19
+
+
+def test_backend_ingestion_extractors_with_docx():
+    """Verify backend/ingestion/eds_extractor, eds_geometry, and eds_pipeline handle DOCX format."""
+    from backend.ingestion.eds_extractor import extract_eds_tables
+    from backend.ingestion.eds_geometry import extract_tables as geometry_extract_tables
+    from backend.ingestion.eds_pipeline import extract_tables as pipeline_extract_tables
+
+    # 1. Test eds_extractor.py
+    res_ext_ic = extract_eds_tables(str(FILE_IC_STUD))
+    assert len(res_ext_ic["eds_tables"]) == 2
+    assert res_ext_ic["spectra_count"] == 5
+
+    res_ext_nb = extract_eds_tables(str(FILE_NB_SEAT))
+    assert len(res_ext_nb["eds_tables"]) == 8
+    assert res_ext_nb["spectra_count"] == 19
+
+    # 2. Test eds_geometry.py
+    res_geom_ic = geometry_extract_tables(str(FILE_IC_STUD))
+    assert len(res_geom_ic["eds_tables"]) == 2
+
+    res_geom_nb = geometry_extract_tables(str(FILE_NB_SEAT))
+    assert len(res_geom_nb["eds_tables"]) == 8
+
+    # 3. Test eds_pipeline.py
+    res_pipe_ic = pipeline_extract_tables(str(FILE_IC_STUD))
+    assert len(res_pipe_ic["eds_tables"]) == 2
+
+    res_pipe_nb = pipeline_extract_tables(str(FILE_NB_SEAT))
+    assert len(res_pipe_nb["eds_tables"]) == 8
+

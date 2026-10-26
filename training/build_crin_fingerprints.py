@@ -12,8 +12,9 @@ import pandas as pd
 import numpy as np
 
 # Path configuration
-EXCEL_PATH = Path(r"C:\Users\sopan\.gemini\antigravity\brain\0069441d-bab5-400d-9730-29517e0cb8e1\.user_uploaded\media_1791783597737.xlsx")
-OUTPUT_DIR = Path(__file__).resolve().parent.parent / "crin_engine" / "knowledge"
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+EXCEL_PATH = PROJECT_ROOT / "data" / "primary" / "CRIN_Direct_Injector_EDAX_Extract.xlsx"
+OUTPUT_DIR = PROJECT_ROOT / "crin_engine" / "knowledge"
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
 NON_ALLOY_ELEMENTS = {"C", "O", "N", "F", "Ca", "K", "Na", "Cl", "Mg", "Br", "Rb", "Ta"}
