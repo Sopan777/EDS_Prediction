@@ -237,6 +237,12 @@ def run() -> dict:
 
 
 def main() -> None:
+    from rule_engine.real_data import DEFAULT_WORKBOOK
+
+    if not DEFAULT_WORKBOOK.exists():  # R-9
+        sys.stderr.write("missing input: data/EDS Consolidation.xlsx (component reference workbook). "
+                         "Put it there and run again.\n")
+        sys.exit(2)
     report = run()
     n, ev = report["n_spectra"], report["n_evaluated"]
 

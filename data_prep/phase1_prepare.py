@@ -1,4 +1,4 @@
-"""Phase 1 - data preparation for the internal-source prediction system.
+﻿"""Phase 1 - data preparation for the internal-source prediction system.
 
 Read-only on the workbook. Produces overlay tables in data_prep/out/:
   raw_manifest.json       file hash + sheet shapes (immutability proof)
@@ -12,12 +12,16 @@ Read-only on the workbook. Produces overlay tables in data_prep/out/:
 
 Spectra element labels are QUARANTINED: the sheet headers are not trusted (see plan 2.2).
 """
-import hashlib, json, re, sys
+import argparse, hashlib, json, re, sys
 from pathlib import Path
 import pandas as pd
 
-SRC = Path(sys.argv[1] if len(sys.argv) > 1 else "data/primary/EDS_Internal_Report_Particle_Dataset.xlsx")
-OUT = Path("data_prep/out"); OUT.mkdir(parents=True, exist_ok=True)
+ROOT = Path(__file__).resolve().parent.parent
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+DEFAULT_SRC = "data/primary/EDS_Internal_Report_Particle_Dataset.xlsx"
+DEFAULT_OUT = "data_prep/out"
 
 INTERNAL = [
     ("IC_STUD", "IC Stud", r"\bic ?stud"), ("INJECTOR_BODY", "Injector Body", r"injector body|^body$"),
@@ -64,7 +68,40 @@ def coating_state(v):
     return "UNKNOWN", None, "unrecognised"
 
 
-def main():
+def repair_spectra(E, element_cols):
+    """R-8: repair the "In stats." column shift with training.cri_row_cleaner.
+
+    Returns a long-format DataFrame, one row per spectrum row of the sheet, with the cleaner outcome
+    and the repaired element values (JSON). Input values are never modified.
+    """
+    from training.cri_row_cleaner import clean_spectrum
+    meta = [c for c in ("source_file", "chemistry", "spectrum_no") if c in E.columns]
+    rows = []
+    for idx, r in E.iterrows():
+        vals = {el: r[el] for el in element_cols if pd.notna(r[el])}
+        clean, outcome, reasons = clean_spectrum(vals)
+        rec = {"sheet_row": int(idx)}
+        rec.update({c: r[c] for c in meta})
+        rec.update(outcome=outcome, reason="; ".join(reasons),
+                   repaired_values=json.dumps(clean, sort_keys=True) if clean is not None else "")
+        rows.append(rec)
+    return pd.DataFrame(rows)
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("src", nargs="?", default=DEFAULT_SRC)
+    ap.add_argument("--out", default=DEFAULT_OUT, help=argparse.SUPPRESS)
+    ap.add_argument("--repair-shift", action="store_true",
+                    help="also write spectrum_repaired.csv with the In-column shift repaired (R-8); "
+                         "default outputs are unchanged")
+    args = ap.parse_args(sys.argv[1:] if argv is None else argv)
+    SRC = Path(args.src)
+    OUT = Path(args.out)
+    if not SRC.exists():  # R-9
+        sys.exit(f"missing input: {SRC}. Copy EDS_Internal_Report_Particle_Dataset.xlsx there "
+                 "(or pass its path as the first argument).")
+    OUT.mkdir(parents=True, exist_ok=True)
     sha = hashlib.sha256(SRC.read_bytes()).hexdigest()
     sheets = pd.read_excel(SRC, sheet_name=None, dtype=str)
     R = sheets["Report_Particle_Dataset"].copy()
@@ -137,6 +174,10 @@ def main():
     S.to_csv(OUT / "site.csv", index=False); C.to_csv(OUT / "site_candidate.csv", index=False)
     T.to_csv(OUT / "raw_source_token.csv", index=False); SP.to_csv(OUT / "spectrum_inventory.csv", index=False)
     pd.DataFrame(issues).to_csv(OUT / "data_quality_issue.csv", index=False)
+    if args.repair_shift:
+        RP = repair_spectra(E, el)
+        RP.to_csv(OUT / "spectrum_repaired.csv", index=False)
+        print("repair-shift:", RP.outcome.value_counts().to_dict())
 
     print("sha256", sha[:16], "| sites", len(S), "reports", S.report_id.nunique())
     print(S.scope.value_counts().to_dict())

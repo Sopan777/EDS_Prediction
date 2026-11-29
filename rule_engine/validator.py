@@ -237,6 +237,34 @@ def _is_subset_rule(sub: Rule, parent: Rule) -> bool:
 # ---------------------------------------------------------------------------
 
 
+def validate_component_tiers(fam: Dict[str, Any]) -> List[str]:
+    """Check the optional ``low_prior_components`` / ``component_priors`` keys of one family.
+
+    ``components`` lists every candidate (supported tier first, then the
+    low-prior tier); ``low_prior_components`` must be a duplicate-free list of
+    names and ``component_priors`` maps names to non-negative numbers. Neither
+    is cross-checked against ``components``: a rule-set override may replace
+    the component list while the shipped tier and priors stay as history.
+    """
+    problems: List[str] = []
+    if "low_prior_components" in fam:
+        low = fam["low_prior_components"]
+        if not isinstance(low, list) or not all(isinstance(c, str) for c in low):
+            problems.append("low_prior_components must be a list of strings")
+        else:
+            if len(set(low)) != len(low):
+                problems.append("low_prior_components lists a component twice")
+    if "component_priors" in fam:
+        pri = fam["component_priors"]
+        if not isinstance(pri, dict):
+            problems.append("component_priors must be an object")
+        else:
+            for c, v in pri.items():
+                if isinstance(v, bool) or not isinstance(v, (int, float)) or v < 0:
+                    problems.append("component_priors[" + repr(c) + "] must be a number >= 0")
+    return problems
+
+
 def validate_knowledge_base(data: Dict[str, Any]) -> Dict[str, Any]:
     """Validate the structure of a loaded materials.json dict.
 
@@ -320,6 +348,7 @@ def validate_knowledge_base(data: Dict[str, Any]) -> Dict[str, Any]:
                 )
 
         components = fam.get("components", [])
+        issues.extend(fid + ": " + m for m in validate_component_tiers(fam))
         if not components:
             warnings.append(fid + ": no candidate components listed")
         all_components.update(components)

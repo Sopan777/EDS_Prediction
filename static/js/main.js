@@ -116,10 +116,14 @@ function closeNewAnalysisModal() {
 function handleStartNewSession(event) {
   event.preventDefault();
   closeNewAnalysisModal();
-  if (window.location.pathname !== '/' && window.location.pathname !== '/analyzer/') {
-    window.location.href = '/';
+  // UI-5: stay in the current workspace (CRIN pages set the CRIN URLs in base.html)
+  const analyzerUrl = window.WORKSPACE_ANALYZER_URL || '/analyzer/';
+  if (window.location.pathname !== analyzerUrl && window.clearAnalyzerForm === undefined) {
+    window.location.href = analyzerUrl;
   } else if (window.clearAnalyzerForm) {
     window.clearAnalyzerForm();
+  } else {
+    window.location.href = analyzerUrl;
   }
 }
 
@@ -137,7 +141,7 @@ document.addEventListener('DOMContentLoaded', () => {
           filterInput.value = query;
           filterInput.dispatchEvent(new Event('input'));
         } else {
-          window.location.href = `/knowledge/?family=${encodeURIComponent(query)}`;
+          window.location.href = `${window.WORKSPACE_KNOWLEDGE_URL || '/knowledge/'}?family=${encodeURIComponent(query)}`;
         }
       }
     });

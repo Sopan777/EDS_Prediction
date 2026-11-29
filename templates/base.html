@@ -235,7 +235,7 @@
             <span class="material-symbols-outlined text-[19px]">dark_mode</span>
           </button>
 
-          <a href="{% url 'settings_page' %}" class="w-8 h-8 rounded-full hover:bg-slate-100 flex items-center justify-center transition-colors text-slate-700" title="System Settings">
+          <a href="{% if current_module == 'crin' %}{% url 'crin:settings' %}{% else %}{% url 'settings_page' %}{% endif %}" class="w-8 h-8 rounded-full hover:bg-slate-100 flex items-center justify-center transition-colors text-slate-700" title="System Settings">
             <span class="material-symbols-outlined text-[19px]">settings</span>
           </a>
 
@@ -551,8 +551,19 @@
       return match ? match[1] : '';
     }
 
+    // UI-5: navigation helpers stay inside the current workspace
+    {% if current_module == 'crin' %}
+    window.WORKSPACE_HOME_URL = "{% url 'crin:dashboard' %}";
+    window.WORKSPACE_ANALYZER_URL = "{% url 'crin:analyzer' %}";
+    window.WORKSPACE_KNOWLEDGE_URL = "{% url 'crin:knowledge' %}";
+    {% else %}
+    window.WORKSPACE_HOME_URL = "{% url 'home' %}";
+    window.WORKSPACE_ANALYZER_URL = "{% url 'analyzer_page' %}";
+    window.WORKSPACE_KNOWLEDGE_URL = "{% url 'knowledge_page' %}";
+    {% endif %}
+
     function triggerGlobalSearch() {
-      window.location.href = "{% url 'knowledge_page' %}";
+      window.location.href = window.WORKSPACE_KNOWLEDGE_URL;
     }
 
     // 3. Scroll Reveal Observer & Theme UI Sync on Load

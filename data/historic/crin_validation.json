@@ -1,0 +1,344 @@
+{
+ "cross_validation": {
+  "engine": "historic_particle_model_cv5",
+  "particles_family_labelled": 423,
+  "family_acc": 0.896,
+  "family_abstain_rate": 0.0095,
+  "particles_component_labelled": 299,
+  "comp_hit@1": 0.8696,
+  "comp_hit@3": 0.9231,
+  "comp_first@1": 0.8395,
+  "per_family": {
+   "CRIN-F10": "62/64",
+   "CRIN-F12": "2/2",
+   "CRIN-F1a": "13/21",
+   "CRIN-F1c": "35/38",
+   "CRIN-F2": "6/10",
+   "CRIN-F3": "17/21",
+   "CRIN-F4": "196/196",
+   "CRIN-F6": "1/4",
+   "CRIN-F7": "10/12",
+   "CRIN-F8": "4/4",
+   "CRIN-F9": "2/2",
+   "EXTERNAL": "31/49"
+  },
+  "per_first_component": {
+   "INJECTOR_BODY": "203/204",
+   "DGV_BUSHING": "27/27",
+   "NOZZLE_NEEDLE": "16/19",
+   "MAGNET_SLEEVE": "6/12",
+   "INTERMEDIATE_PIN": "4/8",
+   "OVERLIFT_SETTING_RING_GAUGE": "0/4",
+   "TERMINAL": "0/3",
+   "MAGNET_CORE": "1/3",
+   "MAGNET_GROUP_PLASTIC": "0/2",
+   "RETAINING_SCREW": "0/2",
+   "NOZZLE_SPRING": "0/2",
+   "VALVE_PIECE": "2/2",
+   "NOZZLE_NUT": "0/2",
+   "ARMATURE_SPRING": "1/1",
+   "SUPPORT_RING": "0/1",
+   "O_RING": "0/1",
+   "GRUB_SCREW": "0/1",
+   "MAGNET_HOUSING": "0/1",
+   "VALVE_SPRING": "0/1",
+   "NOZZLE_BODY": "0/1",
+   "IC_STUD": "0/1",
+   "MAGNET_NUT": "0/1"
+  },
+  "confusion_top": [
+   [
+    "EXTERNAL",
+    "CRIN-F6",
+    9
+   ],
+   [
+    "EXTERNAL",
+    "CRIN-F10",
+    7
+   ],
+   [
+    "CRIN-F1a",
+    "CRIN-F4",
+    5
+   ],
+   [
+    "CRIN-F3",
+    "CRIN-F2",
+    4
+   ],
+   [
+    "CRIN-F6",
+    "EXTERNAL",
+    3
+   ],
+   [
+    "CRIN-F10",
+    "EXTERNAL",
+    2
+   ],
+   [
+    "CRIN-F2",
+    "CRIN-F4",
+    2
+   ],
+   [
+    "CRIN-F1c",
+    "ABSTAIN",
+    2
+   ],
+   [
+    "EXTERNAL",
+    "CRIN-F1c",
+    1
+   ],
+   [
+    "CRIN-F2",
+    "ABSTAIN",
+    1
+   ],
+   [
+    "CRIN-F2",
+    "CRIN-F3",
+    1
+   ],
+   [
+    "CRIN-F7",
+    "CRIN-F3",
+    1
+   ],
+   [
+    "CRIN-F7",
+    "ABSTAIN",
+    1
+   ]
+  ]
+ },
+ "model_classes": {
+  "CR_MN_CASE": {
+   "n_particles": 196,
+   "n_spectra": 541,
+   "source": "historic"
+  },
+  "FREE_CUTTING": {
+   "n_particles": 38,
+   "n_spectra": 124,
+   "source": "historic"
+  },
+  "PLAIN_CARBON": {
+   "n_particles": 21,
+   "n_spectra": 72,
+   "source": "historic"
+  },
+  "LEADED_STEEL": {
+   "n_particles": 0,
+   "n_spectra": 0,
+   "source": "rules"
+  },
+  "CR_BEARING": {
+   "n_particles": 10,
+   "n_spectra": 24,
+   "source": "historic+rules"
+  },
+  "TOOL_HSS": {
+   "n_particles": 21,
+   "n_spectra": 60,
+   "source": "historic"
+  },
+  "SI_CR_SPRING": {
+   "n_particles": 4,
+   "n_spectra": 13,
+   "source": "historic+rules"
+  },
+  "CR_NI_STAINLESS": {
+   "n_particles": 12,
+   "n_spectra": 27,
+   "source": "historic"
+  },
+  "COPPER_ALLOY": {
+   "n_particles": 4,
+   "n_spectra": 13,
+   "source": "historic+rules"
+  },
+  "TIN_ALLOY": {
+   "n_particles": 2,
+   "n_spectra": 4,
+   "source": "historic+rules"
+  },
+  "IRON": {
+   "n_particles": 2,
+   "n_spectra": 5,
+   "source": "historic+rules"
+  },
+  "CAST_IRON": {
+   "n_particles": 21,
+   "n_spectra": 63,
+   "source": "historic"
+  },
+  "OXIDE_ABRASIVE": {
+   "n_particles": 2,
+   "n_spectra": 3,
+   "source": "historic"
+  },
+  "ALUMINIUM": {
+   "n_particles": 4,
+   "n_spectra": 7,
+   "source": "historic"
+  },
+  "TUNGSTEN": {
+   "n_particles": 1,
+   "n_spectra": 2,
+   "source": "historic+rules"
+  },
+  "NICKEL": {
+   "n_particles": 1,
+   "n_spectra": 2,
+   "source": "historic+rules"
+  },
+  "ZINC": {
+   "n_particles": 1,
+   "n_spectra": 2,
+   "source": "historic"
+  }
+ },
+ "baseline_rule_engine": {
+  "engine": "rule_engine_baseline",
+  "particles_family_labelled": 423,
+  "family_acc": 0.8156,
+  "family_abstain_rate": 0.0473,
+  "particles_component_labelled": 299,
+  "comp_hit@1": 0.7726,
+  "comp_hit@3": 0.8896,
+  "comp_first@1": 0.1973,
+  "per_family": {
+   "CRIN-F10": "64/64",
+   "CRIN-F12": "0/2",
+   "CRIN-F1a": "9/21",
+   "CRIN-F1c": "37/38",
+   "CRIN-F2": "10/10",
+   "CRIN-F3": "13/21",
+   "CRIN-F4": "191/196",
+   "CRIN-F6": "0/4",
+   "CRIN-F7": "1/12",
+   "CRIN-F8": "4/4",
+   "CRIN-F9": "0/2",
+   "EXTERNAL": "16/49"
+  },
+  "per_first_component": {
+   "INJECTOR_BODY": "164/204",
+   "DGV_BUSHING": "27/27",
+   "NOZZLE_NEEDLE": "12/19",
+   "MAGNET_SLEEVE": "11/12",
+   "INTERMEDIATE_PIN": "8/8",
+   "OVERLIFT_SETTING_RING_GAUGE": "4/4",
+   "TERMINAL": "0/3",
+   "MAGNET_CORE": "1/3",
+   "MAGNET_GROUP_PLASTIC": "0/2",
+   "RETAINING_SCREW": "0/2",
+   "NOZZLE_SPRING": "0/2",
+   "VALVE_PIECE": "1/2",
+   "NOZZLE_NUT": "0/2",
+   "ARMATURE_SPRING": "0/1",
+   "SUPPORT_RING": "1/1",
+   "O_RING": "1/1",
+   "GRUB_SCREW": "0/1",
+   "MAGNET_HOUSING": "0/1",
+   "VALVE_SPRING": "0/1",
+   "NOZZLE_BODY": "0/1",
+   "IC_STUD": "0/1",
+   "MAGNET_NUT": "1/1"
+  },
+  "confusion_top": [
+   [
+    "EXTERNAL",
+    "ABSTAIN",
+    16
+   ],
+   [
+    "EXTERNAL",
+    "CRIN-F10",
+    16
+   ],
+   [
+    "CRIN-F7",
+    "ABSTAIN",
+    11
+   ],
+   [
+    "EXTERNAL",
+    "CRIN-F1a",
+    9
+   ],
+   [
+    "CRIN-F3",
+    "CRIN-F2",
+    5
+   ],
+   [
+    "CRIN-F1a",
+    "CRIN-F1b",
+    5
+   ],
+   [
+    "EXTERNAL",
+    "CRIN-F1c",
+    4
+   ],
+   [
+    "EXTERNAL",
+    "CRIN-F6",
+    3
+   ],
+   [
+    "CRIN-F3",
+    "ABSTAIN",
+    3
+   ],
+   [
+    "CRIN-F1a",
+    "CRIN-F4",
+    3
+   ],
+   [
+    "CRIN-F4",
+    "CRIN-F5",
+    2
+   ],
+   [
+    "CRIN-F6",
+    "CRIN-F1c",
+    2
+   ],
+   [
+    "CRIN-F9",
+    "ABSTAIN",
+    2
+   ],
+   [
+    "CRIN-F12",
+    "ABSTAIN",
+    2
+   ],
+   [
+    "CRIN-F1a",
+    "CRIN-F5",
+    2
+   ],
+   [
+    "EXTERNAL",
+    "CRIN-F1b",
+    1
+   ],
+   [
+    "CRIN-F4",
+    "CRIN-F10",
+    1
+   ],
+   [
+    "CRIN-F4",
+    "CRIN-F1a",
+    1
+   ]
+  ]
+ }
+}

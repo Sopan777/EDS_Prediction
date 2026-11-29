@@ -1,4 +1,4 @@
-"""
+﻿"""
 crin_engine/scoring.py
 ======================
 Deterministic Material Family First -> Compatible Component Ranking Second
@@ -194,6 +194,8 @@ def score_crin_component(
 def predict_crin_spectrum(
     raw_values: Dict[str, float],
     location_hint: Optional[str] = None,
+    families: Optional[Dict[str, Any]] = None,
+    params: Optional[Any] = None,
 ) -> Dict[str, Any]:
     """
     Main prediction logic for a single CRIN EDS spectrum.
@@ -201,14 +203,24 @@ def predict_crin_spectrum(
       Phase 1: Predict Material Family & Material Grade First
       Phase 2: Rank Compatible Direct Injector Components Second
       Phase 3: Correlate NaP Production Area
+
+    ``families``: material_families document with rule-set overrides applied
+    in memory (default: shipped file). Components listed in a family's
+    ``low_prior_components`` rank after every supported component and are
+    marked "low prior (no historic support)". ``params`` is accepted for API
+    symmetry with the particle model; the spectrum thresholds are fixed.
     """
     kb = load_crin_components()
     components = kb.get("components", {})
+    low_prior: set = set()
+    if families is not None:
+        for f in families.get("families", {}).values():
+            low_prior.update(f.get("low_prior_components", []))
 
     # =========================================================================
     # Phase 1: Predict Material Family & Material Grade First
     # =========================================================================
-    mat_pred = predict_crin_material_family(raw_values)
+    mat_pred = predict_crin_material_family(raw_values, families=families)
     mat_decision = mat_pred["decision"]
     top_fam = mat_pred.get("top_family")
     cand_fams = mat_pred.get("candidate_families", [])
@@ -351,14 +363,50 @@ def predict_crin_spectrum(
     # Sort candidates descending:
     # 1. Components with empirical data (data_sufficient) and highest compatibility
     # 2. Components without empirical data ranked by baseline compatibility
-    scored_candidates.sort(
-        key=lambda x: (
-            1 if x.get("data_sufficient", False) else 0,
-            x.get("compatibility", 0.0),
-            x.get("sample_count", 0),
-        ),
-        reverse=True,
-    )
+    # Historic component priors (written by training/validate_rules.py --apply):
+    # fingerprint distance cannot separate parts made from the same steel, so
+    # the analysts' co-listing history is blended in. Absent => shipped ordering.
+    fam_doc = ((families if families is not None else load_crin_material_families()).get("families", {})
+               .get(top_fam.get("family_id"), {}))
+    priors = fam_doc.get("component_priors") or {}
+    if priors:
+        low_prior.update(fam_doc.get("low_prior_components", []))
+        top_prior = max(priors.values()) or 1.0
+        for sc in scored_candidates:
+            share = priors.get(sc.get("component_id"), 0.0) / top_prior
+            sc["prior_share"] = round(share, 3)
+            sc["_blend"] = 0.5 * sc.get("compatibility", 0.0) + 0.5 * share
+            sc["basis"] = ("historic analyst reports + fingerprint" if share > 0
+                           else sc.get("basis") or "fingerprint only (no historic cases)")
+        scored_candidates.sort(
+            key=lambda x: (0 if x.get("component_id") in low_prior else 1, x["_blend"]), reverse=True)
+        for sc in scored_candidates:
+            sc.pop("_blend", None)
+            if sc.get("component_id") in low_prior:
+                sc["basis"] = "low prior (no historic support)"
+    elif low_prior:
+        # rule-set tiers: every supported component before the low-prior tier
+        for sc in scored_candidates:
+            if sc.get("component_id") in low_prior:
+                sc["basis"] = "low prior (no historic support)"
+        scored_candidates.sort(
+            key=lambda x: (
+                0 if x.get("component_id") in low_prior else 1,
+                1 if x.get("data_sufficient", False) else 0,
+                x.get("compatibility", 0.0),
+                x.get("sample_count", 0),
+            ),
+            reverse=True,
+        )
+    if not priors and not low_prior:
+        scored_candidates.sort(
+            key=lambda x: (
+                1 if x.get("data_sufficient", False) else 0,
+                x.get("compatibility", 0.0),
+                x.get("sample_count", 0),
+            ),
+            reverse=True,
+        )
 
     top_comp = scored_candidates[0] if scored_candidates else {}
     runner_up = scored_candidates[1] if len(scored_candidates) > 1 else None

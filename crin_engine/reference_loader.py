@@ -24,7 +24,12 @@ def load_crin_material_families(force_reload: bool = False) -> Dict[str, Any]:
     if not path.exists():
         return {}
     with open(path, "r", encoding="utf-8") as f:
-        _FAMILIES_CACHE = json.load(f)
+        data = json.load(f)
+    from rule_engine.validator import validate_component_tiers
+    problems = [fid + ": " + m for fid, fam in data.get("families", {}).items() for m in validate_component_tiers(fam)]
+    if problems:
+        raise ValueError("invalid CRIN material_families.json: " + "; ".join(problems))
+    _FAMILIES_CACHE = data
     return _FAMILIES_CACHE
 
 

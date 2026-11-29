@@ -575,6 +575,9 @@
       <!-- Populated by JS -->
     </div>
 
+    <!-- Particle analysis (CRI historic particle model, rule set, engine) -->
+    <div id="particle-panel" class="hidden bg-white border border-slate-200 rounded-xl p-5 shadow-xs"></div>
+
 
   </div>
 </div>
@@ -607,6 +610,7 @@
 {% endblock %}
 
 {% block extra_scripts %}
+<script src="{% static 'js/particle_panel.js' %}?v={% now 'U' %}"></script>
 <script src="{% static 'js/results.js' %}?v={% now 'U' %}"></script>
 {% endblock %}
 

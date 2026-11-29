@@ -47,6 +47,7 @@ INSTALLED_APPS = [
     'apps.reports.apps.ReportsConfig',
     'apps.feedback.apps.FeedbackConfig',
     'apps.crin.apps.CRINConfig',
+    'apps.rules.apps.RulesConfig',
 ]
 
 MIDDLEWARE = [
@@ -82,14 +83,22 @@ WSGI_APPLICATION = 'config.wsgi.application'
 ASGI_APPLICATION = 'config.asgi.application'
 
 # Database: Using existing SQLite database 'spectral_lab.db' for CRI and 'crin_lab.db' for CRIN
+# TEST.NAME: file-based test databases (pytest-django creates and migrates
+# them). File-based, not in-memory, so the raw sqlite3 connections opened by
+# database.py reach the same test database as the ORM.
+# DHATU_TEST_DB_SUFFIX lets a nested pytest run (tests/test_preservation.py
+# 3.8) use its own test files instead of the parent session's.
+_TEST_DB_SUFFIX = os.environ.get('DHATU_TEST_DB_SUFFIX', '')
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.sqlite3',
         'NAME': BASE_DIR / 'spectral_lab.db',
+        'TEST': {'NAME': BASE_DIR / '.pytest_dbs' / f'test_spectral_lab{_TEST_DB_SUFFIX}.db'},
     },
     'crin': {
         'ENGINE': 'django.db.backends.sqlite3',
         'NAME': BASE_DIR / 'crin_lab.db',
+        'TEST': {'NAME': BASE_DIR / '.pytest_dbs' / f'test_crin_lab{_TEST_DB_SUFFIX}.db'},
     },
 }
 

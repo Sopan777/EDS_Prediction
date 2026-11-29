@@ -31,8 +31,8 @@
       "n_spectra": 6,
       "n_components": 2,
       "components": [
-        "Blade Terminal",
-        "Magnet Coil"
+        "Magnet Coil",
+        "Blade Terminal"
       ],
       "surface_variants": [],
       "elements": {
@@ -85,7 +85,14 @@
           "prefer_ratio": false
         }
       },
-      "provisional": false
+      "provisional": false,
+      "low_prior_components": [
+        "Blade Terminal"
+      ],
+      "component_priors": {
+        "Magnet Coil": 0.0,
+        "Blade Terminal": 0.0
+      }
     },
     "F6a": {
       "label": "Cu-Sn bronze / Cu-Sn metal matrix composite",
@@ -662,8 +669,8 @@
       "n_spectra": 6,
       "n_components": 2,
       "components": [
-        "M&M HPP Component",
-        "NR Nut"
+        "NR Nut",
+        "M&M HPP Component"
       ],
       "surface_variants": [],
       "elements": {
@@ -748,7 +755,14 @@
           "prefer_ratio": false
         }
       },
-      "provisional": false
+      "provisional": false,
+      "low_prior_components": [
+        "M&M HPP Component"
+      ],
+      "component_priors": {
+        "NR Nut": 0.0,
+        "M&M HPP Component": 0.0
+      }
     },
     "F8b": {
       "label": "Zn-phosphate conversion coating on steel",
@@ -911,7 +925,15 @@
           "prefer_ratio": false
         }
       },
-      "provisional": false
+      "provisional": false,
+      "low_prior_components": [
+        "IC Stud",
+        "NR Nut"
+      ],
+      "component_priors": {
+        "IC Stud": 0.0,
+        "NR Nut": 0.0
+      }
     },
     "F2": {
       "label": "Low-alloy Cr bearing steel",
@@ -926,13 +948,13 @@
       "n_spectra": 31,
       "n_components": 7,
       "components": [
-        "Armature Bolt",
-        "Armature Guide",
+        "Valve Piece",
         "Armature Plate",
+        "Armature Guide",
+        "Armature Bolt",
         "Ball Guide",
         "C Shim",
-        "Pille",
-        "Valve Piece"
+        "Pille"
       ],
       "surface_variants": [],
       "elements": {
@@ -1049,7 +1071,17 @@
           "prefer_ratio": false
         }
       },
-      "provisional": false
+      "provisional": false,
+      "low_prior_components": [],
+      "component_priors": {
+        "Valve Piece": 1.0,
+        "Armature Plate": 0.625,
+        "Armature Guide": 0.455,
+        "Armature Bolt": 0.0,
+        "Ball Guide": 0.0,
+        "C Shim": 0.0,
+        "Pille": 0.0
+      }
     },
     "F1c": {
       "label": "Si-Cr spring steel",
@@ -1065,10 +1097,10 @@
       "n_components": 5,
       "components": [
         "Armature Spring",
-        "DFK Spring",
         "Nozzle Spring",
-        "UFK Spring",
-        "Valve Spring"
+        "Valve Spring",
+        "DFK Spring",
+        "UFK Spring"
       ],
       "surface_variants": [],
       "elements": {
@@ -1169,7 +1201,18 @@
           "prefer_ratio": false
         }
       },
-      "provisional": false
+      "provisional": false,
+      "low_prior_components": [
+        "DFK Spring",
+        "UFK Spring"
+      ],
+      "component_priors": {
+        "Armature Spring": 0.0,
+        "Nozzle Spring": 0.0,
+        "Valve Spring": 0.0,
+        "DFK Spring": 0.0,
+        "UFK Spring": 0.0
+      }
     },
     "F1b": {
       "label": "~1.5 Mn plain carbon steel",
@@ -1252,7 +1295,14 @@
           "prefer_ratio": false
         }
       },
-      "provisional": false
+      "provisional": false,
+      "low_prior_components": [
+        "M&M HPP Component"
+      ],
+      "component_priors": {
+        "Guide Bush": 0.0,
+        "M&M HPP Component": 0.0
+      }
     },
     "F1a": {
       "label": "Plain / low-Mn carbon steel",
@@ -1265,15 +1315,15 @@
       "n_spectra": 61,
       "n_components": 15,
       "components": [
-        "Armature Shim",
+        "Magnet Core",
         "CRI Injector Body",
+        "IC Stud",
+        "Armature Shim",
         "CRI Shim",
         "DFK Shim",
         "DFK Spring",
         "Dowel Pin",
-        "IC Stud",
         "M&M HPP Component",
-        "Magnet Core",
         "RLS Shim",
         "Sealing Ring",
         "Support Sealing",
@@ -1398,7 +1448,25 @@
           "prefer_ratio": false
         }
       },
-      "provisional": false
+      "provisional": false,
+      "low_prior_components": [],
+      "component_priors": {
+        "Magnet Core": 45.0,
+        "CRI Injector Body": 10.0,
+        "IC Stud": 6.625,
+        "Armature Shim": 0.0,
+        "CRI Shim": 0.0,
+        "DFK Shim": 0.0,
+        "DFK Spring": 0.0,
+        "Dowel Pin": 0.0,
+        "M&M HPP Component": 0.0,
+        "RLS Shim": 0.0,
+        "Sealing Ring": 0.0,
+        "Support Sealing": 0.0,
+        "UFK Spring": 0.0,
+        "VFK Shim": 0.0,
+        "Valve Nut": 0.0
+      }
     }
   },
   "components": {

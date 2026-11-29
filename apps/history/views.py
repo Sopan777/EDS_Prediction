@@ -1,4 +1,5 @@
 import json
+import logging
 import time
 from datetime import datetime
 from django.http import JsonResponse, HttpRequest, HttpResponse
@@ -12,6 +13,8 @@ from apps.feedback.models import PredictionFeedback
 from apps.analyzer.views import _reconstruct_full_result_from_history_record
 from services.eds.extractor import get_dataset_supported_elements
 from services.audit.logger import log_event, get_audit_logs
+
+logger = logging.getLogger("dhatu_bodh")
 
 
 def history_view(request: HttpRequest) -> HttpResponse:
@@ -50,8 +53,16 @@ def history_view(request: HttpRequest) -> HttpResponse:
             payload['timestamp'] = rec.timestamp
             payload['sourceFilename'] = rec.filename or rec.source_type or 'Saved Analysis Run'
             history_payloads.append(payload)
-        except Exception:
-            pass
+        except Exception as err:  # R-5: log and keep the record listed
+            logger.warning("CRI history record %s could not be reconstructed: %s", rec.id, err)
+            history_payloads.append({
+                'analysisId': rec.id, 'timestamp': rec.timestamp,
+                'decision': rec.decision, 'status': rec.decision,
+                'materialFamily': rec.material_family or 'not available',
+                'perSpectrum': [], 'candidateComponents': [],
+                'sourceFilename': rec.filename or rec.source_type or 'Saved Analysis Run',
+                'reconstructionError': str(err)[:200],
+            })
 
     selected_id = request.GET.get('id') or (history_payloads[0]['analysisId'] if history_payloads else None)
     selected_payload = None

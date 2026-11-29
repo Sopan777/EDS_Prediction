@@ -7,12 +7,15 @@ Designed with 100% visual and functional parity with the CRI system.
 """
 
 import json
+import logging
 from django.shortcuts import render, redirect
 from django.http import HttpRequest, HttpResponse, Http404
 
 from apps.crin.models import CRINAnalysisHistory, CRINAuditLog
-from crin_engine.reference_loader import load_crin_components, load_crin_nap_stations
+from crin_engine.reference_loader import load_crin_components, load_crin_material_families, load_crin_nap_stations
 from services.eds.extractor import get_dataset_supported_elements
+
+logger = logging.getLogger("dhatu_bodh")
 
 def get_crin_presets():
     """Preset compositions for standard CRIN direct injector materials."""
@@ -107,10 +110,11 @@ def crin_dashboard_view(request: HttpRequest) -> HttpResponse:
         "current_section": "dashboard",
         "recent_analyses": recent_analyses,
         "total_analyses": total_count,
-        "families_count": 13,
+        # UI-6: computed from the knowledge files (were hard-coded 13 and 858)
+        "families_count": len(load_crin_material_families().get("families", {})),
         "components_count": len(components),
         "nap_stations_count": len(stations),
-        "total_reference_spectra": 858,
+        "total_reference_spectra": sum(int(c.get("sample_count") or 0) for c in components.values()),
     }
     return render(request, "crin/dashboard.html", context)
 
@@ -189,14 +193,14 @@ def _reconstruct_full_result_from_crin_history(rec) -> dict:
         return full
 
     comp = rec.get_composition() or {}
+    # UI-4: the old call passed keyword arguments this function does not have
+    # (spec_meta, particle_location, injector_model, case_ref, fallback_elements);
+    # the TypeError was swallowed and legacy rows vanished from the history page.
     spec_res = predict_single_crin_spectrum_full(
         spec=comp,
         spec_index=1,
-        spec_meta={'label': 'Spectrum 1', 'site_name': rec.particle_location or 'Site 1', 'page': 1},
-        particle_location=rec.particle_location or '',
-        injector_model=rec.injector_model or '',
-        case_ref=rec.case_reference or '',
-        fallback_elements=sorted(list(comp.keys())),
+        meta={'label': 'Spectrum 1', 'site_name': rec.particle_location or 'Site 1', 'page': 1},
+        location_hint=rec.particle_location or '',
     )
     return {
         'analysisId': rec.id,
@@ -244,9 +248,18 @@ def crin_history_view(request: HttpRequest) -> HttpResponse:
     for rec in analyses:
         try:
             payload = _reconstruct_full_result_from_crin_history(rec)
-            history_payloads.append(payload)
-        except Exception:
-            pass
+        except Exception as err:  # R-5: log and keep the record listed
+            logger.warning("CRIN history record %s could not be reconstructed: %s", rec.id, err)
+            payload = {
+                'analysisId': rec.id, 'timestamp': rec.timestamp,
+                'decision': (rec.decision or 'unknown').lower(), 'status': (rec.decision or 'unknown').lower(),
+                'materialFamily': rec.material_body or 'not available', 'familyCode': 'CRIN',
+                'primary_component': rec.primary_component or 'not available',
+                'perSpectrum': [], 'allSpectra': [rec.get_composition()], 'candidateComponents': rec.get_candidates(),
+                'sourceFilename': rec.filename or 'CRIN Investigation Report',
+                'reconstructionError': str(err)[:200],
+            }
+        history_payloads.append(payload)
 
     selected_id = request.GET.get('id') or (history_payloads[0]['analysisId'] if history_payloads else None)
     selected_payload = None

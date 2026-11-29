@@ -1,4 +1,5 @@
 import json
+import logging
 import time
 from django.http import JsonResponse, HttpRequest, HttpResponse
 from django.shortcuts import render
@@ -133,8 +134,8 @@ def prediction_results_view(request: HttpRequest) -> HttpResponse:
             if rec:
                 latest_pred = _reconstruct_full_result_from_history_record(rec)
                 request.session['latest_prediction'] = latest_pred
-        except Exception:
-            pass
+        except Exception as err:  # R-5
+            logging.getLogger("dhatu_bodh").warning("results page: history record %s not loaded: %s", history_id, err)
 
     if not latest_pred:
         try:
@@ -317,8 +318,8 @@ class AnalyzeAPIView(View):
             result['extracted_elements'] = analysed_elements
             try:
                 request.session['latest_prediction'] = result
-            except Exception:
-                pass
+            except Exception as err:  # R-5
+                logging.getLogger("dhatu_bodh").warning("analyze: could not store the result in the session: %s", err)
             return JsonResponse(result)
         except Exception as err:
             return JsonResponse({'error': f'Prediction execution failed: {str(err)}'}, status=500)
@@ -376,8 +377,8 @@ class PredictSingleSpectrumAPIView(View):
                         request.session['latest_prediction'] = latest
                         if not analysis_id:
                             analysis_id = latest.get('analysisId')
-            except Exception:
-                pass
+            except Exception as err:  # R-5
+                logging.getLogger("dhatu_bodh").warning("predict-spectrum: session update failed: %s", err)
 
             if analysis_id:
                 try:
@@ -393,8 +394,8 @@ class PredictSingleSpectrumAPIView(View):
                                     full_db['allSpectra'][idx_0] = clean_spec
                                 rec.full_result_json = json.dumps(full_db)
                                 rec.save(update_fields=['full_result_json'])
-                except Exception:
-                    pass
+                except Exception as err:  # R-5
+                    logging.getLogger("dhatu_bodh").warning("predict-spectrum: history record %s not updated: %s", analysis_id, err)
 
             return JsonResponse({
                 'status': 'ok',

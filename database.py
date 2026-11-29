@@ -13,19 +13,41 @@ Manages:
 from __future__ import annotations
 
 import json
+import os
 import sqlite3
+import sys
 import time
 from datetime import datetime
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 REPO_ROOT = Path(__file__).resolve().parent
+#: Fallback only, used when Django settings are not available.
 DB_PATH = REPO_ROOT / "spectral_lab.db"
+
+
+def _db_path() -> Path:
+    """Path of the CRI database, resolved on every call.
+
+    Uses ``settings.DATABASES['default']['NAME']`` when Django settings are
+    available, so the raw sqlite3 connections here always reach the same file
+    as the ORM. Under pytest-django that is the migrated test database, never
+    the production ``spectral_lab.db``.
+    """
+    try:
+        from django.conf import settings
+        if settings.configured or os.environ.get("DJANGO_SETTINGS_MODULE"):
+            name = settings.DATABASES["default"]["NAME"]
+            if name and str(name) != ":memory:":
+                return Path(name)
+    except Exception:
+        pass
+    return DB_PATH
 
 
 def get_connection() -> sqlite3.Connection:
     """Returns a SQLite connection with row factory enabled."""
-    conn = sqlite3.connect(str(DB_PATH), check_same_thread=False)
+    conn = sqlite3.connect(str(_db_path()), check_same_thread=False)
     conn.row_factory = sqlite3.Row
     return conn
 
@@ -838,5 +860,8 @@ def get_all_feedback(limit: int = 100) -> List[Dict[str, Any]]:
     return out
 
 
-# Initialize database automatically
-init_db()
+# Initialize database automatically. Under pytest the test-session fixture
+# (tests/conftest.py django_db_setup) initialises the migrated test database
+# instead, so importing this module never touches the production file.
+if "pytest" not in sys.modules:
+    init_db()

@@ -1,0 +1,182 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "5.5 **USER INPUT REQUIRED**: Confirm the hit@3 target and the CRI default engine": [
+      {
+        "executionId": "d150e0bd-33ec-44f9-b6ba-efbbb2b70142",
+        "chatSessionId": "sess_4401cedf-f7af-4f9b-a799-c65a13f561f2",
+        "timestamp": 1795327104620
+      },
+      {
+        "executionId": "d150e0bd-33ec-44f9-b6ba-efbbb2b70142",
+        "chatSessionId": "sess_4401cedf-f7af-4f9b-a799-c65a13f561f2",
+        "timestamp": 1795327128857
+      }
+    ],
+    "5.6 Verify the CRI_PARTICLE exploration case now passes": [
+      {
+        "executionId": "d150e0bd-33ec-44f9-b6ba-efbbb2b70142",
+        "chatSessionId": "sess_4401cedf-f7af-4f9b-a799-c65a13f561f2",
+        "timestamp": 1795327132292
+      },
+      {
+        "executionId": "d150e0bd-33ec-44f9-b6ba-efbbb2b70142",
+        "chatSessionId": "sess_4401cedf-f7af-4f9b-a799-c65a13f561f2",
+        "timestamp": 1795327255053
+      }
+    ],
+    "5. Improve weak CRI components with a CRI particle model (design area B)": [
+      {
+        "executionId": "d150e0bd-33ec-44f9-b6ba-efbbb2b70142",
+        "chatSessionId": "sess_4401cedf-f7af-4f9b-a799-c65a13f561f2",
+        "timestamp": 1795327255174
+      }
+    ],
+    "6.10 Verify the RULE_EDIT exploration case now passes": [
+      {
+        "executionId": "d150e0bd-33ec-44f9-b6ba-efbbb2b70142",
+        "chatSessionId": "sess_4401cedf-f7af-4f9b-a799-c65a13f561f2",
+        "timestamp": 1795327258300
+      },
+      {
+        "executionId": "d150e0bd-33ec-44f9-b6ba-efbbb2b70142",
+        "chatSessionId": "sess_4401cedf-f7af-4f9b-a799-c65a13f561f2",
+        "timestamp": 1795327304003
+      }
+    ],
+    "7.8 Verify the RESULT_RENDER and PAGE_LOAD exploration cases now pass": [
+      {
+        "executionId": "d150e0bd-33ec-44f9-b6ba-efbbb2b70142",
+        "chatSessionId": "sess_4401cedf-f7af-4f9b-a799-c65a13f561f2",
+        "timestamp": 1795327310478
+      },
+      {
+        "executionId": "d150e0bd-33ec-44f9-b6ba-efbbb2b70142",
+        "chatSessionId": "sess_4401cedf-f7af-4f9b-a799-c65a13f561f2",
+        "timestamp": 1795327342734
+      }
+    ],
+    "8.5 **USER INPUT REQUIRED**: Review the correction proposals before applying": [
+      {
+        "executionId": "d150e0bd-33ec-44f9-b6ba-efbbb2b70142",
+        "chatSessionId": "sess_4401cedf-f7af-4f9b-a799-c65a13f561f2",
+        "timestamp": 1795327400273
+      },
+      {
+        "executionId": "d150e0bd-33ec-44f9-b6ba-efbbb2b70142",
+        "chatSessionId": "sess_4401cedf-f7af-4f9b-a799-c65a13f561f2",
+        "timestamp": 1795327446567
+      }
+    ],
+    "8.6 Implement `--apply` with the CRIN CV guard": [
+      {
+        "executionId": "d150e0bd-33ec-44f9-b6ba-efbbb2b70142",
+        "chatSessionId": "sess_4401cedf-f7af-4f9b-a799-c65a13f561f2",
+        "timestamp": 1795327450420
+      },
+      {
+        "executionId": "4c8f77c5-3d7c-4da4-a6df-daf0e84112d6",
+        "chatSessionId": "sess_4401cedf-f7af-4f9b-a799-c65a13f561f2",
+        "timestamp": 1795327531928
+      },
+      {
+        "executionId": "4c8f77c5-3d7c-4da4-a6df-daf0e84112d6",
+        "chatSessionId": "sess_4401cedf-f7af-4f9b-a799-c65a13f561f2",
+        "timestamp": 1795328106525
+      }
+    ],
+    "8.9 Verify the FAMILY_RULE and LABELLED_ROW exploration cases now pass": [
+      {
+        "executionId": "4c8f77c5-3d7c-4da4-a6df-daf0e84112d6",
+        "chatSessionId": "sess_4401cedf-f7af-4f9b-a799-c65a13f561f2",
+        "timestamp": 1795328121473
+      },
+      {
+        "executionId": "4c8f77c5-3d7c-4da4-a6df-daf0e84112d6",
+        "chatSessionId": "sess_4401cedf-f7af-4f9b-a799-c65a13f561f2",
+        "timestamp": 1795328602043
+      }
+    ],
+    "8. Validate family and component rules (design area E)": [
+      {
+        "executionId": "4c8f77c5-3d7c-4da4-a6df-daf0e84112d6",
+        "chatSessionId": "sess_4401cedf-f7af-4f9b-a799-c65a13f561f2",
+        "timestamp": 1795328602196
+      }
+    ],
+    "10.4 Add `--repair-shift` to `data_prep/phase1_prepare.py` (R-8)": [
+      {
+        "executionId": "4c8f77c5-3d7c-4da4-a6df-daf0e84112d6",
+        "chatSessionId": "sess_4401cedf-f7af-4f9b-a799-c65a13f561f2",
+        "timestamp": 1795328620959
+      },
+      {
+        "executionId": "4c8f77c5-3d7c-4da4-a6df-daf0e84112d6",
+        "chatSessionId": "sess_4401cedf-f7af-4f9b-a799-c65a13f561f2",
+        "timestamp": 1795328717845
+      }
+    ],
+    "10.6 Review the unreviewed modules (R-10) and record report-only items": [
+      {
+        "executionId": "4c8f77c5-3d7c-4da4-a6df-daf0e84112d6",
+        "chatSessionId": "sess_4401cedf-f7af-4f9b-a799-c65a13f561f2",
+        "timestamp": 1795328727290
+      },
+      {
+        "executionId": "4c8f77c5-3d7c-4da4-a6df-daf0e84112d6",
+        "chatSessionId": "sess_4401cedf-f7af-4f9b-a799-c65a13f561f2",
+        "timestamp": 1795328811170
+      }
+    ],
+    "10. Fix the remaining review items (design areas G.2 and G.3)": [
+      {
+        "executionId": "4c8f77c5-3d7c-4da4-a6df-daf0e84112d6",
+        "chatSessionId": "sess_4401cedf-f7af-4f9b-a799-c65a13f561f2",
+        "timestamp": 1795328811299
+      }
+    ],
+    "11.1 Verify the bug condition exploration tests now pass": [
+      {
+        "executionId": "4c8f77c5-3d7c-4da4-a6df-daf0e84112d6",
+        "chatSessionId": "sess_4401cedf-f7af-4f9b-a799-c65a13f561f2",
+        "timestamp": 1795328822065
+      },
+      {
+        "executionId": "4c8f77c5-3d7c-4da4-a6df-daf0e84112d6",
+        "chatSessionId": "sess_4401cedf-f7af-4f9b-a799-c65a13f561f2",
+        "timestamp": 1795328859941
+      }
+    ],
+    "11.2 Verify the preservation tests still pass": [
+      {
+        "executionId": "4c8f77c5-3d7c-4da4-a6df-daf0e84112d6",
+        "chatSessionId": "sess_4401cedf-f7af-4f9b-a799-c65a13f561f2",
+        "timestamp": 1795328864869
+      },
+      {
+        "executionId": "4c8f77c5-3d7c-4da4-a6df-daf0e84112d6",
+        "chatSessionId": "sess_4401cedf-f7af-4f9b-a799-c65a13f561f2",
+        "timestamp": 1795329647150
+      }
+    ],
+    "11. Verify the fix": [
+      {
+        "executionId": "4c8f77c5-3d7c-4da4-a6df-daf0e84112d6",
+        "chatSessionId": "sess_4401cedf-f7af-4f9b-a799-c65a13f561f2",
+        "timestamp": 1795329647413
+      }
+    ],
+    "12. Checkpoint - Run the full suite, regenerate the workbook and report": [
+      {
+        "executionId": "4c8f77c5-3d7c-4da4-a6df-daf0e84112d6",
+        "chatSessionId": "sess_4401cedf-f7af-4f9b-a799-c65a13f561f2",
+        "timestamp": 1795329657634
+      },
+      {
+        "executionId": "4c8f77c5-3d7c-4da4-a6df-daf0e84112d6",
+        "chatSessionId": "sess_4401cedf-f7af-4f9b-a799-c65a13f561f2",
+        "timestamp": 1795330400069
+      }
+    ]
+  }
+}

@@ -1,0 +1,142 @@
+{
+ "crin_lab.db": {
+  "size_bytes": 0,
+  "tables": {
+   "crin_analysis_history": {
+    "present": false
+   },
+   "crin_audit_logs": {
+    "present": false
+   }
+  }
+ },
+ "spectral_lab.db": {
+  "size_bytes": 3928064,
+  "tables": {
+   "alloy_presets": {
+    "columns": [
+     "id",
+     "name",
+     "category",
+     "description",
+     "composition_json",
+     "created_by",
+     "created_at"
+    ],
+    "present": true,
+    "rows": 10
+   },
+   "analysis_history": {
+    "columns": [
+     "id",
+     "timestamp",
+     "source_type",
+     "filename",
+     "composition_json",
+     "decision",
+     "material_family",
+     "grade_hint",
+     "compatibility",
+     "candidate_components_json",
+     "processing_time_s",
+     "full_result_json"
+    ],
+    "present": true,
+    "rows": 36
+   },
+   "audit_logs": {
+    "columns": [
+     "id",
+     "timestamp",
+     "user_id",
+     "user_name",
+     "user_role",
+     "action",
+     "action_type",
+     "entity_id",
+     "details_json",
+     "impact_type"
+    ],
+    "present": true,
+    "rows": 101
+   },
+   "prediction_feedback": {
+    "columns": [
+     "id",
+     "timestamp",
+     "analysis_id",
+     "spectrum_json",
+     "predicted_family",
+     "predicted_component",
+     "confirmed_family",
+     "confirmed_component",
+     "status",
+     "analyst_name",
+     "notes"
+    ],
+    "present": true,
+    "rows": 0
+   },
+   "ratio_gates": {
+    "columns": [
+     "id",
+     "family_id",
+     "name",
+     "numerator",
+     "denominator",
+     "min_val",
+     "max_val",
+     "rationale",
+     "enabled",
+     "updated_at",
+     "updated_by"
+    ],
+    "present": true,
+    "rows": 1
+   },
+   "reports": {
+    "columns": [
+     "id",
+     "title",
+     "sample_id",
+     "lot_number",
+     "customer",
+     "analyst_id",
+     "analyst_name",
+     "created_at",
+     "source_type",
+     "source_filename",
+     "raw_composition_json",
+     "normalized_composition_json",
+     "decision",
+     "family_id",
+     "family_label",
+     "grade_hint",
+     "compatibility_pct",
+     "candidates_json",
+     "caveats_json",
+     "analyst_notes",
+     "status"
+    ],
+    "present": true,
+    "rows": 0
+   },
+   "users": {
+    "columns": [
+     "id",
+     "name",
+     "email",
+     "role",
+     "department",
+     "permissions",
+     "initials",
+     "is_active",
+     "created_at",
+     "last_active"
+    ],
+    "present": true,
+    "rows": 11
+   }
+  }
+ }
+}

@@ -90,6 +90,14 @@ Identifies the physical injector component through empirical elemental fingerpri
   - `ARMATURE_PLATE`: 16MnCrS5 at Z-Hole location
   - `O_RING`: Fluorocarbon Elastomer FPM ($C \sim 58\%$, $O \sim 18\%$, $F \sim 20\%$)
 
+**Historic particle model (headline result).** CRIN results are now produced per
+particle by a model learned from 570 analyst-labelled particles in the historic
+CRIN EDS reports (FTIR reports excluded). Complaint-grouped cross-validation:
+material family 89.6 % (rule engine 81.6 %), first-listed injector source 84.0 %
+(rule engine 19.7 %). The rule engine's answer is still returned under
+`ruleEngine`, and is used as the headline when the historic model abstains.
+See [docs/crin-historic-model.md](docs/crin-historic-model.md).
+
 ### 2. Indirect Process & NaP Station Source Prediction
 
 Pinpoints the manufacturing process, cleaning line, or assembly station where the contaminant was introduced:
@@ -146,9 +154,7 @@ The platform supports automated, zero-configuration ingestion across laboratory 
 
 ### 2. Setup Virtual Environment & Dependencies
 ```bash
-# Clone the repository
-git clone https://github.com/Sopan777/EDS_Prediction.git
-cd EDS_Prediction
+# Open a terminal in the project folder
 
 # Create and activate virtual environment
 python -m venv .venv

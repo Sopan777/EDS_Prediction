@@ -1,0 +1,2617 @@
+{
+  "inputs": {
+    "raw_reports": [
+      {
+        "path": "data\\reports\\0Km CRI.I. 26-189 Particle In IC Stud (TML) .....08.docx",
+        "origin": "data/reports (hold-out)",
+        "holdout": true,
+        "particles": 2
+      },
+      {
+        "path": "data\\reports\\0Km CRI.I. 26-96 Particles In NB Seat Area 3252 (TCL) ...... 17.docx",
+        "origin": "data/reports (hold-out)",
+        "holdout": true,
+        "particles": 0
+      },
+      {
+        "path": "data\\reports\\Field  CRI.I. 26-146 Particle In Z Hole Sr.No-2702 (M&M) ....22.pdf",
+        "origin": "data/reports (hold-out)",
+        "holdout": true,
+        "particles": 1
+      },
+      {
+        "path": "data\\reports\\Field CRI.I. 26-108 Particle In IC Stud (ISUZU) ......14.pdf",
+        "origin": "data/reports (hold-out)",
+        "holdout": true,
+        "particles": 2
+      },
+      {
+        "path": "data\\reports\\Field CRI.I. 26-130 NB Seat Area Particle & Ball Damage (M&M) ....11.pdf",
+        "origin": "data/reports (hold-out)",
+        "holdout": true,
+        "particles": 3
+      },
+      {
+        "path": "data\\crin_reports_docx\\CRIN\\0 Km\\0km-CRI.I.24.16...M&M ...................27.fromdoc.docx",
+        "origin": "data/crin_reports_docx (CRI report filed in the CRIN corpus)",
+        "holdout": false,
+        "particles": 3
+      },
+      {
+        "path": "data\\crin_reports_docx\\CRIN\\0 Km\\0km_M&M_CRI.I.24.70_113 Armature Bolt and Valve Spring Particle.fromdoc.docx",
+        "origin": "data/crin_reports_docx (CRI report filed in the CRIN corpus)",
+        "holdout": false,
+        "particles": 2
+      }
+    ],
+    "tables": [
+      {
+        "path": "data\\primary\\EDS_Internal_Report_Particle_Dataset.csv",
+        "rows": 463,
+        "columns": 195
+      },
+      {
+        "path": "data\\primary\\eds_spectra_clean.csv",
+        "rows": 575,
+        "columns": 51
+      }
+    ]
+  },
+  "raw_errors": [],
+  "excluded": [
+    {
+      "source": "data\\reports\\0Km CRI.I. 26-96 Particles In NB Seat Area 3252 (TCL) ...... 17.docx",
+      "row_ref": "data\\reports\\0Km CRI.I. 26-96 Particles In NB Seat Area 3252 (TCL) ...... 17.docx",
+      "outcome": "excluded:not_cri",
+      "reason": "file name says CRI but the report is a CRIN report (complaint 'CRIN.I. 26-96', report 'CC-CRIN-QMM2-KZ261018')"
+    },
+    {
+      "source": "CRI/CRI.Z. 25-09 Particle on Nozzle Top (Sr.No-3371-3) ....04.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:6#spectrum1",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/CRI.Z. 25-09 Particle on Nozzle Top (Sr.No-3371-3) ....04.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:6#spectrum2",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 26-16 Particle In IC Stud (M&M) ....28.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:10#spectrum1",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 26-16 Particle In IC Stud (M&M) ....28.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:10#spectrum2",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 25-93 Particle Collected From Armature Plate (M&M) .....17.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:11#spectrum1",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 25-93 Particle Collected From Armature Plate (M&M) .....17.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:11#spectrum2",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 25-93 Particle Collected From Armature Plate (M&M) .....17.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:12#spectrum1",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 25-93 Particle Collected From Armature Plate (M&M) .....17.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:13#spectrum1",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 25-93 Particle Collected From Armature Plate (M&M) .....17.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:13#spectrum2",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 26-06 Particles On AH. Plate  (TML) ......28.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:14#spectrum1",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 26-06 Particles On AH. Plate  (TML) ......28.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:14#spectrum2",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 26-06 Particles On AH. Plate  (TML) ......28.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:15#spectrum1",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 26-06 Particles On AH. Plate  (TML) ......28.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:15#spectrum2",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 26-06 Particles On AH. Plate  (TML) ......28.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:16#spectrum1",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 26-06 Particles On AH. Plate  (TML) ......28.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:16#spectrum2",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 26-06 Particles On AH. Plate  (TML) ......28.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:16#spectrum3",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 26-06 Particles On AH. Plate  (TML) ......28.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:16#spectrum4",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 26-06 Particles On AH. Plate  (TML) ......28.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:16#spectrum5",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 26-62 Particle In Z Hole (A.L.) ......12.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:19",
+      "outcome": "repaired:garbage_field:Probable_Internal_Source",
+      "reason": "Probable_Internal_Source: contains the Word image placeholder '[pic]'; field blanked"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 25-136 Particle On AH Plate (M&M) .....13.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:21#spectrum1",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 25-136 Particle On AH Plate (M&M) .....13.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:21#spectrum2",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 25-136 Particle On AH Plate (M&M) .....13.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:22#spectrum1",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 25-136 Particle On AH Plate (M&M) .....13.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:22#spectrum2",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 25-136 Particle On AH Plate (M&M) .....13.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:23#spectrum1",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 25-136 Particle On AH Plate (M&M) .....13.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:23#spectrum2",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 25-58 Particle in IC Stud Cone (M&M) ...15.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:28#spectrum1",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 25-58 Particle in IC Stud Cone (M&M) ...15.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:28#spectrum2",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 26-60 Particle On Small O Ring (ISUZU) ....25.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:34#spectrum1",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 24-70 Particle on AH. Bolt (M&M) .....17.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:42",
+      "outcome": "excluded:raw_report_supersedes",
+      "reason": "raw report for CRI.I.24-70 is on disk"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 24-70 Particle on AH. Bolt (M&M) .....17.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:43",
+      "outcome": "excluded:raw_report_supersedes",
+      "reason": "raw report for CRI.I.24-70 is on disk"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 24-70 Particle on AH. Bolt (M&M) .....17.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:44",
+      "outcome": "excluded:raw_report_supersedes",
+      "reason": "raw report for CRI.I.24-70 is on disk"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 24-70 Particle on AH. Bolt (M&M) .....17.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:45",
+      "outcome": "excluded:raw_report_supersedes",
+      "reason": "raw report for CRI.I.24-70 is on disk"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 24-70 Particle on AH. Bolt (M&M) .....17.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:46",
+      "outcome": "excluded:raw_report_supersedes",
+      "reason": "raw report for CRI.I.24-70 is on disk"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 25-182 Particle In Bar-Filter  (M&M) ......23.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:58#spectrum1",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 25-182 Particle In Bar-Filter  (M&M) ......23.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:58#spectrum2",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 25-182 Particle In Bar-Filter  (M&M) ......23.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:60#spectrum1",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 25-182 Particle In Bar-Filter  (M&M) ......23.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:60#spectrum2",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 24-51 Particle on VFK Spring (M&M) ....23.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:65#spectrum1",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 24-51 Particle on VFK Spring (M&M) ....23.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:65#spectrum2",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 24-51 Particle on VFK Spring (M&M) ....23.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:66#spectrum1",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 24-51 Particle on VFK Spring (M&M) ....23.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:66#spectrum2",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 24-51 Particle on VFK Spring (M&M) ....23.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:67#spectrum1",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 24-51 Particle on VFK Spring (M&M) ....23.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:67#spectrum2",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 24-51 Particle on VFK Spring (M&M) ....23.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:67#spectrum3",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 24-51 Particle on VFK Spring (M&M) ....23.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:67",
+      "outcome": "repaired:garbage_field:Probable_Internal_Source",
+      "reason": "Probable_Internal_Source: contains the Word image placeholder '[pic]'; field blanked"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 24-51 Particle on VFK Spring (M&M) ....23.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:68#spectrum1",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 24-51 Particle on VFK Spring (M&M) ....23.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:69#spectrum1",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 24-51 Particle on VFK Spring (M&M) ....23.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:70#spectrum1",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 24-51 Particle on VFK Spring (M&M) ....23.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:70#spectrum2",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 24-51 Particle on VFK Spring (M&M) ....23.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:70",
+      "outcome": "repaired:garbage_field:Probable_Internal_Source",
+      "reason": "Probable_Internal_Source: contains the Word image placeholder '[pic]'; field blanked"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 24-51 Particle on VFK Spring (M&M) ....23.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:71#spectrum1",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 24-51 Particle on VFK Spring (M&M) ....23.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:71#spectrum2",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 24-51 Particle on VFK Spring (M&M) ....23.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:71",
+      "outcome": "repaired:garbage_field:Probable_Internal_Source",
+      "reason": "Probable_Internal_Source: contains the Word image placeholder '[pic]'; field blanked"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 24-63 Particle on AH. Plate  (M&M) .....28.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:73#spectrum1",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 24-63 Particle on AH. Plate  (M&M) .....28.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:73#spectrum2",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 24-63 Particle on AH. Plate  (M&M) .....28.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:73#spectrum3",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 24-63 Particle on AH. Plate  (M&M) .....28.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:74#spectrum1",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 24-63 Particle on AH. Plate  (M&M) .....28.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:74#spectrum2",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 24-63 Particle on AH. Plate  (M&M) .....28.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:75#spectrum1",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 24-63 Particle on AH. Plate  (M&M) .....28.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:75#spectrum2",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 24-63 Particle on AH. Plate  (M&M) .....28.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:76#spectrum1",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 24-63 Particle on AH. Plate  (M&M) .....28.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:76#spectrum2",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 24-63 Particle on AH. Plate  (M&M) .....28.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:77#spectrum1",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 24-63 Particle on AH. Plate  (M&M) .....28.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:77#spectrum2",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 25-93 Particle On Armature Plate (M&M) .....15.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:80#spectrum1",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 25-93 Particle On Armature Plate (M&M) .....15.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:80#spectrum2",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 25-93 Particle On Armature Plate (M&M) .....15.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:81#spectrum1",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 25-93 Particle On Armature Plate (M&M) .....15.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:82#spectrum1",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 25-93 Particle On Armature Plate (M&M) .....15.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:83#spectrum1",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 25-93 Particle On Armature Plate (M&M) .....15.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:84#spectrum1",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 25-93 Particle On Armature Plate (M&M) .....15.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:85#spectrum1",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 25-93 Particle On Armature Plate (M&M) .....15.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:85#spectrum2",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 25-48 Particle Near Small O-Ring (Escort) ….23.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:89#spectrum1",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 25-48 Particle Near Small O-Ring (Escort) ….23.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:89#spectrum2",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/0KM CRI.I. 24-76 Particle on Magnet Group ....04.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:90#spectrum1",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/0KM CRI.I. 24-76 Particle on Magnet Group ....04.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:90#spectrum2",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/0KM CRI.I. 24-76 Particle on Magnet Group ....04.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:95#spectrum1",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/0KM CRI.I. 24-76 Particle on Magnet Group ....04.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:95#spectrum2",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/0KM CRI.I. 24-76 Particle on Magnet Group ....04.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:96#spectrum1",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/0KM CRI.I. 24-76 Particle on Magnet Group ....04.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:96#spectrum2",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/0KM CRI.I. 24-76 Particle on Armature Group ....04.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:99#spectrum1",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/0KM CRI.I. 24-76 Particle on Armature Group ....04.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:99#spectrum2",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/0KM CRI.I. 24-76 Particle on Armature Group ....04.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:100#spectrum1",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/0KM CRI.I. 24-76 Particle on Armature Group ....04.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:100#spectrum2",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/0KM CRI.I. 24-76 Particle on Armature Group ....04.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:101#spectrum1",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/0KM CRI.I. 24-76 Particle on Armature Group ....04.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:101#spectrum2",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/0KM CRI.I. 24-76 Particle on Armature Group ....04.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:101#spectrum3",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 25-107 Particle On AH Plate (M&M) ....27.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:102#spectrum1",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 25-107 Particle On AH Plate (M&M) ....27.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:102#spectrum2",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 24-47 Particle on Nozzle HP ((M&M) .....22.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:106#spectrum1",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 24-47 Particle on Nozzle HP ((M&M) .....22.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:106#spectrum2",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 24-47 Particle on Nozzle HP ((M&M) .....22.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:106",
+      "outcome": "repaired:garbage_field:Probable_Internal_Source",
+      "reason": "Probable_Internal_Source: contains the Word image placeholder '[pic]'; field blanked"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 25-176 Particle In Bar-Filter (M&M) ......07.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:118#spectrum1",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 25-176 Particle In Bar-Filter (M&M) ......07.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:118#spectrum2",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 25-176 Particle In Bar-Filter (M&M) ......07.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:119#spectrum1",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 25-176 Particle In Bar-Filter (M&M) ......07.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:119#spectrum2",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 25-136 Particle On VSS (M&M) .....19.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:123#spectrum1",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 25-136 Particle On VSS (M&M) .....19.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:123#spectrum2",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 25-136 Particle On VSS (M&M) .....19.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:123#spectrum3",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 26-59 Particle In IC Stud Sr.No-0107 (M&M) …..15.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:131#spectrum1",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 26-59 Particle In IC Stud Sr.No-0107 (M&M) …..15.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:131#spectrum2",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 26-59 Particle In IC Stud Sr.No-0107 (M&M) …..15.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:131",
+      "outcome": "repaired:garbage_field:Probable_Internal_Source",
+      "reason": "Probable_Internal_Source: contains a run of >= 6 Word-binary characters; field blanked"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 24-70 Particle on Magnet Group (M&M) .....17.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:142",
+      "outcome": "excluded:raw_report_supersedes",
+      "reason": "raw report for CRI.I.24-70 is on disk"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 24-70 Particle on Magnet Group (M&M) .....17.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:143",
+      "outcome": "excluded:raw_report_supersedes",
+      "reason": "raw report for CRI.I.24-70 is on disk"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 24-70 Particle on Magnet Group (M&M) .....17.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:144",
+      "outcome": "excluded:raw_report_supersedes",
+      "reason": "raw report for CRI.I.24-70 is on disk"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 26-56 Particle In NB Seat Area (M&M) .....13.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:158#spectrum1",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 26-56 Particle In NB Seat Area (M&M) .....13.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:158#spectrum2",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 24-51 Particle on AH Group (M&M) ....25.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:170#spectrum1",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 24-51 Particle on AH Group (M&M) ....25.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:170#spectrum2",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 24-51 Particle on AH Group (M&M) ....25.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:170#spectrum3",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 24-51 Particle on AH Group (M&M) ....25.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:170",
+      "outcome": "repaired:garbage_field:Probable_Internal_Source",
+      "reason": "Probable_Internal_Source: contains the Word image placeholder '[pic]'; field blanked"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 24-51 Particle on AH Group (M&M) ....25.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:171#spectrum1",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 24-51 Particle on AH Group (M&M) ....25.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:171#spectrum2",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 24-51 Particle on AH Group (M&M) ....25.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:171#spectrum3",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 24-51 Particle on AH Group (M&M) ....25.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:171",
+      "outcome": "repaired:garbage_field:Probable_Internal_Source",
+      "reason": "Probable_Internal_Source: contains the Word image placeholder '[pic]'; field blanked"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 24-51 Particle on AH Group (M&M) ....25.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:174#spectrum1",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 24-51 Particle on AH Group (M&M) ....25.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:174#spectrum2",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 24-51 Particle on AH Group (M&M) ....25.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:174",
+      "outcome": "repaired:garbage_field:Probable_Internal_Source",
+      "reason": "Probable_Internal_Source: contains the Word image placeholder '[pic]'; field blanked"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 24-51 Particle In IC Stud (M&M) ....01.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:186#spectrum1",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 24-51 Particle In IC Stud (M&M) ....01.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:186#spectrum2",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 24-51 Particle In IC Stud (M&M) ....01.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:186#spectrum3",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 24-51 Particle In IC Stud (M&M) ....01.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:186#spectrum4",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 25-194 Particle In IC Stud (A.L.) .....25.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:187#spectrum1",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 25-194 Particle In IC Stud (A.L.) .....25.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:187#spectrum2",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 25-194 Particle In IC Stud (A.L.) .....25.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:187#spectrum3",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 25-194 Particle In IC Stud (A.L.) .....25.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:187",
+      "outcome": "repaired:garbage_field:Probable_Internal_Source",
+      "reason": "Probable_Internal_Source: contains the Word image placeholder '[pic]'; field blanked"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 25-125 Particle In IC Stud Sr.2113 (SMLI) ....25.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:190#spectrum1",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 25-125 Particle In IC Stud Sr.2113 (SMLI) ....25.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:190#spectrum2",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/0km CRI.I.26.111 Particles For Analysis (FUSO)  …06.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:193#spectrum1",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/0km CRI.I.26.111 Particles For Analysis (FUSO)  …06.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:193",
+      "outcome": "kept:label_dropped_garbage",
+      "reason": "probable_injector_source: contains a run of >= 6 Word-binary characters; field blanked; Probable_Internal_Source: contains a run of >= 6 Word-binary characters; field blanked; injector-source label was garbage and was dropped; particle kept unlabelled"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 25-176 Particle In Z Hole (M&M) ......14.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:198#spectrum1",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 24-63 Particle on Magnet Core (M&M) .....28.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:204#spectrum1",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 24-63 Particle on Magnet Core (M&M) .....28.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:204#spectrum2",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 24-63 Particle on Magnet Core (M&M) .....28.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:207#spectrum1",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 24-63 Particle on Magnet Core (M&M) .....28.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:207#spectrum2",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 24-63 Particle on Magnet Core (M&M) .....28.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:207",
+      "outcome": "repaired:garbage_field:Probable_Internal_Source",
+      "reason": "Probable_Internal_Source: contains a run of >= 6 Word-binary characters; field blanked"
+    },
+    {
+      "source": "CRI/Field/Field CRI.I. 25-167 Particle on Valve Piston (M&M) .....08.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:222#spectrum1",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/Field/Field CRI.I. 25-187 Particle on IC Stud Cone (M&M) ......12.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:239#spectrum1",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/Field/Field CRI.I. 25-187 Particle on IC Stud Cone (M&M) ......12.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:239#spectrum2",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/Field/Field CRI.I. 25-187 Particle on IC Stud Cone (M&M) ......12.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:239",
+      "outcome": "kept:label_dropped_garbage",
+      "reason": "probable_injector_source: contains a run of >= 6 Word-binary characters; field blanked; Probable_Internal_Source: contains a run of >= 6 Word-binary characters; field blanked; injector-source label was garbage and was dropped; particle kept unlabelled"
+    },
+    {
+      "source": "CRI/Field/Field CRI.I. 25-187 Particle At NB Seat (M&M) ….07.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:243#spectrum1",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/Field/Field CRI.I. 26-95 Particle In IC Stud (A.L.) .....13.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:254#spectrum1",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/Field/Field CRI.I. 26-95 Particle In IC Stud (A.L.) .....13.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:254#spectrum2",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/Field/Field CRI.I. 26-95 Particle In IC Stud (A.L.) .....13.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:254#spectrum3",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/Field/Field CRI.I. 26-84 Particle At AH Plate (M&M) …..23.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:255#spectrum1",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/Field/Field CRI.I. 26-84 Particle At AH Plate (M&M) …..23.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:255#spectrum2",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/Field/Field CRI.I. 26-84 Particle At AH Plate (M&M) …..23.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:258#spectrum1",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/Field/Field CRI.I. 25-158 Particle In IC Stud SR-0068 (FML) ....02.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:259#spectrum1",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/Field/Field CRI.I. 25-158 Particle In IC Stud SR-0068 (FML) ....02.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:259#spectrum2",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/Field/Field CRI.I. 25-158 Particle In IC Stud SR-0068 (FML) ....02.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:259",
+      "outcome": "repaired:garbage_field:Probable_Internal_Source",
+      "reason": "Probable_Internal_Source: contains the Word image placeholder '[pic]'; field blanked"
+    },
+    {
+      "source": "CRI/Field/Field CRI.I. 26-142 Particle In IC Stud (M&M) .....25.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:262#spectrum1",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/Field/Field CRI.I. 25-122 Particle In Magnet (A.L.) ......29.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:267#spectrum1",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/Field/Field CRI.I. 25-122 Particle In Magnet (A.L.) ......29.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:267",
+      "outcome": "repaired:garbage_field:chemistry",
+      "reason": "chemistry: 9/13 characters are outside printable text; field blanked"
+    },
+    {
+      "source": "CRI/Field/Field CRI.I. 25-06 Particle in NB Seat & Needle (SMLI) ....17.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:278#spectrum1",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/Field/Field CRI.I. 25-06 Particle in NB Seat & Needle (SMLI) ....17.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:278#spectrum2",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/Field/Field CRI.I. 25-06 Particle in NB Seat & Needle (SMLI) ....17.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:279#spectrum1",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/Field/Field CRI.I. 25-06 Particle in NB Seat & Needle (SMLI) ....17.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:279#spectrum2",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/Field/Field CRI.I. 26-146 Particle At IC Stud Sr.No-2702 (M&M) ……06.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:300",
+      "outcome": "excluded:raw_report_supersedes",
+      "reason": "raw report for CRI.I.26-146 is on disk"
+    },
+    {
+      "source": "CRI/Field/Field CRI.I. 26-70 Particle In NB Seat Area (M&M) ….10.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:317#spectrum1",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/Field/Field CRI.I. 26-70 Particle In NB Seat Area (M&M) ….10.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:317#spectrum2",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/Field/Field CRI.I. 26-70 Particle In NB Seat Area (M&M) ….10.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:317#spectrum3",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/Field/Field CRI.I. 25-181 Particle NB Seat Area  (M&M) ......18.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:326#spectrum1",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/Field/Field CRI.I. 25-181 Particle NB Seat Area  (M&M) ......18.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:326#spectrum2",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/Field/Field CRI.I. 26-108 Particle In IC Stud (ISUZU) ......14.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:327",
+      "outcome": "excluded:raw_report_supersedes",
+      "reason": "raw report for CRI.I.26-108 is on disk"
+    },
+    {
+      "source": "CRI/Field/Field  CRI.I. 26-146 Particle At IC Stud Sr.No-2711 (M&M) ……19.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:331",
+      "outcome": "excluded:raw_report_supersedes",
+      "reason": "raw report for CRI.I.26-146 is on disk"
+    },
+    {
+      "source": "CRI/Field/Field  CRI.I. 26-146 Particle In Z Hole Sr.No-2702 (M&M) ……22.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:333",
+      "outcome": "excluded:raw_report_supersedes",
+      "reason": "raw report for CRI.I.26-146 is on disk"
+    },
+    {
+      "source": "CRI/Field/Field CRI.I. 25-89 Particle In IC Stud (M&M) ....10.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:347#spectrum1",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/Field/Field  CRI.I. 26-146 Particle At Bar Filter Sr.No-2378 (M&M) …..09.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:358",
+      "outcome": "excluded:raw_report_supersedes",
+      "reason": "raw report for CRI.I.26-146 is on disk"
+    },
+    {
+      "source": "CRI/Field/Field CRI.I. 26-115 Particle In NB Seat Area Sr. No-1532-2 (SMLI) ….06.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:359#spectrum1",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/Field/Field CRI.I. 26-115 Particle In NB Seat Area Sr. No-1532-2 (SMLI) ….06.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:359#spectrum2",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/Field/Field CRI.I. 26-115 Particle In NB Seat Area Sr. No-1532-2 (SMLI) ….06.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:360#spectrum1",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/Field/Field CRI.I. 26-115 Particle In NB Seat Area Sr. No-1532-2 (SMLI) ….06.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:360#spectrum2",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/Field/Field CRI.I. 25-75 Particle Analysis (GCL) .....12.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:363#spectrum1",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/Field/Field CRI.I. 25-75 Particle Analysis (GCL) .....12.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:363#spectrum2",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/Field/Field CRI.I. 25-75 Particle Analysis (GCL) .....12.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:364#spectrum1",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/Field/Field CRI.I. 25-75 Particle Analysis (GCL) .....12.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:364#spectrum2",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/Field/Field CRI.I. 25-75 Particle Analysis (GCL) .....12.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:364#spectrum3",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/Field/Field CRI.I. 25-75 Particle Analysis (GCL) .....12.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:366#spectrum1",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/Field/Field CRI.I. 25-75 Particle Analysis (GCL) .....12.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:367#spectrum1",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/Field/Field CRI.I. 25-75 Particle Analysis (GCL) .....12.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:368#spectrum1",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/Field/Field CRI.I. 26-82 Particle In IC Stud (M&M) .....25.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:372#spectrum1",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/Field/Field CRI.I. 26-82 Particle In IC Stud (M&M) .....25.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:372#spectrum2",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/Field/Field CRI.I. 26-82 Particle In IC Stud (M&M) .....25.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:372",
+      "outcome": "repaired:garbage_field:Probable_Internal_Source",
+      "reason": "Probable_Internal_Source: contains a run of >= 6 Word-binary characters; field blanked"
+    },
+    {
+      "source": "CRI/Field/Field CRI.I. 25-128 Particle in Bar-Filter (SMLI) …..25.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:381#spectrum1",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/Field/Field CRI.I. 25-128 Particle in Bar-Filter (SMLI) …..25.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:381#spectrum2",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/Field/Field  CRI.I. 26-146 Particle In Z Hole Sr.No-2702 (M&M) ……22--.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:389",
+      "outcome": "excluded:raw_report_supersedes",
+      "reason": "raw report for CRI.I.26-146 is on disk"
+    },
+    {
+      "source": "CRI/Field/Field CRI.I. 26-88 Particles In NB Seat Area (M&M) .....06.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:391#spectrum1",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/Field/Field CRI.I. 26-78 Particle In NB Seat Area (M&M) .....07.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:394#spectrum1",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/Field/Field CRI.I. 26-78 Particle In NB Seat Area (M&M) .....07.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:394#spectrum2",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/Field/Field CRI.I. 26-88 Particles In Bar Filter Sr. No-3762-2 (M&M) ….14.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:401#spectrum1",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/Field/Field CRI.I. 26-88 Particles In Bar Filter Sr. No-3762-2 (M&M) ….14.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:401#spectrum2",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/Field/Field CRI.I. 26-50 NB & Particles Analysis (SMLI) ....11.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:404#spectrum1",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/Field/Field CRI.I. 26-50 NB & Particles Analysis (SMLI) ....11.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:404",
+      "outcome": "repaired:garbage_field:Probable_Internal_Source",
+      "reason": "Probable_Internal_Source: contains a run of >= 6 Word-binary characters; field blanked"
+    },
+    {
+      "source": "CRI/0 Km/Direct/0Km CRI.I. 23-150 Particle At V.Pc.& V. Piston (M&M) ....25.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:435#spectrum1",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/Direct/0Km CRI.I. 23-150 Particle At V.Pc.& V. Piston (M&M) ....25.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:435#spectrum2",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/Direct/0Km CRI.I. 23-150 Particle At V.Pc.& V. Piston (M&M) ....25.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:435#spectrum3",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/Direct/0Km CRI.I. 23-150 Particle At V.Pc.& V. Piston (M&M) ....25.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:435#spectrum4",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/Direct/0Km CRI.I. 23-150 Particle At V.Pc.& V. Piston (M&M) ....25.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:435#spectrum5",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/Direct/0Km CRI.I. 23-150 Particle in Spray Hole (M&M) ....15.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:441#spectrum1",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/Direct/0Km CRI.I. 23-150 Particle in Spray Hole (M&M) ....15.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:441#spectrum2",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/Direct/0Km CRI.I. 23-150 Particle in Spray Hole (M&M) ....15.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:441#spectrum3",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/Indirect/0Km CRI.I. 24-09 Particle on IC Stud (CNH-TTF) .....19.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:458#spectrum1",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/Indirect/0Km CRI.I. 24-09 Particle on IC Stud (CNH-TTF) .....19.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:458#spectrum2",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/Indirect/0Km CRI.I. 23-121 Particle in Z Hole (A.L.) ....25.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:461",
+      "outcome": "repaired:garbage_field:Probable_Internal_Source",
+      "reason": "Probable_Internal_Source: contains a run of >= 6 Word-binary characters; field blanked"
+    },
+    {
+      "source": "CRI/0 Km/Indirect/0Km CRI.I 24-27 Particle in IC Stud (M&M) ......29.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:462#spectrum1",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/Indirect/0Km CRI.I 24-27 Particle in IC Stud (M&M) ......29.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:462#spectrum2",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/Indirect/0Km CRI.I 24-27 Particle in IC Stud (M&M) ......29.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:462#spectrum3",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/Indirect/0Km CRI.I 24-27 Particle in IC Stud (M&M) ......29.doc.txt",
+      "row_ref": "EDS_Internal_Report_Particle_Dataset.csv:464#spectrum1",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 26-16 Particle In IC Stud (M&M) ....28.doc.txt",
+      "row_ref": "eds_spectra_clean.csv:8#spectrum1",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 26-16 Particle In IC Stud (M&M) ....28.doc.txt",
+      "row_ref": "eds_spectra_clean.csv:8#spectrum2",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 25-134 Particle In Z Hole (M&M) .....02.doc.txt",
+      "row_ref": "eds_spectra_clean.csv:10#spectrum1",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 25-134 Particle In Z Hole (M&M) .....02.doc.txt",
+      "row_ref": "eds_spectra_clean.csv:10#spectrum2",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 25-134 Particle In Z Hole (M&M) .....02.doc.txt",
+      "row_ref": "eds_spectra_clean.csv:10#spectrum3",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 25-134 Particle In Z Hole (M&M) .....02.doc.txt",
+      "row_ref": "eds_spectra_clean.csv:13#spectrum1",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 25-134 Particle In Z Hole (M&M) .....02.doc.txt",
+      "row_ref": "eds_spectra_clean.csv:13#spectrum2",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 26-06 Particles On AH. Plate  (TML) ......28.doc.txt",
+      "row_ref": "eds_spectra_clean.csv:23#spectrum1",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 26-06 Particles On AH. Plate  (TML) ......28.doc.txt",
+      "row_ref": "eds_spectra_clean.csv:23#spectrum2",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 25-132 Particle In IC Stud (ISUZU) .....02.doc.txt",
+      "row_ref": "eds_spectra_clean.csv:40#spectrum1",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 25-132 Particle In IC Stud (ISUZU) .....02.doc.txt",
+      "row_ref": "eds_spectra_clean.csv:40#spectrum2",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 25-155 Particle on Bar Filter Fen-1 (A.L.) .....11.doc.txt",
+      "row_ref": "eds_spectra_clean.csv:53#spectrum1",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 26-114 IC Stud Cone Analysis (M&M) .....09.doc.txt",
+      "row_ref": "eds_spectra_clean.csv:57",
+      "outcome": "excluded:duplicate",
+      "reason": "same spectra as an earlier site (duplicate particle)"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 26-114 IC Stud Cone Analysis (M&M) .....09.doc.txt",
+      "row_ref": "eds_spectra_clean.csv:58",
+      "outcome": "excluded:duplicate",
+      "reason": "same spectra as an earlier site (duplicate particle)"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 26-114 IC Stud Cone Analysis (M&M) .....09 - Copy.doc.txt",
+      "row_ref": "eds_spectra_clean.csv:59",
+      "outcome": "excluded:duplicate",
+      "reason": "same spectra as an earlier site (duplicate particle)"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 26-114 IC Stud Cone Analysis (M&M) .....09 - Copy.doc.txt",
+      "row_ref": "eds_spectra_clean.csv:60",
+      "outcome": "excluded:duplicate",
+      "reason": "same spectra as an earlier site (duplicate particle)"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 26-27 Particle In IC Stud Sr no-2416-6 (SMLI) ….25.doc.txt",
+      "row_ref": "eds_spectra_clean.csv:61#spectrum1",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 26-27 Particle In IC Stud Sr no-2416-6 (SMLI) ….25.doc.txt",
+      "row_ref": "eds_spectra_clean.csv:61#spectrum2",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 25-165 NB Seat Particle (M&M) ….11.doc.txt",
+      "row_ref": "eds_spectra_clean.csv:71#spectrum1",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 25-165 NB Seat Particle (M&M) ….11.doc.txt",
+      "row_ref": "eds_spectra_clean.csv:71#spectrum2",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 24-22 Particle In Z Hole (SMIL) .....11.doc.txt",
+      "row_ref": "eds_spectra_clean.csv:75#spectrum1",
+      "outcome": "excluded:value_out_of_range",
+      "reason": "values outside 0-100 wt%: {'Fe': -0.01}"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 24-51 Particle on VFK Spring (M&M) ....23.doc.txt",
+      "row_ref": "eds_spectra_clean.csv:78#spectrum1",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 24-51 Particle on VFK Spring (M&M) ....23.doc.txt",
+      "row_ref": "eds_spectra_clean.csv:78#spectrum2",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 24-141 Particle at IC Stud Cone (M&M) .....24.doc.txt",
+      "row_ref": "eds_spectra_clean.csv:102#spectrum1",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 24-141 Particle at IC Stud Cone (M&M) .....24.doc.txt",
+      "row_ref": "eds_spectra_clean.csv:102#spectrum2",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 24-141 Particle at IC Stud Cone (M&M) .....24.doc.txt",
+      "row_ref": "eds_spectra_clean.csv:102#spectrum3",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 25-132 Particle On VFK Spring (ISUZU) ….01.doc.txt",
+      "row_ref": "eds_spectra_clean.csv:105#spectrum1",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 25-132 Particle On VFK Spring (ISUZU) ….01.doc.txt",
+      "row_ref": "eds_spectra_clean.csv:105#spectrum2",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 25-93 Particle On Armature Plate (M&M) .....15.doc.txt",
+      "row_ref": "eds_spectra_clean.csv:115#spectrum1",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 25-59 Particle in Z Hole (M&M) ...17.doc.txt",
+      "row_ref": "eds_spectra_clean.csv:157#spectrum1",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 25-59 Particle in Z Hole (M&M) ...17.doc.txt",
+      "row_ref": "eds_spectra_clean.csv:157#spectrum2",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 25-59 Particle in Z Hole (M&M) ...17.doc.txt",
+      "row_ref": "eds_spectra_clean.csv:157#spectrum3",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 26-59 Particle In IC Stud Sr.No-2280 (M&M) …..14.doc.txt",
+      "row_ref": "eds_spectra_clean.csv:163#spectrum1",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 26-59 Particle In IC Stud Sr.No-2280 (M&M) …..14.doc.txt",
+      "row_ref": "eds_spectra_clean.csv:163#spectrum2",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 26-59 Particle In IC Stud Sr.No-2280 (M&M) …..14.doc.txt",
+      "row_ref": "eds_spectra_clean.csv:165#spectrum1",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 26-59 Particle In IC Stud Sr.No-2280 (M&M) …..14.doc.txt",
+      "row_ref": "eds_spectra_clean.csv:165#spectrum2",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 26-59 Particle In IC Stud Sr.No-2280 (M&M) …..14.doc.txt",
+      "row_ref": "eds_spectra_clean.csv:167#spectrum1",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 26-59 Particle In IC Stud Sr.No-2280 (M&M) …..14.doc.txt",
+      "row_ref": "eds_spectra_clean.csv:167#spectrum2",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 25-147 Particle On AH. Plate (M&M) ....13.doc.txt",
+      "row_ref": "eds_spectra_clean.csv:172#spectrum1",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 25-147 Particle On AH. Plate (M&M) ....13.doc.txt",
+      "row_ref": "eds_spectra_clean.csv:172#spectrum2",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 24-47 Particle on AH Plate  ((M&M) .....01.doc.txt",
+      "row_ref": "eds_spectra_clean.csv:178#spectrum1",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 24-47 Particle on AH Plate  ((M&M) .....01.doc.txt",
+      "row_ref": "eds_spectra_clean.csv:178#spectrum2",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 24-47 Particle on AH Plate  ((M&M) .....01.doc.txt",
+      "row_ref": "eds_spectra_clean.csv:178#spectrum3",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 24-62 Particle in Z Hole (M&M) .....12.doc.txt",
+      "row_ref": "eds_spectra_clean.csv:182#spectrum1",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 24-62 Particle in Z Hole (M&M) .....12.doc.txt",
+      "row_ref": "eds_spectra_clean.csv:182#spectrum2",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 25-165 NB Seat Particle (M&M) ….11 Additional.doc.txt",
+      "row_ref": "eds_spectra_clean.csv:205",
+      "outcome": "excluded:duplicate",
+      "reason": "same spectra as an earlier site (duplicate particle)"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 25-194 Particle In IC Stud (A.L.) .....25.doc.txt",
+      "row_ref": "eds_spectra_clean.csv:214#spectrum1",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 25-194 Particle In IC Stud (A.L.) .....25.doc.txt",
+      "row_ref": "eds_spectra_clean.csv:214#spectrum2",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 25-165 Particle In IC Stud Cone (M&M) ......08.doc.txt",
+      "row_ref": "eds_spectra_clean.csv:218#spectrum1",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 25-165 Particle In IC Stud Cone (M&M) ......08.doc.txt",
+      "row_ref": "eds_spectra_clean.csv:218#spectrum2",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/0km CRI.I.26.111 Particles For Analysis (FUSO)  …06.doc.txt",
+      "row_ref": "eds_spectra_clean.csv:224#spectrum1",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 26-09 Particle on Small O Ring (M&M) .....29.doc.txt",
+      "row_ref": "eds_spectra_clean.csv:236",
+      "outcome": "excluded:duplicate",
+      "reason": "same spectra as an earlier site (duplicate particle)"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 26-09 Particle on Small O Ring (M&M) .....29.doc.txt",
+      "row_ref": "eds_spectra_clean.csv:238",
+      "outcome": "excluded:duplicate",
+      "reason": "same spectra as an earlier site (duplicate particle)"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 26-09 Particle on Small O Ring (M&M) .....29.doc.txt",
+      "row_ref": "eds_spectra_clean.csv:239",
+      "outcome": "excluded:duplicate",
+      "reason": "same spectra as an earlier site (duplicate particle)"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 26-09 Particle on Small O Ring (M&M) .....29.doc.txt",
+      "row_ref": "eds_spectra_clean.csv:240",
+      "outcome": "excluded:duplicate",
+      "reason": "same spectra as an earlier site (duplicate particle)"
+    },
+    {
+      "source": "CRI/0 Km/0Km CRI.I. 26-09 Particle on Small O Ring (M&M) .....29.doc.txt",
+      "row_ref": "eds_spectra_clean.csv:241",
+      "outcome": "excluded:duplicate",
+      "reason": "same spectra as an earlier site (duplicate particle)"
+    },
+    {
+      "source": "CRI/Field/Field CRI.I. 26-19 Particle In NB Seat SR-0643-2 (TML) .....29.doc.txt",
+      "row_ref": "eds_spectra_clean.csv:252#spectrum1",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/Field/Field CRI.I. 26-130 NB Seat Area Particle & Ball Damage (M&M) ….11.doc.txt",
+      "row_ref": "eds_spectra_clean.csv:274",
+      "outcome": "excluded:raw_report_supersedes",
+      "reason": "raw report for CRI.I.26-130 is on disk"
+    },
+    {
+      "source": "CRI/Field/Field CRI.I. 24-172 Particle in IC Stud (TML) .....14.doc.txt",
+      "row_ref": "eds_spectra_clean.csv:275#spectrum1",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/Field/Field CRI.I. 24-172 Particle in IC Stud (TML) .....14.doc.txt",
+      "row_ref": "eds_spectra_clean.csv:275#spectrum2",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/Field/Field CRI.I. 25-60 Particle In IC Stud SR No.-1169 (M&M) ....05.doc.txt",
+      "row_ref": "eds_spectra_clean.csv:278#spectrum1",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/Field/Field CRI.I. 25-60 Particle In IC Stud SR No.-1169 (M&M) ....05.doc.txt",
+      "row_ref": "eds_spectra_clean.csv:278#spectrum2",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/Field/Field CRI.I. 25-60 Particle In IC Stud SR No.-1169 (M&M) ....05.doc.txt",
+      "row_ref": "eds_spectra_clean.csv:280#spectrum1",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/Field/Field CRI.I. 25-60 Particle In IC Stud SR No.-1169 (M&M) ....05.doc.txt",
+      "row_ref": "eds_spectra_clean.csv:280#spectrum2",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/Field/Field CRI.I. 26-146 Particle In IC Stud (M&M) ……21.doc.txt",
+      "row_ref": "eds_spectra_clean.csv:295",
+      "outcome": "excluded:raw_report_supersedes",
+      "reason": "raw report for CRI.I.26-146 is on disk"
+    },
+    {
+      "source": "CRI/Field/Field CRI.I. 26-84 Inj. Body Analysis (M&M) …..23.doc.txt",
+      "row_ref": "eds_spectra_clean.csv:308",
+      "outcome": "excluded:duplicate",
+      "reason": "same spectra as an earlier site (duplicate particle)"
+    },
+    {
+      "source": "CRI/Field/Field CRI.I. 26-84 Inj. Body Analysis (M&M) …..23.doc.txt",
+      "row_ref": "eds_spectra_clean.csv:310",
+      "outcome": "excluded:duplicate",
+      "reason": "same spectra as an earlier site (duplicate particle)"
+    },
+    {
+      "source": "CRI/Field/Field CRI.I. 25-44 Particle in IC Stud (M&M) .....25.doc.txt",
+      "row_ref": "eds_spectra_clean.csv:317#spectrum1",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/Field/Field CRI.I. 25-44 Particle in IC Stud (M&M) .....25.doc.txt",
+      "row_ref": "eds_spectra_clean.csv:317#spectrum2",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/Field/Field CRI.I. 26-96 NB &Needle Analysis Sr. No-1836-1 (TML) ......10 .doc.txt",
+      "row_ref": "eds_spectra_clean.csv:321",
+      "outcome": "excluded:duplicate",
+      "reason": "same spectra as an earlier site (duplicate particle)"
+    },
+    {
+      "source": "CRI/Field/Field CRI.I. 26-96 NB &Needle Analysis Sr. No-1836-1 (TML) ......10 .doc.txt",
+      "row_ref": "eds_spectra_clean.csv:322",
+      "outcome": "excluded:duplicate",
+      "reason": "same spectra as an earlier site (duplicate particle)"
+    },
+    {
+      "source": "CRI/Field/Field CRI.I. 26-96 NB &Needle Analysis Sr. No-1836-1 (TML) ......10 .doc.txt",
+      "row_ref": "eds_spectra_clean.csv:324",
+      "outcome": "excluded:duplicate",
+      "reason": "same spectra as an earlier site (duplicate particle)"
+    },
+    {
+      "source": "CRI/Field/Field CRI.I. 26-65 NB Seat Area Particle (M&M) .....18.doc.txt",
+      "row_ref": "eds_spectra_clean.csv:334#spectrum1",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/Field/Field CRI.I. 26-65 NB Seat Area Particle (M&M) .....18.doc.txt",
+      "row_ref": "eds_spectra_clean.csv:334#spectrum2",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/Field/Field CRI.I. 26-19 Particle In NB Seat SR-0639-1 (TML) .....25.doc.txt",
+      "row_ref": "eds_spectra_clean.csv:354#spectrum1",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/Field/Field CRI.I. 26-19 Particle In IC Stud (TML) .....14.doc.txt",
+      "row_ref": "eds_spectra_clean.csv:355#spectrum1",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/Field/Field CRI.I. 26-19 Particle In IC Stud (TML) .....14.doc.txt",
+      "row_ref": "eds_spectra_clean.csv:355#spectrum2",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/Field/Field CRI.I. 26-117 Particle In IC Stud Sr.No-0664-2 (SMLI) ……..22.doc.txt",
+      "row_ref": "eds_spectra_clean.csv:357#spectrum1",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/Field/Field CRI.I. 26-117 Particle In IC Stud Sr.No-0664-2 (SMLI) ……..22.doc.txt",
+      "row_ref": "eds_spectra_clean.csv:357#spectrum2",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/Field/Field CRI.I. 24-168 Sr. No-0298 Particle in IC Stud (AL) ....08.doc.txt",
+      "row_ref": "eds_spectra_clean.csv:359#spectrum1",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/Field/Field CRI.I. 24-168 Sr. No-0298 Particle in IC Stud (AL) ....08.doc.txt",
+      "row_ref": "eds_spectra_clean.csv:359#spectrum2",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/Field/Field CRI.I. 24-168 Sr. No-0298 Particle in IC Stud (AL) ....08.doc.txt",
+      "row_ref": "eds_spectra_clean.csv:361#spectrum1",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/Field/Field CRI.I. 24-168 Sr. No-0298 Particle in IC Stud (AL) ....08.doc.txt",
+      "row_ref": "eds_spectra_clean.csv:361#spectrum2",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/Field/Field CRI.I. 24-168 Sr. No-0298 Particle in IC Stud (AL) ....08.doc.txt",
+      "row_ref": "eds_spectra_clean.csv:363#spectrum1",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/Field/Field CRI.I. 25-73 Particle in Z Hole (M&M) ....04.doc.txt",
+      "row_ref": "eds_spectra_clean.csv:374#spectrum1",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/Field/Field CRI.I. 25-73 Particle in Z Hole (M&M) ....04.doc.txt",
+      "row_ref": "eds_spectra_clean.csv:374#spectrum2",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/Field/Field CRI.I. 25-73 Particle in Z Hole (M&M) ....04.doc.txt",
+      "row_ref": "eds_spectra_clean.csv:374#spectrum3",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/Field/Field CRI.I. 25-73 Particle in Z Hole (M&M) ....04.doc.txt",
+      "row_ref": "eds_spectra_clean.csv:377#spectrum1",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/Field/Field CRI.I. 25-73 Particle in Z Hole (M&M) ....04.doc.txt",
+      "row_ref": "eds_spectra_clean.csv:377#spectrum2",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/Field/Field CRI.I. 26-70 Particle In NB Seat Area (M&M) ….10.doc.txt",
+      "row_ref": "eds_spectra_clean.csv:379#spectrum1",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/Field/Field CRI.I. 26-70 Particle In NB Seat Area (M&M) ….10.doc.txt",
+      "row_ref": "eds_spectra_clean.csv:383#spectrum1",
+      "outcome": "excluded:value_out_of_range",
+      "reason": "values outside 0-100 wt%: {'As': -0.08}"
+    },
+    {
+      "source": "CRI/Field/Field CRI.I. 26-99 NB &Needle Analysis Sr. No-0520-1 (TML) ......22 .doc.txt",
+      "row_ref": "eds_spectra_clean.csv:396",
+      "outcome": "excluded:duplicate",
+      "reason": "same spectra as an earlier site (duplicate particle)"
+    },
+    {
+      "source": "CRI/Field/Field CRI.I. 26-99 NB &Needle Analysis Sr. No-0520-1 (TML) ......22 .doc.txt",
+      "row_ref": "eds_spectra_clean.csv:397",
+      "outcome": "excluded:duplicate",
+      "reason": "same spectra as an earlier site (duplicate particle)"
+    },
+    {
+      "source": "CRI/Field/Field CRI.I. 25-60 Particle In IC Stud SR No.-1120 (M&M) ....27.doc.txt",
+      "row_ref": "eds_spectra_clean.csv:407#spectrum1",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/Field/Field CRI.I. 25-60 Particle In IC Stud SR No.-1120 (M&M) ....27.doc.txt",
+      "row_ref": "eds_spectra_clean.csv:408#spectrum1",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/Field/Field CRI.I. 25-60 Particle In IC Stud SR No.-1120 (M&M) ....27.doc.txt",
+      "row_ref": "eds_spectra_clean.csv:408#spectrum2",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/Field/Field CRI.I. 26-43 Particle In Z Hole (M&M) ……29.doc.txt",
+      "row_ref": "eds_spectra_clean.csv:423",
+      "outcome": "excluded:duplicate",
+      "reason": "same spectra as an earlier site (duplicate particle)"
+    },
+    {
+      "source": "CRI/Field/Field CRI.I. 26-43 Particle In Z Hole (M&M) ……29.doc.txt",
+      "row_ref": "eds_spectra_clean.csv:425",
+      "outcome": "excluded:duplicate",
+      "reason": "same spectra as an earlier site (duplicate particle)"
+    },
+    {
+      "source": "CRI/Field/Field CRI.I. 26-43 Particle In Z Hole (M&M) ……29.doc.txt",
+      "row_ref": "eds_spectra_clean.csv:426",
+      "outcome": "excluded:duplicate",
+      "reason": "same spectra as an earlier site (duplicate particle)"
+    },
+    {
+      "source": "CRI/Field/Field CRI.I. 24-125 Particle in IC Stud (ISUZU) .....22.doc.txt",
+      "row_ref": "eds_spectra_clean.csv:427#spectrum1",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/Field/Field CRI.I. 24-125 Particle in IC Stud (ISUZU) .....22.doc.txt",
+      "row_ref": "eds_spectra_clean.csv:427#spectrum2",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/Field/Field CRI.I. 26-69 Particle In IC Stud Cone (M&M) .....10.doc.txt",
+      "row_ref": "eds_spectra_clean.csv:429#spectrum1",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/Field/Field CRI.I. 26-69 Particle In IC Stud Cone (M&M) .....10.doc.txt",
+      "row_ref": "eds_spectra_clean.csv:429#spectrum2",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/Field/Field CRI.I. 25-171 Particle In Z Hole (M&M) ….12.doc.txt",
+      "row_ref": "eds_spectra_clean.csv:433#spectrum1",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/Field/Field CRI.I. 25-36 Particles on BF & Spring (ISUZU) .....29.doc.txt",
+      "row_ref": "eds_spectra_clean.csv:439#spectrum1",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/Field/Field CRI.I. 25-36 Particles on BF & Spring (ISUZU) .....29.doc.txt",
+      "row_ref": "eds_spectra_clean.csv:439#spectrum2",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/Field/Field CRI.I. 25-36 Particles on BF & Spring (ISUZU) .....29.doc.txt",
+      "row_ref": "eds_spectra_clean.csv:439#spectrum3",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/Field/Field CRI.I. 25-36 Particles on BF & Spring (ISUZU) .....29.doc.txt",
+      "row_ref": "eds_spectra_clean.csv:442#spectrum1",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/Field/Field CRI.I. 25-36 Particles on BF & Spring (ISUZU) .....29.doc.txt",
+      "row_ref": "eds_spectra_clean.csv:443#spectrum1",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/Field/Field CRI.I. 25-36 Particles on BF & Spring (ISUZU) .....29.doc.txt",
+      "row_ref": "eds_spectra_clean.csv:444#spectrum1",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/Field/Field CRI.I. 25-36 Particles on BF & Spring (ISUZU) .....29.doc.txt",
+      "row_ref": "eds_spectra_clean.csv:444#spectrum2",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/Field/Field CRI.I. 25-36 Particles on BF & Spring (ISUZU) .....29.doc.txt",
+      "row_ref": "eds_spectra_clean.csv:446#spectrum1",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/Field/Field CRI.I. 25-47 Particles in IC Stud (M&M) ...21.doc.txt",
+      "row_ref": "eds_spectra_clean.csv:450#spectrum1",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/Field/Field CRI.I. 25-47 Particles in IC Stud (M&M) ...21.doc.txt",
+      "row_ref": "eds_spectra_clean.csv:450#spectrum2",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/Field/Field CRI.I. 25-47 Particles in IC Stud (M&M) ...21.doc.txt",
+      "row_ref": "eds_spectra_clean.csv:452#spectrum1",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/Field/Field CRI.I. 25-47 Particles in IC Stud (M&M) ...21.doc.txt",
+      "row_ref": "eds_spectra_clean.csv:452#spectrum2",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/Field/Field CRI.I. 25-75 Particle Analysis (GCL) .....12.doc.txt",
+      "row_ref": "eds_spectra_clean.csv:464#spectrum1",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/Field/Field CRI.I. 25-75 Particle Analysis (GCL) .....12.doc.txt",
+      "row_ref": "eds_spectra_clean.csv:464#spectrum2",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/Field/Field CRI.I. 26-85 Particle In NB Seat Area (M&M) ......22 M.doc.txt",
+      "row_ref": "eds_spectra_clean.csv:469#spectrum1",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/Field/Field CRI.I. 26-85 Particle In NB Seat Area (M&M) ......22 M.doc.txt",
+      "row_ref": "eds_spectra_clean.csv:469#spectrum2",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/Field/Field CRI.I. 24-41 NB Seat Particle (SMLI) ....22.doc.txt",
+      "row_ref": "eds_spectra_clean.csv:472#spectrum1",
+      "outcome": "excluded:value_out_of_range",
+      "reason": "values outside 0-100 wt%: {'As': -0.02}"
+    },
+    {
+      "source": "CRI/Field/Field  CRI.I. 26-146 Particle In Z Hole Sr.No-2702 (M&M) ……22--.doc.txt",
+      "row_ref": "eds_spectra_clean.csv:483",
+      "outcome": "excluded:raw_report_supersedes",
+      "reason": "raw report for CRI.I.26-146 is on disk"
+    },
+    {
+      "source": "CRI/Field/Field CRI.I. 24-208 Rust Analysis on VSS (TML) .....18.doc.txt",
+      "row_ref": "eds_spectra_clean.csv:485",
+      "outcome": "excluded:duplicate",
+      "reason": "same spectra as an earlier site (duplicate particle)"
+    },
+    {
+      "source": "CRI/Field/Field CRI.I. 24-208 Rust Analysis on VSS (TML) .....18.doc.txt",
+      "row_ref": "eds_spectra_clean.csv:488",
+      "outcome": "excluded:duplicate",
+      "reason": "same spectra as an earlier site (duplicate particle)"
+    },
+    {
+      "source": "CRI/Field/Field CRI.I. 25-60 Particle In IC Stud SR No.-1179 (M&M) ....14.doc.txt",
+      "row_ref": "eds_spectra_clean.csv:495#spectrum1",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/Field/Field CRI.I. 25-60 Particle In IC Stud SR No.-1179 (M&M) ....14.doc.txt",
+      "row_ref": "eds_spectra_clean.csv:495#spectrum2",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/Field/Field CRI.I. 25-180 Particle On Valve Piece Seat (M&M) ....05.doc.txt",
+      "row_ref": "eds_spectra_clean.csv:503#spectrum1",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/Field/Field CRI.I. 25-180 Particle On Valve Piece Seat (M&M) ....05.doc.txt",
+      "row_ref": "eds_spectra_clean.csv:503#spectrum2",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/Field/Field CRI.I. 24-41 NB Seat Particle (SMLI) ....22 Updated.doc.txt",
+      "row_ref": "eds_spectra_clean.csv:522",
+      "outcome": "excluded:duplicate",
+      "reason": "same spectra as an earlier site (duplicate particle)"
+    },
+    {
+      "source": "CRI/Field/Field CRI.I. 25-89 Particle In Dia 2.2 Body & Inlet Hole   (M&M) ....13.doc.txt",
+      "row_ref": "eds_spectra_clean.csv:533#spectrum1",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/Field/Field CRI.I. 25-180 Particle At Bar-Filter (M&M) ....14.doc.txt",
+      "row_ref": "eds_spectra_clean.csv:534#spectrum1",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/Field/Field CRI.I. 25-180 Particle At Bar-Filter (M&M) ....14.doc.txt",
+      "row_ref": "eds_spectra_clean.csv:535#spectrum1",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/Direct/0Km CRI.I. 23-127 Particle on Body NSS (M&M) ......18.doc.txt",
+      "row_ref": "eds_spectra_clean.csv:542#spectrum1",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/Direct/0Km CRI.I. 23-127 Particle on Body NSS (M&M) ......18.doc.txt",
+      "row_ref": "eds_spectra_clean.csv:542#spectrum2",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/Direct/0Km CRI.I. 23-127 Particle on Body NSS (M&M) ......18.doc.txt",
+      "row_ref": "eds_spectra_clean.csv:542#spectrum3",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/Direct/0Km CRI.I. 23-127 Particle on Body NSS (M&M) ......18.doc.txt",
+      "row_ref": "eds_spectra_clean.csv:545#spectrum1",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/Direct/0Km CRI.I. 23-127 Particle on Body NSS (M&M) ......18.doc.txt",
+      "row_ref": "eds_spectra_clean.csv:545#spectrum2",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/Direct/0Km CRI.I. 23-150 Particle in Spray Hole (M&M) ....15.doc.txt",
+      "row_ref": "eds_spectra_clean.csv:556#spectrum1",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/Direct/0Km CRI.I. 23-150 Particle in Spray Hole (M&M) ....15.doc.txt",
+      "row_ref": "eds_spectra_clean.csv:556#spectrum2",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/Direct/0Km CRI.I. 23-150 Particle in Spray Hole (M&M) ....15.doc.txt",
+      "row_ref": "eds_spectra_clean.csv:556#spectrum3",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/Indirect/0Km CRI.I. 23-127 Particle in IC Stud (M&M) ......23.doc.txt",
+      "row_ref": "eds_spectra_clean.csv:559#spectrum1",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/Indirect/0Km CRI.I. 23-127 Particle in IC Stud (M&M) ......23.doc.txt",
+      "row_ref": "eds_spectra_clean.csv:559#spectrum2",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/Indirect/0Km CRI.I. 24-19 Particle on AH. Plate (SMIL) .....13.doc.txt",
+      "row_ref": "eds_spectra_clean.csv:561#spectrum1",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/Indirect/0Km CRI.I. 24-19 Particle on AH. Plate (SMIL) .....13.doc.txt",
+      "row_ref": "eds_spectra_clean.csv:561#spectrum2",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/Indirect/0Km CRI.I. 23-154 Particle On Arm. Plate (FML) ....04.doc.txt",
+      "row_ref": "eds_spectra_clean.csv:563#spectrum1",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/Indirect/0Km CRI.I. 23-154 Particle On Arm. Plate (FML) ....04.doc.txt",
+      "row_ref": "eds_spectra_clean.csv:563#spectrum2",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/Indirect/0Km CRI.I. 23-154 Particle On Arm. Plate (FML) ....04.doc.txt",
+      "row_ref": "eds_spectra_clean.csv:563#spectrum3",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    },
+    {
+      "source": "CRI/0 Km/Other/0Km CRI.I. 23-113 Z Hole Particle (ISUZU) .....17 Updated.doc.txt",
+      "row_ref": "eds_spectra_clean.csv:575#spectrum1",
+      "outcome": "repaired:column_shift",
+      "reason": "the 'In' column came from the report's 'In stats.' header; values were moved one label along the report order (atomic number) and the trailing 100 % total was dropped"
+    }
+  ],
+  "spectrum_outcomes": {
+    "repaired:column_shift": 295,
+    "kept": 243,
+    "excluded:value_out_of_range": 3
+  },
+  "status": "partial",
+  "missing_inputs": {
+    "raw_reports": [
+      "CRI.I.23-111",
+      "CRI.I.23-113",
+      "CRI.I.23-117",
+      "CRI.I.23-121",
+      "CRI.I.23-123",
+      "CRI.I.23-126",
+      "CRI.I.23-127",
+      "CRI.I.23-136",
+      "CRI.I.23-150",
+      "CRI.I.23-154",
+      "CRI.I.23-162",
+      "CRI.I.23-181",
+      "CRI.I.23-182",
+      "CRI.I.23-187",
+      "CRI.I.23-191",
+      "CRI.I.23-192",
+      "CRI.I.23-50",
+      "CRI.I.23-53",
+      "CRI.I.23-91",
+      "CRI.I.24-09",
+      "CRI.I.24-11",
+      "CRI.I.24-113",
+      "CRI.I.24-116",
+      "CRI.I.24-117",
+      "CRI.I.24-118",
+      "CRI.I.24-125",
+      "CRI.I.24-127",
+      "CRI.I.24-140",
+      "CRI.I.24-141",
+      "CRI.I.24-152",
+      "CRI.I.24-154",
+      "CRI.I.24-156",
+      "CRI.I.24-161",
+      "CRI.I.24-164",
+      "CRI.I.24-167",
+      "CRI.I.24-168",
+      "CRI.I.24-171",
+      "CRI.I.24-172",
+      "CRI.I.24-176",
+      "CRI.I.24-188",
+      "CRI.I.24-19",
+      "CRI.I.24-207",
+      "CRI.I.24-208",
+      "CRI.I.24-211",
+      "CRI.I.24-214",
+      "CRI.I.24-22",
+      "CRI.I.24-222",
+      "CRI.I.24-223",
+      "CRI.I.24-27",
+      "CRI.I.24-40",
+      "CRI.I.24-41",
+      "CRI.I.24-46",
+      "CRI.I.24-47",
+      "CRI.I.24-49",
+      "CRI.I.24-51",
+      "CRI.I.24-61",
+      "CRI.I.24-62",
+      "CRI.I.24-63",
+      "CRI.I.24-68",
+      "CRI.I.24-69",
+      "CRI.I.24-76",
+      "CRI.I.24-81",
+      "CRI.I.24-83",
+      "CRI.I.24-85",
+      "CRI.I.24-86",
+      "CRI.I.24-87",
+      "CRI.I.25-06",
+      "CRI.I.25-08",
+      "CRI.I.25-107",
+      "CRI.I.25-122",
+      "CRI.I.25-123",
+      "CRI.I.25-124",
+      "CRI.I.25-125",
+      "CRI.I.25-127",
+      "CRI.I.25-128",
+      "CRI.I.25-132",
+      "CRI.I.25-134",
+      "CRI.I.25-135",
+      "CRI.I.25-136",
+      "CRI.I.25-137",
+      "CRI.I.25-138",
+      "CRI.I.25-145",
+      "CRI.I.25-146",
+      "CRI.I.25-147",
+      "CRI.I.25-149",
+      "CRI.I.25-155",
+      "CRI.I.25-157",
+      "CRI.I.25-158",
+      "CRI.I.25-159",
+      "CRI.I.25-161",
+      "CRI.I.25-164",
+      "CRI.I.25-165",
+      "CRI.I.25-167",
+      "CRI.I.25-168",
+      "CRI.I.25-169",
+      "CRI.I.25-170",
+      "CRI.I.25-171",
+      "CRI.I.25-172",
+      "CRI.I.25-173",
+      "CRI.I.25-175",
+      "CRI.I.25-176",
+      "CRI.I.25-177",
+      "CRI.I.25-180",
+      "CRI.I.25-181",
+      "CRI.I.25-182",
+      "CRI.I.25-183",
+      "CRI.I.25-185",
+      "CRI.I.25-186",
+      "CRI.I.25-187",
+      "CRI.I.25-192",
+      "CRI.I.25-194",
+      "CRI.I.25-196",
+      "CRI.I.25-22",
+      "CRI.I.25-26",
+      "CRI.I.25-29",
+      "CRI.I.25-36",
+      "CRI.I.25-37",
+      "CRI.I.25-43",
+      "CRI.I.25-44",
+      "CRI.I.25-47",
+      "CRI.I.25-48",
+      "CRI.I.25-50",
+      "CRI.I.25-51",
+      "CRI.I.25-52",
+      "CRI.I.25-53",
+      "CRI.I.25-54",
+      "CRI.I.25-57",
+      "CRI.I.25-58",
+      "CRI.I.25-59",
+      "CRI.I.25-60",
+      "CRI.I.25-69",
+      "CRI.I.25-72",
+      "CRI.I.25-73",
+      "CRI.I.25-74",
+      "CRI.I.25-75",
+      "CRI.I.25-77",
+      "CRI.I.25-80",
+      "CRI.I.25-82",
+      "CRI.I.25-83",
+      "CRI.I.25-84",
+      "CRI.I.25-86",
+      "CRI.I.25-87",
+      "CRI.I.25-89",
+      "CRI.I.25-92",
+      "CRI.I.25-93",
+      "CRI.I.25-94",
+      "CRI.I.26-01",
+      "CRI.I.26-03",
+      "CRI.I.26-04",
+      "CRI.I.26-05",
+      "CRI.I.26-06",
+      "CRI.I.26-09",
+      "CRI.I.26-100",
+      "CRI.I.26-102",
+      "CRI.I.26-104",
+      "CRI.I.26-105",
+      "CRI.I.26-106",
+      "CRI.I.26-107",
+      "CRI.I.26-110",
+      "CRI.I.26-111",
+      "CRI.I.26-114",
+      "CRI.I.26-115",
+      "CRI.I.26-117",
+      "CRI.I.26-118",
+      "CRI.I.26-120",
+      "CRI.I.26-121",
+      "CRI.I.26-122",
+      "CRI.I.26-124",
+      "CRI.I.26-127",
+      "CRI.I.26-131",
+      "CRI.I.26-133",
+      "CRI.I.26-142",
+      "CRI.I.26-143",
+      "CRI.I.26-15",
+      "CRI.I.26-154",
+      "CRI.I.26-16",
+      "CRI.I.26-19",
+      "CRI.I.26-20",
+      "CRI.I.26-24",
+      "CRI.I.26-27",
+      "CRI.I.26-28",
+      "CRI.I.26-29",
+      "CRI.I.26-30",
+      "CRI.I.26-32",
+      "CRI.I.26-36",
+      "CRI.I.26-40",
+      "CRI.I.26-41",
+      "CRI.I.26-42",
+      "CRI.I.26-43",
+      "CRI.I.26-44",
+      "CRI.I.26-45",
+      "CRI.I.26-46",
+      "CRI.I.26-47",
+      "CRI.I.26-48",
+      "CRI.I.26-49",
+      "CRI.I.26-50",
+      "CRI.I.26-53",
+      "CRI.I.26-55",
+      "CRI.I.26-56",
+      "CRI.I.26-57",
+      "CRI.I.26-59",
+      "CRI.I.26-60",
+      "CRI.I.26-61",
+      "CRI.I.26-62",
+      "CRI.I.26-64",
+      "CRI.I.26-65",
+      "CRI.I.26-68",
+      "CRI.I.26-69",
+      "CRI.I.26-70",
+      "CRI.I.26-78",
+      "CRI.I.26-79",
+      "CRI.I.26-82",
+      "CRI.I.26-84",
+      "CRI.I.26-85",
+      "CRI.I.26-88",
+      "CRI.I.26-90",
+      "CRI.I.26-93",
+      "CRI.I.26-95",
+      "CRI.I.26-96",
+      "CRI.I.26-97",
+      "CRI.I.26-99",
+      "CRI.Z.25-09",
+      "UNK:CRI/0 Km/0Km CRI.I. 25136 Particle at Bar Filter (M&M) ....15.doc.txt"
+    ]
+  },
+  "message": "CRI validation uses tabular rows for 223 of 229 complaints; raw reports missing for 223 complaints (listed in missing_inputs.raw_reports). Please supply the CRI report folder (the CRI/0 Km, CRI/Field and CRI/0 Km/Direct tree) to complete validation.",
+  "clean_counts": {
+    "kept": 194,
+    "kept:no_spectra": 357,
+    "repaired:column_shift": 136,
+    "repaired:garbage_field:Probable_Internal_Source": 30,
+    "kept:label_dropped_garbage": 4,
+    "repaired:garbage_field:chemistry": 2,
+    "excluded:not_cri": 1,
+    "excluded:raw_report_supersedes": 17,
+    "excluded:duplicate": 23
+  },
+  "summary": {
+    "particles": 705,
+    "particles_with_spectra": 348,
+    "spectra": 568,
+    "particles_with_family": 158,
+    "particles_with_components": 62,
+    "complaints": 229,
+    "holdout_particles": 8,
+    "families": [
+      [
+        "",
+        190
+      ],
+      [
+        "F1a",
+        89
+      ],
+      [
+        "F1b",
+        28
+      ],
+      [
+        "F8a",
+        26
+      ],
+      [
+        "EXTERNAL",
+        9
+      ],
+      [
+        "F2",
+        3
+      ],
+      [
+        "F6a",
+        2
+      ],
+      [
+        "F1c",
+        1
+      ]
+    ],
+    "components_first": [
+      [
+        "MAGNET_CORE",
+        46
+      ],
+      [
+        "CRI_INJECTOR_BODY",
+        11
+      ],
+      [
+        "NR_NUT",
+        3
+      ],
+      [
+        "IC_STUD",
+        1
+      ],
+      [
+        "VALVE_PIECE",
+        1
+      ]
+    ],
+    "unresolved_tokens": [
+      [
+        "vss",
+        31
+      ],
+      [
+        "magnet nut",
+        15
+      ],
+      [
+        "inlet connector",
+        11
+      ],
+      [
+        "nozzle body",
+        11
+      ],
+      [
+        "needle",
+        9
+      ],
+      [
+        "bushing",
+        6
+      ],
+      [
+        "valve ball",
+        6
+      ],
+      [
+        "vss screw",
+        4
+      ],
+      [
+        "edge filter",
+        3
+      ],
+      [
+        "nozzle needle",
+        3
+      ],
+      [
+        "bar filter",
+        3
+      ],
+      [
+        "dgv bushing",
+        2
+      ],
+      [
+        "filter",
+        2
+      ],
+      [
+        "nozzle nut",
+        2
+      ],
+      [
+        "retaining screw",
+        2
+      ],
+      [
+        "fixing pin",
+        2
+      ],
+      [
+        "given as in table 1 (jigs",
+        1
+      ],
+      [
+        "fixtures",
+        1
+      ],
+      [
+        "tables",
+        1
+      ],
+      [
+        "trays",
+        1
+      ],
+      [
+        "‘inlet connector",
+        1
+      ],
+      [
+        "copper washer",
+        1
+      ],
+      [
+        "straining screw",
+        1
+      ],
+      [
+        "magnet sleeve",
+        1
+      ],
+      [
+        "filter rod",
+        1
+      ]
+    ]
+  }
+}

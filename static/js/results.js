@@ -44,13 +44,18 @@ function getSupportedElements() {
   ];
 }
 
+/** UI-1: one sessionStorage key per workspace (the CRIN pages set STORAGE_PREDICTION_KEY). */
+function predictionStorageKey() {
+  return window.STORAGE_PREDICTION_KEY || 'DHATU_LATEST_PREDICTION';
+}
+
 document.addEventListener('DOMContentLoaded', () => {
   let loaded = null;
   if (window.FORCE_SERVER_PREDICTION && window.INITIAL_PREDICTION_DATA) {
     loaded = window.INITIAL_PREDICTION_DATA;
   } else {
     try {
-      const rawSession = sessionStorage.getItem('DHATU_LATEST_PREDICTION');
+      const rawSession = sessionStorage.getItem(predictionStorageKey());
       if (rawSession) {
         loaded = JSON.parse(rawSession);
       }
@@ -77,7 +82,7 @@ document.addEventListener('DOMContentLoaded', () => {
 function saveStateToSessionStorage() {
   if (!reportPredictionState) return;
   try {
-    sessionStorage.setItem('DHATU_LATEST_PREDICTION', JSON.stringify(reportPredictionState));
+    sessionStorage.setItem(predictionStorageKey(), JSON.stringify(reportPredictionState));
   } catch (e) {
     // ignore storage quota errors
   }
@@ -92,6 +97,20 @@ function renderAllResultsPage() {
   renderSummaryTable();
   renderQuickSpectrumPills();
   renderSpectrumCards();
+  renderParticlePanelSafe();
+}
+
+/** D.1: particle panel; a malformed payload must never blank the page. */
+function renderParticlePanelSafe() {
+  const el = document.getElementById('particle-panel');
+  try {
+    if (typeof window.renderParticlePanel === 'function') {
+      window.renderParticlePanel(reportPredictionState);
+    }
+  } catch (err) {
+    console.error('Particle panel render error:', err);
+    if (el) el.innerHTML = '<p class="text-xs text-slate-500">Particle analysis not available</p>';
+  }
 }
 
 function renderQuickSpectrumPills() {
@@ -907,7 +926,12 @@ async function repredictAllSpectra() {
       surface_coating: sp.surfaceCoatingMeta,
     }));
 
-    const res = await fetch('/api/analyze', {
+    // UI-2: each workspace re-predicts against its own engine (the CRIN
+    // results page sets window.ANALYZE_API_URL to /api/crin/analyze).
+    const analyzeUrl = window.ANALYZE_API_URL || '/api/analyze';
+    const location = reportPredictionState.location || reportPredictionState.particle_location
+      || (reportPredictionState.reportMetadata || {}).particle_location || '';
+    const res = await fetch(analyzeUrl, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -917,7 +941,10 @@ async function repredictAllSpectra() {
         spectra: spectraPayload,
         spectra_details: spectraDetails,
         source_filename: reportPredictionState.sourceFilename,
+        filename: reportPredictionState.filename || reportPredictionState.sourceFilename,
         report_metadata: reportPredictionState.reportMetadata,
+        particle_location: location || undefined,
+        case_info: { particle_location: location },
       }),
     });
 

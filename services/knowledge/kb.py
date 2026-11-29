@@ -331,6 +331,11 @@ def save_family_customization(family_id: str, payload: Dict[str, Any]) -> Dict[s
     if not report["is_valid"]:
         raise ValueError("Knowledge Base validation failed: " + "; ".join(report["issues"]))
 
+    # R-6: the knowledge editor writes materials.json in place; keep a timestamped copy first
+    import shutil
+    from datetime import datetime as _dt
+    shutil.copy2(KNOWLEDGE_PATH, KNOWLEDGE_PATH.with_name(
+        f"{KNOWLEDGE_PATH.name}.{_dt.now().strftime('%Y%m%d_%H%M%S_%f')}.bak"))
     KNOWLEDGE_PATH.write_text(json.dumps(raw_data, indent=2), encoding="utf-8")
     reload_kb()
     return format_material_family(fid, existing)

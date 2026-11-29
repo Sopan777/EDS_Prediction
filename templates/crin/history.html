@@ -641,6 +641,8 @@
         <!-- Populated by results.js -->
       </div>
 
+      <div id="particle-panel" class="hidden bg-white border border-slate-200 rounded-xl p-5 shadow-xs"></div>
+
     </div>
   </div>
 
@@ -761,6 +763,7 @@
 
 <script>
   window.PREDICT_SPECTRUM_API_URL = "{% url 'crin_api:api_crin_predict_spectrum' %}";
+  window.ANALYZE_API_URL = "{% url 'crin_api:api_crin_analyze' %}";
   window.STORAGE_PREDICTION_KEY = "dhatu_bodh_crin_prediction_result";
   window.DATASET_ELEMENTS = {{ dataset_elements_json|safe }};
   window.HISTORY_PAYLOADS = {{ history_payloads_json|safe }};
@@ -833,5 +836,6 @@
 {% endblock %}
 
 {% block extra_scripts %}
-<script src="{% static 'js/results.js' %}?v=20261008_v4"></script>
+<script src="{% static 'js/particle_panel.js' %}?v=20261120"></script>
+<script src="{% static 'js/results.js' %}?v=20261120"></script>
 {% endblock %}

@@ -96,6 +96,37 @@ MIN_MARGIN = 0.15
 MAX_COMPATIBILITY = 0.95
 
 
+@dataclass(frozen=True)
+class ScoringParams:
+    """Thresholds of the family engine, overridable per rule set (design C.4).
+
+    The defaults are the module constants above, read when ``current_params()``
+    is called, so existing callers (and tests that patch the constants) see no
+    change. ``MAX_COMPATIBILITY`` is deliberately not a field: the 0.95 cap
+    is not user-adjustable.
+    """
+
+    k_hard: float = 3.0
+    foreign_element_max_pct: float = 2.0
+    min_alloy_signal_pct: float = 8.0
+    min_evidence: float = 0.5
+    min_compatibility: float = 0.15
+    min_margin: float = 0.15
+
+    def replace(self, **kw) -> "ScoringParams":
+        from dataclasses import replace as _replace
+        return _replace(self, **kw)
+
+
+def current_params() -> ScoringParams:
+    """ScoringParams equal to the module constants at call time."""
+    return ScoringParams(
+        k_hard=K_HARD, foreign_element_max_pct=FOREIGN_ELEMENT_MAX_PCT,
+        min_alloy_signal_pct=MIN_ALLOY_SIGNAL_PCT, min_evidence=MIN_EVIDENCE,
+        min_compatibility=MIN_COMPATIBILITY, min_margin=MIN_MARGIN,
+    )
+
+
 class Verdict(str, Enum):
     """Outcome of evaluating one family against one spectrum."""
 
@@ -347,9 +378,11 @@ def _has_data_quality_error(spectrum: NormalizedSpectrum) -> bool:
 
 
 def score_family(
-    spectrum: NormalizedSpectrum, family_id: str, family: dict
+    spectrum: NormalizedSpectrum, family_id: str, family: dict,
+    params: Optional[ScoringParams] = None,
 ) -> FamilyScore:
     """Evaluate one family against one normalised spectrum."""
+    p = params or current_params()
     checks: List[Check] = []
     blocking: List[str] = []
     unevaluable: List[str] = []
@@ -397,7 +430,7 @@ def score_family(
         # An element whose absolute level is unreliable (trace-to-matrix role)
         # is checked loosely and carries its weight through a ratio instead.
         prefer_ratio = spec.get("prefer_ratio", False)
-        tol = K_HARD * sigma * (2.0 if prefer_ratio else 1.0)
+        tol = p.k_hard * sigma * (2.0 if prefer_ratio else 1.0)
         out_of_band = value < lo - tol or value > hi + tol
 
         # Only an element that DEFINES the material may veto it, and only when
@@ -440,7 +473,7 @@ def score_family(
             # compatibility to 0.02. Capping the z and down-weighting the term
             # keeps it a real but bounded cost.
             raw_z = (value - min(max(value, lo), hi)) / sigma if sigma > 0 else 0.0
-            z = min(abs(raw_z), K_HARD)
+            z = min(abs(raw_z), p.k_hard)
             z_terms.append((z, 0.3))  # cost only - NOT confirming evidence
             checks.append(
                 Check(
@@ -485,7 +518,7 @@ def score_family(
         if element in elements:
             continue
         value = spectrum.metal(element) or 0.0
-        if value > FOREIGN_ELEMENT_MAX_PCT:
+        if value > p.foreign_element_max_pct:
             blocking.append(
                 element
                 + " "
@@ -512,7 +545,7 @@ def score_family(
         value, sigma = got
         lo, hi = spec.get("min", 0.0), spec.get("max", math.inf)
         ratio_evaluated += 1
-        if value < lo - K_HARD * sigma or value > hi + K_HARD * sigma:
+        if value < lo - p.k_hard * sigma or value > hi + p.k_hard * sigma:
             blocking.append(
                 name + " " + str(round(value, 3)) + " outside " + str([lo, hi])
             )
@@ -588,6 +621,7 @@ def predict_spectrum(
     values: Dict[str, object],
     analysed_elements: Optional[List[str]] = None,
     knowledge: Optional[KnowledgeBase] = None,
+    params: Optional[ScoringParams] = None,
 ) -> Prediction:
     """Identify the material family for one spectrum.
 
@@ -596,6 +630,7 @@ def predict_spectrum(
     with a confidence that was not computed from this input.
     """
     kb = knowledge or get_knowledge_base()
+    p = params or current_params()
     spectrum = normalize_spectrum(values, analysed_elements=analysed_elements)
 
     quality = {
@@ -620,14 +655,14 @@ def predict_spectrum(
         e
         for e in spectrum.alloy_elements()
         if e not in kb.known_elements()
-        and (spectrum.metal(e) or 0.0) > FOREIGN_ELEMENT_MAX_PCT
+        and (spectrum.metal(e) or 0.0) > p.foreign_element_max_pct
     )
     if novel_elements:
         caveats.append(
             "Novelty: "
             + ", ".join(novel_elements)
             + " above "
-            + str(FOREIGN_ELEMENT_MAX_PCT)
+            + str(p.foreign_element_max_pct)
             + " wt% on the alloy basis is not described by ANY family in the "
             + "reference set - this composition may be outside what this "
             + "knowledge base has ever measured, not merely a poor fit to a "
@@ -635,7 +670,7 @@ def predict_spectrum(
         )
 
     # Gate 1: is there enough metal to talk about a material at all?
-    if spectrum.alloy_total < MIN_ALLOY_SIGNAL_PCT:
+    if spectrum.alloy_total < p.min_alloy_signal_pct:
         return Prediction(
             decision=Decision.UNKNOWN,
             reason=(
@@ -648,7 +683,7 @@ def predict_spectrum(
         )
 
     scored = [
-        score_family(spectrum, fid, fam) for fid, fam in kb.families.items()
+        score_family(spectrum, fid, fam, p) for fid, fam in kb.families.items()
     ]
 
     # A spectrum carrying a data-quality error may still be identifiable, but it
@@ -698,7 +733,7 @@ def predict_spectrum(
     # answer came back AMBIGUOUS between families it did not actually support -
     # e.g. a 30 wt% Cr composition reported as ambiguous 'Zn-coated steel' at
     # compatibility 0.00. Zero support is an abstention, not an ambiguity.
-    if top.compatibility < MIN_COMPATIBILITY:
+    if top.compatibility < p.min_compatibility:
         return Prediction(
             decision=Decision.UNKNOWN,
             families=feasible,
@@ -715,7 +750,7 @@ def predict_spectrum(
         )
 
     # Gate 3: enough of the deciding elements actually measured?
-    if top.evidence < MIN_EVIDENCE:
+    if top.evidence < p.min_evidence:
         return Prediction(
             decision=Decision.UNKNOWN,
             families=feasible,
@@ -732,8 +767,8 @@ def predict_spectrum(
         )
 
     # Gate 4: is the leader actually separated from the field?
-    if runner is not None and margin < MIN_MARGIN:
-        tied = [s for s in feasible if top.compatibility - s.compatibility < MIN_MARGIN]
+    if runner is not None and margin < p.min_margin:
+        tied = [s for s in feasible if top.compatibility - s.compatibility < p.min_margin]
         return Prediction(
             decision=Decision.AMBIGUOUS,
             families=tied,
@@ -774,6 +809,7 @@ def predict_particle(
     spectra: List[Dict[str, object]],
     analysed_elements: Optional[List[str]] = None,
     knowledge: Optional[KnowledgeBase] = None,
+    params: Optional[ScoringParams] = None,
 ) -> Prediction:
     """Identify the material for a particle measured with several spectra.
 
@@ -785,14 +821,15 @@ def predict_particle(
     each other, and a family contradicted by any spectrum cannot win.
     """
     kb = knowledge or get_knowledge_base()
+    p = params or current_params()
     if not spectra:
         return Prediction(
             decision=Decision.UNKNOWN, reason="no spectra supplied"
         )
     if len(spectra) == 1:
-        return predict_spectrum(spectra[0], analysed_elements, kb)
+        return predict_spectrum(spectra[0], analysed_elements, kb, p)
 
-    per_spectrum = [predict_spectrum(s, analysed_elements, kb) for s in spectra]
+    per_spectrum = [predict_spectrum(s, analysed_elements, kb, p) for s in spectra]
 
     # Pool per family: mean compatibility over spectra, but any hard
     # contradiction anywhere disqualifies the family outright.
@@ -865,7 +902,7 @@ def predict_particle(
     # family fits terribly (e.g. compatibility 0.11) could still be reported
     # as AMBIGUOUS between two poor fits rather than an honest abstention -
     # the pooled path had no equivalent of the single-spectrum floor.
-    if top.compatibility < MIN_COMPATIBILITY:
+    if top.compatibility < p.min_compatibility:
         return Prediction(
             decision=Decision.UNKNOWN,
             families=survivors,
@@ -882,14 +919,14 @@ def predict_particle(
             quality=quality,
         )
 
-    if top.evidence < MIN_EVIDENCE:
+    if top.evidence < p.min_evidence:
         decision, reason = Decision.UNKNOWN, (
             "insufficient evidence across the pooled spectra for " + top.label
         )
         report = survivors
-    elif runner is not None and margin < MIN_MARGIN:
+    elif runner is not None and margin < p.min_margin:
         report = [
-            s for s in survivors if top.compatibility - s.compatibility < MIN_MARGIN
+            s for s in survivors if top.compatibility - s.compatibility < p.min_margin
         ]
         decision, reason = Decision.AMBIGUOUS, (
             "ambiguous between " + ", ".join(s.label for s in report)

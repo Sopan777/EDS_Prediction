@@ -1,0 +1,733 @@
+{
+  "ftir_skipped": [
+    "CRIN\\0 Km\\0 km CRIN I.24-160 Particle in Z hole ...27.fromdoc.docx",
+    "CRIN\\0 Km\\0 km CRIN I.24-161 Particle  on body ...14.fromdoc.docx",
+    "CRIN\\0 Km\\0 km CRIN-1-24-37 (TCL)_Particle in Z Hole.............17.fromdoc.docx",
+    "CRIN\\0 Km\\0 km CRIN-1-24-38 (TCL)_Particle in Z Hole.............18.fromdoc.docx",
+    "CRIN\\0 Km\\0 km CRIN-1-24-39 (TCL)_Particle in Z Hole.............05.fromdoc.docx",
+    "CRIN\\0 Km\\0 km CRIN-1-24-40 (TCL)_INLET HOLE.............23.fromdoc.docx",
+    "CRIN\\0 Km\\0 Km CRIN.I. 24-113 Particle in Z Hole (TCL) .....21 CRIN.fromdoc.docx",
+    "CRIN\\0 Km\\0 KM CRIN.I.24-121 PARTICLE IN Z HOLE (TCL)...17.fromdoc.docx",
+    "CRIN\\0 Km\\0 km CRIN.I.24.45 (TCL)_Particle in Z Hole.............17.fromdoc.docx",
+    "CRIN\\0 Km\\0km - CRIN.I. 24-41 (TCL)- In Magnet core ---28.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN 23-129 Particle In Z Hole (TCL) ....04.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN 23-152- Z Hole Particle TCL.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN 23-153 Z Hole Particle TCL.fromdoc.docx",
+    "CRIN\\0 Km\\0km CRIN I. 25-105 Particle In Z Hole (VECV) ....26.docx",
+    "CRIN\\0 Km\\0Km CRIN.I 24-57 particle In Z Hole (TCL) .....24.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I 25-31 Particle in Z Hole (TCL)  ...17 TCL.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 23-04 Z Hole Particle (TCL) ....20.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 23-138 Z Hole Particle (TCL).............22.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 23-139 Z Hole Particle (TCL).............27.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 23-140 Z Hole Particle (TCL) ...........28.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 23-147 Z Hole Particle (TCL) ..25.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 23-148 Z Hole Particle (TCL) ..27.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 23-150 Z Hole Particle (TCL) ..22.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 24-06  Z Hole Particle (VECV) ..21.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 24-08 (24-12) NB Seat Particle Sr.No.2961 (TCL) .......11.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 24-106 Particle In Z Hole (TCL) ....29.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 24-107 Particle In Z Hole (TCL) ....15.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 24-108 Particle In Z Hole (TCL) ....22.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 24-109 Particle In Z Hole (TCL) ....14.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 24-123 Particle in Z Hole (TCL) .....14.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 24-128 Particle In Z Hole (TCL) ......18.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 24-129 Particle In Z Hole (TCL) ....12.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 24-130 Particle In Z Hole (TCL) ......07.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 24-134 Particle in Z Hole (TCL) ....22.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 24-135 Particle in Z Hole (TCL) ....02.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 24-136 Particle in Z Hole (TCL) ....08.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 24-139 PartIcle in Z Hole (TCL) ....10.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 24-142 PartIcle in Z Hole (TCL) ....29.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 24-146 PartIcle in Z Hole (TCL) ....22.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 24-147 PartIcle in Z Hole (TCL) ....29.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 24-148 PartIcle in Z Hole (TCL) ....27.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 24-149 PartIcle in Z Hole (TCL) ....26.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 24-150 PartIcle in Z Hole (TCL) ....10.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 24-16 Z Hole Particle TCL .....13.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 24-168 Particle in Z Hole (TCL) .....10.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 24-169 Particle in Z Hole (TCL) .....24.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 24-17  Z Hole Particle (TCL) ..11.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 24-170 Particle in Z Hole (TCL) .....17.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 24-171 Particle in Z Hole (TCL) .....23.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 24-41 Particle in Z Hole Cup (TCL) ....26.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 24-62 Particle on O Ring (TCL) .....14.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 24-68 Particle in Z Hole (TCL) ....29.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 24-93 Particle in Z Hole (TCL) ....02.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 24-94 Particle in Z Hole (TCL) ....14.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 24-95 Particle in Z Hole (TCL) ....01.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 24-96 Particle in Z Hole (TCL) ....22.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 24-97 Particle in Z Hole  ....04.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 24-98 Particle in Z Hole (TCL) ....08.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 24-99 Particle in Z Hole (TCL) ....08.fromdoc.docx",
+    "CRIN\\0 Km\\0KM CRIN.I. 24.19 Z Hole Particle (TCL) ...15.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 25-02 Particle in Z Hole (TCL) .....09.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 25-06 Particle in Z Hole (TCL) .......24.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 25-106 Particle In Z Hole (TCL) .....15.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 25-115 Particle In Z Hole (TCL) ......21.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 25-117 Particle In Z Hole (TCL) ......17.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 25-131 Particle in Z Hole (TCL) ......18.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 25-30 Particle in Z Hole (TCL) ....24.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 25-36 Particle in Z Hole  (TCL) .....21.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 25-37 Particle in Z Hole (TCL) ...17.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 25-39 Particle in Z Hole (TCL) ...27 TCL.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 25-59 Particle In Z Hole (TCL)  ....28.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 25-60 Particle In Z Hole (TCL)  ....14.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 25-61 Particle In Z Hole (TCL)  ....13.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 25-62 Particle In Z Hole (TCL)  ....27.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 25-64 Particle In Z Hole (TCL)  ....29.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 25-71 Particle In Z Hole (TCL) .....05.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 25-72 Particle In Z Hole (TCL) .....05.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 25-73 Particle In Inj. Pin Sr.No. 2273(TCL) .....29.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 25-73 Particle In Inj. Pin Sr.No. 2611(TCL) .....09.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 25-83 Particle In Z Hole (TCL) .....29.docx",
+    "CRIN\\0 Km\\0km CRIN.I. 25-87 Particle In Z Hole (TCL) .....19.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 25-88 Particle In Z Hole (TCL) ....06.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 25-89 Particle In Z Hole (TCL) ....28.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 25-92 Particle In Z Hole (TCL) ....11.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 25-93 Particle In Z Hole (TCL) ....05.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 25-96 Particle In Z Hole  (TCL) .....15.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 25.-38 Particle in Z Hole (TCL) .....28.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 25.-47 Particle in Z Hole (TCL) .....11.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 25.-50 (1) Particle on Inj. Body (TCL) .....26.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 25.-50 Particle on Inj. Body (TCL) .....02.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 25.-51 Particle on Inj. Body (TCL) .....18.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 26- 25 Particle In IC Stud Sr.No-2627 (A.L.) ....01.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 26-03 Particle In NB Seat Area (TCL) ....11.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 26-03 Particle In Z Hole (TCL) ....15.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 26-04 Particle In Z Hole (TCL) ....11.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 26-07 Particle In Inlet Cone (TCL) ....25.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 26-07 Particle In Z Hole (TCL) .....14.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 26-08 Particle In Z Hole (TCL) .....15.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 26-10 Particle In Z Hole  (TCL) ....29.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 26-11 Particle In Z Hole  (TCL) ....22.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 26-12 Particle In Z Hole  (TCL) ....07.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 26-14 Particle In Z Hole (TCL) ....11.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 26-15 Particle In NB Seat (TCL) ....15.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 26-16 Particle In NB Seat (TCL) ....25.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 26-17 Particle In NB Seat (TCL) ....29.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 26-17 Particle In Z Hole (TCL) ....10.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 26-24 Particle In Z Hole (VECV) .....21.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 26-30 Particle In Z Hole  (TCL) ....04.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 26-31 Particle In Z Hole  (TCL) ...12.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 26-32 Particle In NB Seat Area (TCL) ....10.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 26-33 Particle In NB Seat Area (TCL) ....29.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 26-34 Particle In Z Hole  (TCL) ....09.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 26-35 Particle In Z Hole  (TCL) ....08.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 26-36 Particle At  Z Hole (TCL) ....12.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 26-42 Particle In Z Hole (TCL) ......06.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 26-45 Particle In Z Hole (TCL) ....29.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 26-51 Particle In NB Seat Area (TCL) .....21.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 26-52 Particle In Z Hole (TCL) .....26.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 26-53 Particle In Valve Piece (TCL) .....25.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 26-54 Particle In Z Hole (VECV) ......19.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 26-60 NB Seat Area Particle (TCL) .....22.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 26-61 Particle  At Inlet (TCL) ....26.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 26-61 Particle Z Hole (TCL) ....22.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 26-62 Particle Z Hole (TCL) ....26.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 26-63 Particle In Z Hole (TCL) .....08.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 26-67 Particle In Z Hole (TCL) .....04.docx",
+    "CRIN\\0 Km\\0Km CRIN.I.26-75 Particle In Z Hole (TCL) ....04.docx",
+    "CRIN\\0 Km\\0KmCRIN.I. 24-71 Particle in Mag. Pro. Cap (TCL) ....14.fromdoc.docx",
+    "CRIN\\0 Km\\OKm CRIN.I. 24-111 Particle in Z Hole (TCL) .....10 CRIN.fromdoc.docx",
+    "CRIN\\0 Km\\OKm CRIN.I. 24-112 Particle in Z Hole (TCL) .....11 CRIN.fromdoc.docx",
+    "CRIN\\0 Km\\OKm CRIN.I. 24-118 Particle in Z Hole (TCL)  .....18 TCL.fromdoc.docx",
+    "CRIN\\0 Km\\OKm CRIN.I. 24-119 Particle in Z Hole (TCL)  .....14.fromdoc.docx",
+    "CRIN\\CRIN.I.25.01_568 Particle on body...TCL...12-1.fromdoc.docx",
+    "CRIN\\CRIN.I.25.01_568 Particle on body...TCL...12-2.fromdoc.docx",
+    "CRIN\\Field\\Field CRIN.I. 24-143 Particle in Z Hole (VECV) ....09.fromdoc.docx",
+    "CRIN\\Field\\Field CRIN.I. 24-145 PartIcle in Z Hole (VECV) ....18.fromdoc.docx",
+    "CRIN\\Field\\Field CRIN.I. 24-167 Particle In NB Seat (TCL) ....07.fromdoc.docx",
+    "CRIN\\Field\\Field CRIN.I. 25-101 Particle In Z Hole (TCL) ....21.docx",
+    "CRIN\\Field\\Field CRIN.I. 25-32 Particle in NB Seat (TCL) .....10.docx",
+    "CRIN\\Field\\Field CRIN.I. 25-85 Particle In Z Hole (TCL) ....23.docx",
+    "CRIN\\Field\\Field CRIN.I. 25-85 Particle On Body (TCL) ....28.docx",
+    "CRIN\\Field\\Field CRIN.I. 26-21 Particle In Z Hole (TCL) ....19.docx"
+  ],
+  "no_spectra": [
+    "CRIN\\0 Km\\0 KM CRIN 23-124 Z Hole Particle..........28.fromdoc.docx",
+    "CRIN\\0 Km\\0 KM CRIN 23-125 NB Seat Particle.........15.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN 23-121 Z Hole Particle (TCL)  .....28.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN 23-132 Particle In Z Hole (TCL) ....28.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN 23-134 Particle In Z Hole (VECV) ....28.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 23-08 NB Shaft Analysis (TCL) ....25.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 23-133 Z Hole Particle (TCL).......12.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 23-49 Z Hole Particle (TCL).....17.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 23-56 Z Hole Particle (TCL) .... 05.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 23-58 1177 Z Hole Particle (TCL) ....12.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 23-58 2375 Z Hole Particle (TCL) ....11.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 23-59 Z Hole Particle (TCL) ....26.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 23-66-Z Hole Particle (TCL) .... 27.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 23-86 Particle in Z Hole  (TCL) ___26.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 23-87 Particle in Z Hole  (TCL) ....17 (2).fromdoc.docx",
+    "CRIN\\0 Km\\0km CRIN.I. 25-11 Loose Particle near Z Hole (TCL) .....08.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I.26-60 Particle At Inlet (TCL) ......25.fromdoc.docx",
+    "CRIN\\0 Km\\0km-CRIN.I.23.101 particle in Z hole.fromdoc.docx",
+    "CRIN\\Field\\CRIN.I.23.131 Z hole particle (TCL)..........23.fromdoc.docx",
+    "CRIN\\Field\\Field CRIN-23-39-Particle in Valve Piece Cavity & Z hole-----23.fromdoc.docx",
+    "CRIN\\Field\\Field CRIN-23-40-Particle in  Z hole-----2.fromdoc.docx",
+    "CRIN\\Field\\Field CRIN.I. 24-05 Seal & Support Ring Breakage (TCL) ....01.fromdoc.docx",
+    "CRIN\\Field\\Field CRIN.I. 24-143 NB Crack.fromdoc.docx",
+    "CRIN\\Field\\Field CRIN.I. 25-107 NB Seat Particle (VECV) …..09.fromdoc.docx",
+    "CRIN\\Field\\Field CRIN.I.23-44 Z hole Particle.fromdoc.docx",
+    "CRIN\\Field\\Field CRIN.I.23-45 Z  hole Particle.fromdoc.docx"
+  ],
+  "errors": [],
+  "duplicates": [
+    [
+      "CRIN\\0 Km\\0Km CRIN .I. 23-55 Z Hole Particle (TCL) .....18.fromdoc.docx",
+      1,
+      "CRIN\\0 Km\\0Km CRIN .I. 23-55 Z .....18.fromdoc.docx"
+    ],
+    [
+      "CRIN\\0 Km\\0Km CRIN .I. 23-55 Z Hole Particle (TCL) .18.fromdoc.docx",
+      1,
+      "CRIN\\0 Km\\0Km CRIN .I. 23-55 Z .....18.fromdoc.docx"
+    ],
+    [
+      "CRIN\\0 Km\\0Km CRIN.I. 23-03 Z Hole Particle (TCL) ....23.fromdoc.docx",
+      1,
+      "CRIN\\0 Km\\0Km CRIN.I. 23-03 Z Hole Particle (TCL) ....23.doc EDS.fromdoc.docx"
+    ],
+    [
+      "CRIN\\0 Km\\0Km CRIN.I. 23-32 Z Hole Particle (TCL) .....23.fromdoc.docx",
+      1,
+      "CRIN\\0 Km\\0Km CRIN.I. 23-32 Z Hole Particle (TCL) .....23. EDAXdoc.fromdoc.docx"
+    ],
+    [
+      "CRIN\\0 Km\\0Km CRIN.I. 23-33 Z Hole Particle (TCL) .....19.fromdoc.docx",
+      1,
+      "CRIN\\0 Km\\0Km CRIN.I. 23-33 Z Hole Particle (TCL) .....19. EDAXdoc.fromdoc.docx"
+    ],
+    [
+      "CRIN\\0 Km\\0Km CRIN.I. 23-38 Z Hole Particle (TCL) .....02. EDAXdoc.fromdoc.docx",
+      1,
+      "CRIN\\0 Km\\0Km CRIN.I. 23-38 Z Hole Particle (TCL) .....02 SEM report.fromdoc.docx"
+    ],
+    [
+      "CRIN\\0 Km\\0Km CRIN.I. 23-38 Z Hole Particle (TCL) .....02.fromdoc.docx",
+      1,
+      "CRIN\\0 Km\\0Km CRIN.I. 23-38 Z Hole Particle (TCL) .....02 SEM report.fromdoc.docx"
+    ],
+    [
+      "CRIN\\0 Km\\0Km CRIN.I. 23-46 NB seat Particle (TCL) ....04.fromdoc.docx",
+      1,
+      "CRIN\\0 Km\\0Km CRIN.I. 23-44 NB seat Particle (TCL) ....04.fromdoc.docx"
+    ],
+    [
+      "CRIN\\0 Km\\0Km CRIN.I. 23-46 NB seat Particle (TCL) ....04.fromdoc.docx",
+      2,
+      "CRIN\\0 Km\\0Km CRIN.I. 23-44 NB seat Particle (TCL) ....04.fromdoc.docx"
+    ],
+    [
+      "CRIN\\0 Km\\0Km CRIN.I. 23-46 NB seat Particle (TCL) ....04.fromdoc.docx",
+      3,
+      "CRIN\\0 Km\\0Km CRIN.I. 23-44 NB seat Particle (TCL) ....04.fromdoc.docx"
+    ],
+    [
+      "CRIN\\0 Km\\0Km CRIN.I. 23-46 NB seat Particle (TCL) ....04.fromdoc.docx",
+      4,
+      "CRIN\\0 Km\\0Km CRIN.I. 23-44 NB seat Particle (TCL) ....04.fromdoc.docx"
+    ],
+    [
+      "CRIN\\0 Km\\0Km CRIN.I. 23-46 NB seat Particle (TCL) ....04.fromdoc.docx",
+      5,
+      "CRIN\\0 Km\\0Km CRIN.I. 23-44 NB seat Particle (TCL) ....04.fromdoc.docx"
+    ],
+    [
+      "CRIN\\0 Km\\0Km CRIN.I. 23-46 NB seat Particle (TCL) ....04.fromdoc.docx",
+      6,
+      "CRIN\\0 Km\\0Km CRIN.I. 23-44 NB seat Particle (TCL) ....04.fromdoc.docx"
+    ],
+    [
+      "CRIN\\0 Km\\0Km CRIN.I. 23-46 NB seat Particle (TCL) ....04.fromdoc.docx",
+      7,
+      "CRIN\\0 Km\\0Km CRIN.I. 23-44 NB seat Particle (TCL) ....04.fromdoc.docx"
+    ],
+    [
+      "CRIN\\0 Km\\0Km CRIN.I. 23-46 NB seat Particle (TCL) ....04.fromdoc.docx",
+      8,
+      "CRIN\\0 Km\\0Km CRIN.I. 23-44 NB seat Particle (TCL) ....04.fromdoc.docx"
+    ],
+    [
+      "CRIN\\0 Km\\0Km CRIN.I. 23-46 NB seat Particle (TCL) ....04.fromdoc.docx",
+      9,
+      "CRIN\\0 Km\\0Km CRIN.I. 23-44 NB seat Particle (TCL) ....04.fromdoc.docx"
+    ],
+    [
+      "CRIN\\0 Km\\0Km CRIN.I. 23-46 NB seat Particle (TCL) ....04.fromdoc.docx",
+      10,
+      "CRIN\\0 Km\\0Km CRIN.I. 23-44 NB seat Particle (TCL) ....04.fromdoc.docx"
+    ],
+    [
+      "CRIN\\0 Km\\0Km CRIN.I. 23-46 NB seat Particle (TCL) ....04.fromdoc.docx",
+      11,
+      "CRIN\\0 Km\\0Km CRIN.I. 23-44 NB seat Particle (TCL) ....04.fromdoc.docx"
+    ],
+    [
+      "CRIN\\0 Km\\0Km CRIN.I. 23-46 NB seat Particle (TCL) ....04.fromdoc.docx",
+      12,
+      "CRIN\\0 Km\\0Km CRIN.I. 23-44 NB seat Particle (TCL) ....04.fromdoc.docx"
+    ],
+    [
+      "CRIN\\0 Km\\0Km CRIN.I. 23-64 Z Hole Particle (TCL) .....23.fromdoc.docx",
+      1,
+      "CRIN\\0 Km\\0Km CRIN.I. 23-64  .....23.fromdoc.docx"
+    ],
+    [
+      "CRIN\\0 Km\\0Km CRIN.I. 23-78 Particle on Magnet Small O Ring (TCL) ....27Updated.fromdoc.docx",
+      1,
+      "CRIN\\0 Km\\0Km CRIN.I. 23-78 Particle on Magnet Small O Ring (TCL) ....27.fromdoc.docx"
+    ],
+    [
+      "CRIN\\0 Km\\0Km CRIN.I. 23-78 Particle on Magnet Small O Ring (TCL) ....27Updated.fromdoc.docx",
+      2,
+      "CRIN\\0 Km\\0Km CRIN.I. 23-78 Particle on Magnet Small O Ring (TCL) ....27.fromdoc.docx"
+    ],
+    [
+      "CRIN\\0 Km\\0Km CRIN.I. 23-78 Particle on Magnet Small O Ring (TCL) ...._27.fromdoc.docx",
+      1,
+      "CRIN\\0 Km\\0Km CRIN.I. 23-78 Particle on Magnet Small O Ring (TCL) ....27.fromdoc.docx"
+    ],
+    [
+      "CRIN\\0 Km\\0Km CRIN.I. 23-78 Particle on Magnet Small O Ring (TCL) ...._27.fromdoc.docx",
+      2,
+      "CRIN\\0 Km\\0Km CRIN.I. 23-78 Particle on Magnet Small O Ring (TCL) ....27.fromdoc.docx"
+    ],
+    [
+      "CRIN\\0 Km\\0Km CRIN.I. 25-131 Particle in Z Hole (TCL) ......18 .docx- peek.docx",
+      "peek copy"
+    ],
+    [
+      "CRIN\\Field\\Field CRIN.I. 24-124 Crack on Nozzle (VECV) ....10.fromdoc.docx",
+      1,
+      "CRIN\\Field\\Field CRIN.I. 24-124 Crack on Nozzle (VECV) ....10 - Copy.fromdoc.docx"
+    ],
+    [
+      "CRIN\\Field\\Field CRIN.I. 24-132 NB Crack Analysis (VECV) B ..24.fromdoc.docx",
+      1,
+      "CRIN\\Field\\Field CRIN.I. 24-132 NB Crack Analysis (VECV) B ..24 - Copy.fromdoc.docx"
+    ],
+    [
+      "CRIN\\Field\\Field CRIN.I. 24-132 NB Crack Analysis (VECV) B ..24.fromdoc.docx",
+      2,
+      "CRIN\\Field\\Field CRIN.I. 24-132 NB Crack Analysis (VECV) B ..24 - Copy.fromdoc.docx"
+    ],
+    [
+      "CRIN\\Field\\Field CRIN.I. 24-132 NB Crack Analysis (VECV) B ..24.fromdoc.docx",
+      3,
+      "CRIN\\Field\\Field CRIN.I. 24-132 NB Crack Analysis (VECV) B ..24 - Copy.fromdoc.docx"
+    ],
+    [
+      "CRIN\\Field\\Field CRIN.I. 24-132 NB Crack Analysis (VECV) B ..24.fromdoc.docx",
+      4,
+      "CRIN\\Field\\Field CRIN.I. 24-132 NB Crack Analysis (VECV) B ..24 - Copy.fromdoc.docx"
+    ],
+    [
+      "CRIN\\Field\\Field CRIN.I. 24-132 NB Crack Analysis (VECV) B ..24.fromdoc.docx",
+      5,
+      "CRIN\\Field\\Field CRIN.I. 24-132 NB Crack Analysis (VECV) B ..24 - Copy.fromdoc.docx"
+    ],
+    [
+      "CRIN\\Field\\Field CRIN.I. 24-132 NB Crack Analysis (VECV) B ..24.fromdoc.docx",
+      6,
+      "CRIN\\Field\\Field CRIN.I. 24-132 NB Crack Analysis (VECV) B ..24 - Copy.fromdoc.docx"
+    ],
+    [
+      "CRIN\\Field\\Field CRIN.I. 24-132 NB Crack Analysis (VECV) B ..24.fromdoc.docx",
+      7,
+      "CRIN\\Field\\Field CRIN.I. 24-132 NB Crack Analysis (VECV) B ..24 - Copy.fromdoc.docx"
+    ],
+    [
+      "CRIN\\Field\\Field CRIN.I. 26-65 Particle In Z Hole (TCL) ......24.fromdoc.docx",
+      1,
+      "CRIN\\Field\\Field CRIN.I. 26-64 Particle In Z Hole (TCL) ......24.fromdoc.docx"
+    ],
+    [
+      "CRIN\\Field\\Field CRIN.I. 26-65 Particle In Z Hole (TCL) ......24.fromdoc.docx",
+      2,
+      "CRIN\\Field\\Field CRIN.I. 26-64 Particle In Z Hole (TCL) ......24.fromdoc.docx"
+    ]
+  ],
+  "kept": [
+    "CRIN\\0 Km\\0 KM CRIN.I.24.28...(TCL).......28.fromdoc.docx",
+    "CRIN\\0 Km\\0 KM CRIN.I.24.31.(TCL)......25.fromdoc.docx",
+    "CRIN\\0 Km\\0 KM CRIN.I.24.32.(TCL).......27.fromdoc.docx",
+    "CRIN\\0 Km\\0Km  CRIN.I. 23-76 NB Burr in Pr. Chamber (TCL) ....18.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN .I. 23-55 Z .....18.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN I. 24-23 (2201) NB Seat Particle (TCL) ....25.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN I. 24-23 (3791) NB Seat Particle (TCL) ....27.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN I. 24-29 Z- hole (TCL) ....5.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I 23-05 NB Analysis (TCL) .....29.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 23-03 Z Hole Particle (TCL) ....23.doc EDS.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 23-05 Inlet Cone Particle (TCL) ....28.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 23-05 NB Seat Particle (TCL) ...07.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 23-06 NB Abnormal Particle (TCL) .....13.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 23-07 Z Hole Particle (TCL) .....23.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 23-10 NB Deposition & Damage (TCL) ...18.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 23-10 NB Deposition Analysis (TCL) ...18.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 23-10 Z Hole Particle (TCL) ....09.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 23-100 NB Ball Distortion (VECV) ....18.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 23-103 Particle in Z Hole (TCL) .....08.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 23-105 NB Seat Particle (TCL) ....02.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 23-107 NB Seat Particle (TCL) ....22.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 23-110 NB Seat Particle (TCL) .....04.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 23-111 NB Seat Particle (TCL) .....11.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 23-112 Particle in Z Hole (TCL) ....26.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 23-114 Particle In Z Hole (TCL) .....23.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 23-115 Particle In Nozzle (TCL) ....21.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 23-116 Particle In Nozzle (TCL) ....22.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 23-117 Particle in Spray Hole (VECV) ....11.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 23-120  Particle In Z Hole (TCL) ....15.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 23-123 Particle In Z Hole (TCL) ....04.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 23-126 Particle In Z Hole (TCL) ....22.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 23-127 Particle in Z Hole (TCL) ....05.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 23-128 NB Seat Particle (TCL) ....26.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 23-14 Z Hole Particle (TCL) ....10.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 23-144 Particle In Z Hole (TCL) .....26.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 23-145 Particle In Z Hole (TCL) .....22.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 23-16 Z Hole Particle (TCL) ....08.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 23-21 On Body Particle (TCL) ....13.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 23-21 Z Hole Particle (TCL) ....19.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 23-32 Z Hole Particle (TCL) .....23. EDAXdoc.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 23-33 Z Hole Particle (TCL) .....19. EDAXdoc.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 23-38 Z Hole Particle (TCL) .....02 SEM report.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 23-44 NB seat Particle (TCL) ....04.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 23-47 NB Seat Particle (TCL) .....11.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 23-50 Z Hole Particle (TCL) ....08 EDAX.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 23-50 Z Hole Particle (TCL) ....08 spectrum.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 23-64  .....23.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 23-67 Z Hole Particle (TCL) ....22.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 23-68 Z Hole Particle (TCL) ......04.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 23-76 NB Burr in Pr. Chamber (TCL) ....18.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 23-78 Particle on Magnet Small O Ring (TCL) ....27.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 23-78 Particle on Small O Ring (TCL) ....11.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 23-79 Particle on Magnet Group (TCL) ....05.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 23-80 Particle at NB Seat (TCL) ....09.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 23-81 Particle in Z Hole (TCL) .....17.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 23-82 Particle on Magnet Coil (TCL) ....19.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 23-84 Particle at Nozzle Seat (TCL) ....05.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 23-87 Particles at Piston Groove (TCL) ....21.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 23-88 Particle at NB Seat (TCL) ....17.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 23-89 Particle on Piston & Valve  (TCL) ....17.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 23-89 Particle on Piston & Valve  (TCL) ....28.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 23-89 Particle on Piston (TCL) ....25.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 23-92 NB Seat Particle (TCL) .....09.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 23-93 NB Seat Particle (TCL) .....11.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 23-94 Inlet Hole Particle (TCL) ....17 Updated.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 23-94 Inlet Hole Particle (TCL) original report ....17.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 23-94 NB Seat Particle (TCL) .....12.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 23-95 NB Seat Particle (TCL) ....17.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 23-96 NB Seat Particle (TCL) ....19.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 23-96 Particle In Z Hole (TCL) ....02.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 23-98 Particle at NB Seat (TCL) .....25.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 24-07 NB Seat Particle Sr.No.0009 (TCL) .....05.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 24-07 NB Seat Particle Sr.No.0136 (TCL) .....05.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 24-07 NB Seat Particle Sr.No.2484 (TCL) .....05.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 24-08 (24-10) Z Hole Particle (TCL) ....27.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 24-104 Particle In Z Hole (TCL) ....08.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 24-124 Particle In Z Hole (TCL) ....08.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 24-126 Particle in Z Hole (TCL) ....21.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 24-14 NB Seat Particle (TCL) ....22.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 24-15 NB Seat Particle (TCL) ....23.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 24-151 NB Deposition Analysis (TCL) ....19.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 24-151 Particle Under O Ring (TCL) ....07.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 24-18 NB Seat Particle (TCL) .....26.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 24-20 NB Seat Particle (TCL) .....27.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 24-41 Particle on Magnet Core (TCL) ....28.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 24-42 Z Hole Particle (TCL) .....04.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 24-43 Particle On Magnet Core  (TCL) .....05.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 24-44 Z Hole Particle (TCL) .....12.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 24-46 NB Seat Particle (TCL) .....04.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 24-53 Particle in Z Hole (TCL) ....23.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 24-56 Particle in Z Hole (TCL) ......25.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 24-59 Particle in Z Hole (TCL) .....22.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 24-60 Particle in Z Hole (TCL) .....12.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 24-61 Particle in Z Hole (TCL) .....19.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 24-62 Particle on O Ring (TCL) ....15.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 24-63 Particle in High Press. Area in Body (TCL) .....29.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 24-63 Particle on  Valve Piece (TCL) .....25.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 24-64 Particle in Z Hole (TCL) .....28.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 24-67 Particle Near Small O Ring (TCL) ....02.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 24-67 Particle on O Ring (TCL) ....27.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 24-69 Particle in Z Hole (TCL) ...23.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 24-90 Valve Piece Seat Wear (TCL) ....21.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 25-04 Particle Below O Ring (TCL) ....19.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 25-10 Needle Tip Damage Analysis (TCL) ....17.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 25-11 Particle in Z Hole (TCL) ....15.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 25-112 Particle in NB Seat Area (TCL) .....08.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 25-114 Particle In Armature Plate (TCL) ....11.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 25-116 Particle in Z Hole (TCL) .....29.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 25-117 Stain Mark At Z Hole Area (TCL) ....02.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 25-117 Stain Marks On Valve Piston (TCL) ....13.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 25-120 Particle In Z Hole (TCL) ....01.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 25-121 Particle In Z Hole (TCL) ....13.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 25-126 Particle At NB Seat   (TCI) ….17.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 25-126 Particle In Body Inlet (TCL) .....19.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 25-132 Particle in Z Hole (TCL) .....22.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 25-132 Particle Near Z Hole (TCL) .....29.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 25-24 Particle in Z Hole (TCL) ...27.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 25-46 Particle in Z Hole (TCL) ....07.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 25-72 Particle in Z Hole (TCL) ....17.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 25-82 Particle In Z Hole (TCL) …..19.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 26-05 Particle In Z Hole (TCL) ....02.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 26-15 Particle In Body (TCL) ......19.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 26-15 Particle On Magnet Core (TCL) ......12.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 26-25 Particle In IC Stud Sr.No-0468-1 (A.L.) ....25.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 26-25 Particle In Z Hole (A.L.) ....12.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 26-25 Particle On Valve Piece & Piston (A.L.) ….02.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 26-26 NB Seat Particle (VECV) …..22.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 26-26 NB Seat Particle Sr. No-0856-1 (VECV) …..25.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 26-41 Particle In Z Hole (TCL) .....24.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 26-43 Particles In NB Seat Area (TCL) .....21.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 26-56 NB Seat Area Particle (TCL) .....11.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 26-57 Particle In Inlet & BF Hole  (TCL) .....09.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 26-57 Particle In Inlet (TCL) .....02.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 26-59 Particle In Inj. Body Inlet (TCL) .....26.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I. 26-66 Particle On Magnet Top (TCL) ……15.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I.23-105 NB Seat Particle (TCL) ....25.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I.23-106 NB Seat Particle (TCL) ....26.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I.23-107 NB Seat Particle (TCL) ....27.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I.23-108  NB seat particle (TCL) ....08.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I.23-109 NB Seat Particle (TCL) ....11.fromdoc.docx",
+    "CRIN\\0 Km\\0Km CRIN.I.23-109 On Body Particle (TCL) ....23.fromdoc.docx",
+    "CRIN\\0 Km\\0km-CRI.I.24.16...M&M ...................27.fromdoc.docx",
+    "CRIN\\0 Km\\0km_M&M_CRI.I.24.70_113 Armature Bolt and Valve Spring Particle.fromdoc.docx",
+    "CRIN\\CRIN.I. 25-07 Valve Piece A Hole Seat Wear Analysis (VECV) .....06.fromdoc.docx",
+    "CRIN\\CRIN.I. 25-07 Valve Piston Wear Analysis (VECV) .....06.fromdoc.docx",
+    "CRIN\\Field\\Field CRIN 24-65 NB Spray Hole Particle (TCL) ....21.fromdoc.docx",
+    "CRIN\\Field\\Field CRIN.I 26-38 Particle On Nozzle Shaft Sr.No-2722-2 (TCL) .....17.fromdoc.docx",
+    "CRIN\\Field\\Field CRIN.I 26-38 Particle On Valve Ball Sr.No-2722-2 (TCL) .....26.fromdoc.docx",
+    "CRIN\\Field\\Field CRIN.I. 23-102 Particle on Inlet Conn.  (TCL) .....22.fromdoc.docx",
+    "CRIN\\Field\\Field CRIN.I. 24-01 Contamination on Valve Piece (TCL) ....12.fromdoc.docx",
+    "CRIN\\Field\\Field CRIN.I. 24-03 NB Seat Particle (TCL) .....01.fromdoc.docx",
+    "CRIN\\Field\\Field CRIN.I. 24-110 Particle in H.P Area (TCL) .....08.fromdoc.docx",
+    "CRIN\\Field\\Field CRIN.I. 24-116 Rust OR Contamination Analysis (TCL) ...29.fromdoc.docx",
+    "CRIN\\Field\\Field CRIN.I. 24-117 Rust OR Contamination Analysis (TCL) ...17.fromdoc.docx",
+    "CRIN\\Field\\Field CRIN.I. 24-124 Crack on Nozzle (VECV) ....10 - Copy.fromdoc.docx",
+    "CRIN\\Field\\Field CRIN.I. 24-124 NB Polishing Analysis .....07.fromdoc.docx",
+    "CRIN\\Field\\Field CRIN.I. 24-125 Particle At NB Seat (VECV) .....14.fromdoc.docx",
+    "CRIN\\Field\\Field CRIN.I. 24-13 Z Hole Particle (TCL) ....29.fromdoc.docx",
+    "CRIN\\Field\\Field CRIN.I. 24-132 NB Crack Analysis (VECV) B ..24 - Copy.fromdoc.docx",
+    "CRIN\\Field\\Field CRIN.I. 24-133 Particles inside the Injector (VECV)) ....29.fromdoc.docx",
+    "CRIN\\Field\\Field CRIN.I. 24-144 NB Tip Damage (VECV) ....25.fromdoc.docx",
+    "CRIN\\Field\\Field CRIN.I. 24-153 NB For Shaft Comparison (VECV) ......09  (Fresh NB).fromdoc.docx",
+    "CRIN\\Field\\Field CRIN.I. 24-153 NB For Shaft Comparison Without Clean  (VECV) ......09.fromdoc.docx",
+    "CRIN\\Field\\Field CRIN.I. 24-154 Spray Hole Deposition (VECV) ....01.fromdoc.docx",
+    "CRIN\\Field\\Field CRIN.I. 24-156 Depo. on Ball & Spray Hole (VECV) ....02.fromdoc.docx",
+    "CRIN\\Field\\Field CRIN.I. 24-167 Leica Paper of NB (TCL) .....10.fromdoc.docx",
+    "CRIN\\Field\\Field CRIN.I. 24-48 NB Deposition Analysis (VECV) ....26.fromdoc.docx",
+    "CRIN\\Field\\Field CRIN.I. 24-48 NB Deposition Analysis (VECV) ....29.fromdoc.docx",
+    "CRIN\\Field\\Field CRIN.I. 24-58 Valve Piece Seat Wear (TCL) ...11.ipj.fromdoc.docx",
+    "CRIN\\Field\\Field CRIN.I. 24-80 NB Tip Distortion (TCL) ....14.fromdoc.docx",
+    "CRIN\\Field\\Field CRIN.I. 24-80 NB Tip Melt (TCL) .....13.fromdoc.docx",
+    "CRIN\\Field\\Field CRIN.I. 24-87 Particle in Z Hole (TCL) .....23.fromdoc.docx",
+    "CRIN\\Field\\Field CRIN.I. 24-88 NB Seat Particle (TCL) ....25.fromdoc.docx",
+    "CRIN\\Field\\Field CRIN.I. 25-100 Nozzle Body Analysis (VECV) ....09.fromdoc.docx",
+    "CRIN\\Field\\Field CRIN.I. 25-104 Particle In Z Hole (TCL) .....17.fromdoc.docx",
+    "CRIN\\Field\\Field CRIN.I. 25-129 Particle On Ball Guide (TCL) ......19.fromdoc.docx",
+    "CRIN\\Field\\Field CRIN.I. 25-15 Particle in NB Seat (VECV) ......04.fromdoc.docx",
+    "CRIN\\Field\\Field CRIN.I. 25-32 Particle on AH. Plate (TCL) .....10.fromdoc.docx",
+    "CRIN\\Field\\Field CRIN.I. 25-49 Particle in NB Seat (VECV) ....11.fromdoc.docx",
+    "CRIN\\Field\\Field CRIN.I. 25-55 Particle in Inlet (TCL) .....15.fromdoc.docx",
+    "CRIN\\Field\\Field CRIN.I. 25-68 Particle In Nozzle Seat (VECV) .....15.fromdoc.docx",
+    "CRIN\\Field\\Field CRIN.I. 25-81 NB Needle Analysis (TCL)....23.fromdoc.docx",
+    "CRIN\\Field\\Field CRIN.I. 25-84 Particle In Z Hole (TCL) ......13.fromdoc.docx",
+    "CRIN\\Field\\Field CRIN.I. 25-85 Particle In IC Stud (TCL) ....12.fromdoc.docx",
+    "CRIN\\Field\\Field CRIN.I. 25-99 NB Ball & Spray Hole (VECV) ....22.fromdoc.docx",
+    "CRIN\\Field\\Field CRIN.I. 25.78 Particle In Spray Hole (TCL) ....25.fromdoc.docx",
+    "CRIN\\Field\\Field CRIN.I. 26-18 NB Needle Tip Blunt Analysis (TCL) .....21.fromdoc.docx",
+    "CRIN\\Field\\Field CRIN.I. 26-19 Particle In Magnet (TCL) ....17.fromdoc.docx",
+    "CRIN\\Field\\Field CRIN.I. 26-27 NB Seat Particle (TCL) ……17.fromdoc.docx",
+    "CRIN\\Field\\Field CRIN.I. 26-38 Contamination On Valve Ball 2721 (TCL) ....28.fromdoc.docx",
+    "CRIN\\Field\\Field CRIN.I. 26-38 Particle On Ah. Plate Sr.No-2721-1 (TCL) ......21.fromdoc.docx",
+    "CRIN\\Field\\Field CRIN.I. 26-39 NB Seat Particle (TCL) .....15.fromdoc.docx",
+    "CRIN\\Field\\Field CRIN.I. 26-39 Needle Tip Blunt (TCL) .....25.fromdoc.docx",
+    "CRIN\\Field\\Field CRIN.I. 26-44 NB Shoulder Crack Analysis (VECV) .....23.fromdoc.docx",
+    "CRIN\\Field\\Field CRIN.I. 26-50 Particle at Small O Ring (TCL) ….19.fromdoc.docx",
+    "CRIN\\Field\\Field CRIN.I. 26-64 Particle In Z Hole (TCL) ......24.fromdoc.docx",
+    "CRIN\\Field\\Field CRIN.I.24.113 Particle in Inlet Hole (TCL) .....13.fromdoc.docx",
+    "CRIN\\Field\\Field CRIN.I.24.113 Particle in Inlet Hole (TCL) .....21.fromdoc.docx",
+    "CRIN\\Field\\Field- CRIN.I.24.36 (TCL) -- -25.fromdoc.docx"
+  ],
+  "summary": {
+    "files": 382,
+    "kept_reports": 199,
+    "ftir_skipped": 142,
+    "no_spectra": 26,
+    "duplicates": 35,
+    "errors": 0,
+    "particles": 570,
+    "spectra": 1668,
+    "particles_with_chemistry": 423,
+    "particles_with_components": 299,
+    "complaints": 159,
+    "chemistry_classes": [
+      [
+        "CR_MN_CASE",
+        196
+      ],
+      [
+        "UNLABELLED",
+        146
+      ],
+      [
+        "ORGANIC",
+        64
+      ],
+      [
+        "FREE_CUTTING",
+        38
+      ],
+      [
+        "OXIDE_ABRASIVE",
+        21
+      ],
+      [
+        "PLAIN_CARBON",
+        21
+      ],
+      [
+        "CAST_IRON",
+        21
+      ],
+      [
+        "TOOL_HSS",
+        21
+      ],
+      [
+        "CR_NI_STAINLESS",
+        12
+      ],
+      [
+        "CR_BEARING",
+        10
+      ],
+      [
+        "SI_CR_SPRING",
+        4
+      ],
+      [
+        "COPPER_ALLOY",
+        4
+      ],
+      [
+        "ALUMINIUM",
+        4
+      ],
+      [
+        "TIN_ALLOY",
+        2
+      ],
+      [
+        "IRON",
+        2
+      ],
+      [
+        "TUNGSTEN",
+        1
+      ],
+      [
+        "OTHER",
+        1
+      ],
+      [
+        "ZINC",
+        1
+      ],
+      [
+        "NICKEL",
+        1
+      ]
+    ],
+    "components_first": [
+      [
+        "INJECTOR_BODY",
+        204
+      ],
+      [
+        "DGV_BUSHING",
+        27
+      ],
+      [
+        "NOZZLE_NEEDLE",
+        19
+      ],
+      [
+        "MAGNET_SLEEVE",
+        12
+      ],
+      [
+        "INTERMEDIATE_PIN",
+        8
+      ],
+      [
+        "OVERLIFT_SETTING_RING_GAUGE",
+        4
+      ],
+      [
+        "TERMINAL",
+        3
+      ],
+      [
+        "MAGNET_CORE",
+        3
+      ],
+      [
+        "MAGNET_GROUP_PLASTIC",
+        2
+      ],
+      [
+        "RETAINING_SCREW",
+        2
+      ],
+      [
+        "NOZZLE_SPRING",
+        2
+      ],
+      [
+        "VALVE_PIECE",
+        2
+      ],
+      [
+        "NOZZLE_NUT",
+        2
+      ],
+      [
+        "ARMATURE_SPRING",
+        1
+      ],
+      [
+        "SUPPORT_RING",
+        1
+      ],
+      [
+        "O_RING",
+        1
+      ],
+      [
+        "GRUB_SCREW",
+        1
+      ],
+      [
+        "MAGNET_HOUSING",
+        1
+      ],
+      [
+        "VALVE_SPRING",
+        1
+      ],
+      [
+        "NOZZLE_BODY",
+        1
+      ],
+      [
+        "IC_STUD",
+        1
+      ],
+      [
+        "MAGNET_NUT",
+        1
+      ]
+    ]
+  }
+}

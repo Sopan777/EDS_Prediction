@@ -635,6 +635,8 @@
         <!-- Populated by results.js -->
       </div>
 
+      <div id="particle-panel" class="hidden bg-white border border-slate-200 rounded-xl p-5 shadow-xs"></div>
+
     </div>
   </div>
 
@@ -825,5 +827,6 @@
 {% endblock %}
 
 {% block extra_scripts %}
-<script src="{% static 'js/results.js' %}?v=20261008_v4"></script>
+<script src="{% static 'js/particle_panel.js' %}?v=20261120"></script>
+<script src="{% static 'js/results.js' %}?v=20261120"></script>
 {% endblock %}

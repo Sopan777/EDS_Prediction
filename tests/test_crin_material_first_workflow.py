@@ -142,8 +142,8 @@ class TestMaterialFirstPredictionWorkflow:
         assert "Cr-Mn" in pred["material_family"]
         assert "16MnCr5" in pred["material_grade"]
 
-        # Phase 2: Component must be Magnet Core or Magnet Sleeve or Armature Plate
-        assert pred["component_id"] in ["MAGNET_CORE", "MAGNET_SLEEVE", "ARMATURE_PLATE", "MAGNET_HOUSING"]
+        # Phase 2: after the approved CRIN-F4 reordering (task 8.6) the top component is Injector Body
+        assert pred["component_id"] == "INJECTOR_BODY"
 
     def test_free_cutting_etg100_prediction(self):
         # ETG 100 free-cutting steel (DGV Bushing)

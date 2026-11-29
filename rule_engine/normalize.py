@@ -202,7 +202,12 @@ class NormalizedSpectrum:
         if rb.metal_wt <= 3.0 * sb:
             return None
         value = ra.metal_wt / rb.metal_wt
-        rel = math.sqrt((sa / ra.metal_wt) ** 2 + (sb / rb.metal_wt) ** 2)
+        try:
+            rel = math.sqrt((sa / ra.metal_wt) ** 2 + (sb / rb.metal_wt) ** 2)
+        except OverflowError:
+            # a reading of ~1e-306 wt% has a relative error beyond float range:
+            # the ratio constrains nothing (found by the Property 8 test)
+            return None
         return value, value * rel
 
     def to_dict(self) -> dict:

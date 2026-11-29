@@ -14,6 +14,7 @@ from apps.crin.views import (
     crin_reports_view,
     crin_settings_view,
 )
+from apps.rules.views import rule_settings_page
 
 app_name = 'crin'
 
@@ -26,4 +27,5 @@ urlpatterns = [
     path('knowledge/', crin_knowledge_view, name='knowledge'),
     path('reports/', crin_reports_view, name='reports'),
     path('settings/', crin_settings_view, name='settings'),
+    path('settings/rules/', rule_settings_page, {'workspace': 'crin'}, name='rule_settings'),
 ]

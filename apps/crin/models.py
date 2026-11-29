@@ -98,3 +98,19 @@ class CRINAuditLog(models.Model):
             return json.loads(self.details_json) if self.details_json else {}
         except Exception:
             return {}
+
+
+from apps.rules.models import AbstractPredictionRuleSet  # noqa: E402
+
+
+class CRINRuleSet(AbstractPredictionRuleSet):
+    """Versioned CRIN prediction rule set, stored in crin_lab.db (see apps/rules/models.py)."""
+
+    class Meta(AbstractPredictionRuleSet.Meta):
+        app_label = "crin"
+        db_table = "crin_rule_sets"
+        constraints = [
+            models.UniqueConstraint(fields=["version"], name="crin_rule_sets_unique_version"),
+            models.UniqueConstraint(fields=["is_active"], condition=models.Q(is_active=True),
+                                    name="crin_rule_sets_one_active"),
+        ]

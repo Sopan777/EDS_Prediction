@@ -297,17 +297,34 @@ def score_crin_material_family(
 
 def predict_crin_material_family(
     raw_values: Dict[str, float],
+    families: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
     """
     Executes Phase 1 of the CRIN prediction pipeline:
     Identifies the Material Family and Material Grade Hint with explainable rule evaluation.
+
+    ``families`` is a material_families document with rule-set overrides
+    applied in memory (services/rules/ruleset.build_crin_families); default is
+    the shipped file.
     """
     metal_basis, metal_fraction, clamped = normalize_crin_spectrum(raw_values)
     is_non_metallic = is_non_metallic_spectrum(clamped, metal_fraction)
-    fam_kb = load_crin_material_families()
+    fam_kb = families if families is not None else load_crin_material_families()
     all_fams = fam_kb.get("families", {})
 
     # 1. Non-Metallic Branch (Polymer / Fluoroelastomer / Non-Metallic)
+    if is_non_metallic and families is not None and "CRIN-F10" not in all_fams:
+        return {
+            "decision": MaterialDecision.UNKNOWN.value,
+            "top_family": None,
+            "candidate_families": [],
+            "margin": 0.0,
+            "is_non_metallic": False,
+            "metal_basis": metal_basis,
+            "metal_fraction": metal_fraction,
+            "clamped_raw": clamped,
+            "reason": "Non-metallic composition, but family CRIN-F10 is disabled by the active rule set.",
+        }
     if is_non_metallic:
         f10 = all_fams.get("CRIN-F10", {
             "family_id": "CRIN-F10",

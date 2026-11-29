@@ -1,0 +1,600 @@
+{
+ "0Km CRI.I. 26-189 Particle In IC Stud (TML) .....08.docx": {
+  "analysed_elements": [
+   "Fe",
+   "Mn",
+   "Si",
+   "C",
+   "Al",
+   "Zn",
+   "O",
+   "P",
+   "S",
+   "Ca",
+   "Na"
+  ],
+  "metadata_keys": [
+   "chemistry",
+   "complaint_no",
+   "customer",
+   "declared_material",
+   "eds_tables",
+   "filename",
+   "location",
+   "report_metadata",
+   "report_no",
+   "spectra_count",
+   "spectra_details",
+   "surface_coating",
+   "tables_count"
+  ],
+  "spectra": [
+   {
+    "Al": 0.09,
+    "C": 8.63,
+    "Fe": 89.61,
+    "Mn": 1.39,
+    "Si": 0.28
+   },
+   {
+    "C": 9.81,
+    "Fe": 88.4,
+    "Mn": 1.47,
+    "Si": 0.32
+   },
+   {
+    "Al": 0.17,
+    "C": 9.14,
+    "Fe": 84.43,
+    "Mn": 1.36,
+    "O": 3.3,
+    "P": 0.45,
+    "S": 0.08,
+    "Si": 0.29,
+    "Zn": 0.78
+   },
+   {
+    "C": 9.4,
+    "Fe": 84.02,
+    "Mn": 1.35,
+    "Na": 0.46,
+    "O": 3.18,
+    "P": 0.5,
+    "Si": 0.28,
+    "Zn": 0.82
+   },
+   {
+    "C": 12.14,
+    "Ca": 0.2,
+    "Fe": 43.04,
+    "Mn": 1.15,
+    "Na": 2.39,
+    "O": 19.53,
+    "P": 6.28,
+    "S": 0.13,
+    "Si": 0.24,
+    "Zn": 14.9
+   }
+  ],
+  "spectra_count": 5
+ },
+ "0Km CRI.I. 26-96 Particles In NB Seat Area 3252 (TCL) ...... 17.docx": {
+  "analysed_elements": [
+   "Fe",
+   "Cr",
+   "Mn",
+   "Si",
+   "C",
+   "Mo",
+   "Al",
+   "O",
+   "P",
+   "S"
+  ],
+  "metadata_keys": [
+   "chemistry",
+   "complaint_no",
+   "customer",
+   "declared_material",
+   "eds_tables",
+   "filename",
+   "location",
+   "report_metadata",
+   "report_no",
+   "spectra_count",
+   "spectra_details",
+   "surface_coating",
+   "tables_count"
+  ],
+  "spectra": [
+   {
+    "Al": 0.96,
+    "C": 9.12,
+    "Cr": 1.05,
+    "Fe": 87.74,
+    "Mn": 0.79,
+    "S": 0.11,
+    "Si": 0.23
+   },
+   {
+    "Al": 5.04,
+    "C": 19.73,
+    "Cr": 0.54,
+    "Fe": 72.9,
+    "Mn": 0.53,
+    "O": 1.26
+   },
+   {
+    "Al": 0.8,
+    "C": 21.64,
+    "Cr": 0.84,
+    "Fe": 71.24,
+    "Mn": 0.66,
+    "O": 3.97,
+    "S": 0.49,
+    "Si": 0.37
+   },
+   {
+    "Al": 0.25,
+    "C": 11.33,
+    "Cr": 1.03,
+    "Fe": 86.13,
+    "Mn": 0.73,
+    "Mo": 0.3,
+    "Si": 0.23
+   },
+   {
+    "Al": 0.33,
+    "C": 10.92,
+    "Cr": 1.01,
+    "Fe": 86.77,
+    "Mn": 0.69,
+    "S": 0.11,
+    "Si": 0.18
+   },
+   {
+    "Al": 0.34,
+    "C": 9.84,
+    "Cr": 1.12,
+    "Fe": 87.57,
+    "Mn": 0.78,
+    "S": 0.12,
+    "Si": 0.23
+   },
+   {
+    "Al": 0.27,
+    "C": 10.0,
+    "Cr": 1.05,
+    "Fe": 86.63,
+    "Mn": 0.83,
+    "O": 0.91,
+    "S": 0.14,
+    "Si": 0.17
+   },
+   {
+    "Al": 0.51,
+    "C": 9.76,
+    "Cr": 1.05,
+    "Fe": 87.57,
+    "Mn": 0.81,
+    "S": 0.09,
+    "Si": 0.2
+   },
+   {
+    "Al": 0.56,
+    "C": 7.48,
+    "Cr": 1.13,
+    "Fe": 89.65,
+    "Mn": 0.82,
+    "S": 0.16,
+    "Si": 0.19
+   },
+   {
+    "Al": 0.31,
+    "C": 14.77,
+    "Cr": 1.06,
+    "Fe": 80.89,
+    "Mn": 0.7,
+    "O": 1.82,
+    "S": 0.19,
+    "Si": 0.26
+   },
+   {
+    "Al": 0.42,
+    "C": 13.97,
+    "Cr": 0.8,
+    "Fe": 81.53,
+    "Mn": 0.68,
+    "O": 2.05,
+    "S": 0.36,
+    "Si": 0.19
+   },
+   {
+    "Al": 0.42,
+    "C": 12.07,
+    "Cr": 0.93,
+    "Fe": 82.01,
+    "Mn": 0.69,
+    "O": 2.79,
+    "S": 0.83,
+    "Si": 0.28
+   },
+   {
+    "Al": 0.17,
+    "C": 9.95,
+    "Cr": 1.11,
+    "Fe": 87.74,
+    "Mn": 0.8,
+    "Si": 0.24
+   },
+   {
+    "Al": 0.14,
+    "C": 16.22,
+    "Cr": 0.92,
+    "Fe": 80.42,
+    "Mn": 0.73,
+    "O": 1.44,
+    "Si": 0.14
+   },
+   {
+    "Al": 0.29,
+    "C": 10.67,
+    "Cr": 1.0,
+    "Fe": 86.96,
+    "Mn": 0.79,
+    "S": 0.08,
+    "Si": 0.2
+   },
+   {
+    "Al": 0.33,
+    "C": 11.05,
+    "Cr": 1.07,
+    "Fe": 86.43,
+    "Mn": 0.77,
+    "S": 0.17,
+    "Si": 0.19
+   },
+   {
+    "Al": 1.3,
+    "C": 10.5,
+    "Cr": 1.08,
+    "Fe": 85.8,
+    "Mn": 0.85,
+    "P": 0.08,
+    "S": 0.1,
+    "Si": 0.29
+   },
+   {
+    "Al": 3.59,
+    "C": 11.19,
+    "Cr": 0.67,
+    "Fe": 83.39,
+    "Mn": 0.55,
+    "O": 0.56,
+    "Si": 0.04
+   },
+   {
+    "Al": 0.77,
+    "C": 11.79,
+    "Cr": 0.96,
+    "Fe": 84.15,
+    "Mn": 0.78,
+    "O": 1.25,
+    "S": 0.11,
+    "Si": 0.19
+   }
+  ],
+  "spectra_count": 19
+ },
+ "CRIN_23_78.doc": {
+  "analysed_elements": [
+   "Fe",
+   "Cr",
+   "Mn",
+   "Si",
+   "C",
+   "O"
+  ],
+  "metadata_keys": [
+   "customer",
+   "eds_tables",
+   "filename",
+   "location",
+   "report_metadata",
+   "report_no",
+   "spectra_count",
+   "spectra_details",
+   "tables_count"
+  ],
+  "spectra": [
+   {
+    "C": 5.01,
+    "Cr": 0.95,
+    "Fe": 90.66,
+    "Mn": 0.79,
+    "O": 1.76,
+    "Si": 0.84
+   },
+   {
+    "C": 5.72,
+    "Cr": 0.94,
+    "Fe": 89.7,
+    "Mn": 0.84,
+    "O": 1.89,
+    "Si": 0.91
+   },
+   {
+    "C": 4.32,
+    "Cr": 0.95,
+    "Fe": 91.9,
+    "Mn": 0.75,
+    "O": 1.44,
+    "Si": 0.64
+   },
+   {
+    "C": 6.68,
+    "Cr": 0.95,
+    "Fe": 90.43,
+    "Mn": 0.78,
+    "O": 0.98,
+    "Si": 0.17
+   },
+   {
+    "C": 8.36,
+    "Cr": 0.83,
+    "Fe": 88.52,
+    "Mn": 0.77,
+    "O": 1.32,
+    "Si": 0.2
+   },
+   {
+    "Cr": 0.97,
+    "Fe": 97.16,
+    "Mn": 0.89,
+    "Si": 0.98
+   },
+   {
+    "Cr": 1.01,
+    "Fe": 97.21,
+    "Mn": 0.79,
+    "Si": 0.99
+   },
+   {
+    "Cr": 0.98,
+    "Fe": 97.35,
+    "Mn": 0.74,
+    "Si": 0.93
+   },
+   {
+    "C": 6.37,
+    "Cr": 0.86,
+    "Fe": 88.88,
+    "Mn": 0.84,
+    "O": 2.11,
+    "Si": 0.96
+   },
+   {
+    "C": 5.93,
+    "Cr": 1.0,
+    "Fe": 90.26,
+    "Mn": 0.83,
+    "O": 1.61,
+    "Si": 0.37
+   }
+  ],
+  "spectra_count": 10
+ },
+ "Field  CRI.I. 26-146 Particle In Z Hole Sr.No-2702 (M&M) ....22.pdf": {
+  "analysed_elements": [
+   "Cr",
+   "C",
+   "Cu",
+   "Sn",
+   "O",
+   "F"
+  ],
+  "metadata_keys": [
+   "chemistry",
+   "complaint_no",
+   "declared_material",
+   "eds_tables",
+   "filename",
+   "report_metadata",
+   "report_no",
+   "spectra_count",
+   "spectra_details",
+   "surface_coating",
+   "tables_count"
+  ],
+  "spectra": [
+   {
+    "C": 33.71,
+    "Cr": 0.68,
+    "Cu": 25.06,
+    "F": 35.47,
+    "O": 2.34,
+    "Sn": 2.74
+   },
+   {
+    "C": 36.81,
+    "Cr": 0.5,
+    "Cu": 17.91,
+    "F": 40.01,
+    "O": 2.88,
+    "Sn": 1.89
+   }
+  ],
+  "spectra_count": 2
+ },
+ "Field CRI.I. 26-108 Particle In IC Stud (ISUZU) ......14.pdf": {
+  "analysed_elements": [
+   "Fe",
+   "Mn",
+   "Si",
+   "C",
+   "Al",
+   "Zn",
+   "O"
+  ],
+  "metadata_keys": [
+   "chemistry",
+   "complaint_no",
+   "declared_material",
+   "eds_tables",
+   "filename",
+   "location",
+   "report_metadata",
+   "report_no",
+   "spectra_count",
+   "spectra_details",
+   "surface_coating",
+   "tables_count"
+  ],
+  "spectra": [
+   {
+    "C": 8.63,
+    "Fe": 88.04,
+    "Mn": 0.28,
+    "O": 1.96,
+    "Si": 0.25,
+    "Zn": 0.84
+   },
+   {
+    "Al": 0.18,
+    "C": 11.77,
+    "Fe": 84.11,
+    "Mn": 0.33,
+    "O": 2.85,
+    "Si": 0.53,
+    "Zn": 0.23
+   },
+   {
+    "C": 8.96,
+    "Fe": 89.42,
+    "Mn": 0.34,
+    "O": 1.28
+   },
+   {
+    "C": 11.37,
+    "Fe": 84.43,
+    "Mn": 1.38,
+    "O": 2.42,
+    "Si": 0.4
+   },
+   {
+    "C": 3.62,
+    "Fe": 93.29,
+    "Mn": 1.46,
+    "O": 1.24,
+    "Si": 0.38
+   }
+  ],
+  "spectra_count": 5
+ },
+ "Field CRI.I. 26-130 NB Seat Area Particle & Ball Damage (M&M) ....11.pdf": {
+  "analysed_elements": [
+   "Fe",
+   "Cr",
+   "Ni",
+   "Mn",
+   "Si",
+   "C",
+   "Zn",
+   "O",
+   "P"
+  ],
+  "metadata_keys": [
+   "chemistry",
+   "complaint_no",
+   "declared_material",
+   "eds_tables",
+   "filename",
+   "location",
+   "report_metadata",
+   "report_no",
+   "spectra_count",
+   "spectra_details",
+   "surface_coating",
+   "tables_count"
+  ],
+  "spectra": [
+   {
+    "C": 8.92,
+    "Fe": 85.45,
+    "Mn": 1.41,
+    "O": 2.58,
+    "P": 0.28,
+    "Si": 0.9,
+    "Zn": 0.47
+   },
+   {
+    "C": 4.44,
+    "Fe": 92.48,
+    "Mn": 1.46,
+    "O": 0.99,
+    "Si": 0.63
+   },
+   {
+    "C": 3.81,
+    "Fe": 93.16,
+    "Mn": 1.52,
+    "O": 0.99,
+    "Si": 0.52
+   },
+   {
+    "C": 15.82,
+    "Fe": 79.87,
+    "Mn": 1.33,
+    "O": 2.13,
+    "Si": 0.2,
+    "Zn": 0.65
+   },
+   {
+    "C": 5.39,
+    "Fe": 90.69,
+    "Mn": 1.46,
+    "O": 1.46,
+    "P": 0.22,
+    "Si": 0.43,
+    "Zn": 0.35
+   },
+   {
+    "C": 5.98,
+    "Fe": 90.88,
+    "Mn": 1.27,
+    "O": 1.05,
+    "P": 0.17,
+    "Si": 0.37,
+    "Zn": 0.27
+   },
+   {
+    "C": 11.0,
+    "Fe": 82.52,
+    "Mn": 1.25,
+    "O": 3.23,
+    "P": 0.35,
+    "Si": 0.92,
+    "Zn": 0.73
+   },
+   {
+    "C": 2.42,
+    "Cr": 2.01,
+    "Fe": 91.4,
+    "Mn": 0.69,
+    "Ni": 1.9,
+    "O": 1.09,
+    "Si": 0.48
+   },
+   {
+    "C": 3.23,
+    "Cr": 2.27,
+    "Fe": 89.69,
+    "Mn": 0.64,
+    "Ni": 1.99,
+    "O": 1.8,
+    "Si": 0.38
+   }
+  ],
+  "spectra_count": 9
+ }
+}

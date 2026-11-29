@@ -54,10 +54,15 @@ class ComponentScore:
 def score_component(
     spectrum: NormalizedSpectrum,
     fingerprint: ComponentFingerprint,
+    kb=None,
 ) -> ComponentScore:
-    """Score how well a spectrum matches a component fingerprint."""
-    
-    kb = get_knowledge_base()
+    """Score how well a spectrum matches a component fingerprint.
+
+    ``kb`` is the knowledge base whose family discriminators weight the
+    distance; default is the shipped one. A rule set passes its in-memory
+    knowledge base here (R-3: the global lookup ignored overrides).
+    """
+    kb = kb or get_knowledge_base()
     discriminators = set()
     for f_id in fingerprint.family_ids:
         fam = kb.families.get(f_id, {})
@@ -193,18 +198,34 @@ def rank_components(
     spectrum: NormalizedSpectrum,
     candidate_family_ids: List[str],
     top_n: int = 10,
+    kb=None,
+    allowed_ids: Optional[Dict[str, List[str]]] = None,
 ) -> List[ComponentScore]:
-    """Rank components by their fingerprint match to the spectrum."""
+    """Rank components by their fingerprint match to the spectrum.
+
+    ``allowed_ids`` (from a rule set) is ``{"supported": [...], "low_prior":
+    [...]}``: only those components are candidates, every supported one ranks
+    before every low-prior one, and fingerprint compatibility orders each
+    tier. ``None`` keeps the shipped behaviour (family membership only).
+    """
     fingerprints = load_fingerprints()
-    
+
+    supported = set(allowed_ids.get("supported", [])) if allowed_ids else None
+    low_prior = set(allowed_ids.get("low_prior", [])) if allowed_ids else set()
     scored = []
     for fp in fingerprints.values():
+        if supported is not None:
+            if fp.component_id not in supported and fp.component_id not in low_prior:
+                continue
         # Check if component belongs to any of the candidate families
-        if any(f_id in candidate_family_ids for f_id in fp.family_ids):
-            score = score_component(spectrum, fp)
-            scored.append(score)
-            
-    scored.sort(key=lambda x: x.compatibility, reverse=True)
+        elif not any(f_id in candidate_family_ids for f_id in fp.family_ids):
+            continue
+        scored.append(score_component(spectrum, fp, kb=kb))
+
+    if supported is not None:
+        scored.sort(key=lambda x: (x.component_id in supported, x.compatibility), reverse=True)
+    else:
+        scored.sort(key=lambda x: x.compatibility, reverse=True)
     return scored[:top_n]
 
 

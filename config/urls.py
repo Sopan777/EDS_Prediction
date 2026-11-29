@@ -39,6 +39,7 @@ from apps.history.views import history_view, AuditLogsAPIView, AnalysisHistoryAP
 from apps.users.views import users_view, UsersAPIView, UserDetailAPIView
 from apps.reports.views import reports_view, ReportsAPIView
 from apps.feedback.views import FeedbackAPIView
+from apps.rules.views import RuleSettingsAPIView, batch_report_latest, batch_report_run, rule_settings_page
 
 from django.views.generic.base import RedirectView
 
@@ -52,11 +53,13 @@ urlpatterns = [
     path('analyzer/', analyzer_view, name='analyzer_page'),
     path('analyzer/results/', prediction_results_view, name='analyzer_results_page'),
     path('knowledge/', knowledge_view, name='knowledge_page'),
+    # UI-7: this path was registered twice ('gate_editor' and 'gate_editor_page');
+    # only 'gate_editor' is used by the templates.
     path('gates/<str:fid>/', gate_editor_view, name='gate_editor'),
-    path('gates/<str:fid>/', gate_editor_view, name='gate_editor_page'),
     path('history/', history_view, name='history_page'),
     path('users/', users_view, name='users_page'),
     path('settings/', users_view, name='settings_page'),
+    path('settings/rules/', rule_settings_page, {'workspace': 'cri'}, name='rule_settings_page'),
     path('reports/', reports_view, name='reports_page'),
 
     # REST / JSON APIs (Backwards compatible with React and Python clients)
@@ -88,6 +91,15 @@ urlpatterns = [
     path('api/v2/reconciliation', DataReconciliationAPIView.as_view(), name='api_v2_reconciliation'),
 
     path('api/feedback', FeedbackAPIView.as_view(), name='api_feedback'),
+    path('api/batch-report/latest', batch_report_latest, name='api_batch_report_latest'),
+    path('api/batch-report/run', batch_report_run, name='api_batch_report_run'),
+
+    # Rule settings (design C.7); CSRF enforced
+    path('api/rules/settings', RuleSettingsAPIView.as_view(workspace='cri', action='settings'), name='api_rules_settings'),
+    path('api/rules/settings/validate', RuleSettingsAPIView.as_view(workspace='cri', action='validate'), name='api_rules_settings_validate'),
+    path('api/rules/settings/reset', RuleSettingsAPIView.as_view(workspace='cri', action='reset'), name='api_rules_settings_reset'),
+    path('api/rules/settings/versions', RuleSettingsAPIView.as_view(workspace='cri', action='versions'), name='api_rules_settings_versions'),
+    path('api/rules/settings/versions/<int:version>/activate', RuleSettingsAPIView.as_view(workspace='cri', action='activate'), name='api_rules_settings_activate'),
 
     path('api/reports', ReportsAPIView.as_view(), name='api_reports'),
     

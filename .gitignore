@@ -52,3 +52,19 @@ Thumbs.db
 
 # Raw workbooks (large binaries)
 *.xlsx
+
+# Historic CRIN analyst reports (customer data; rebuild dataset with
+# training/convert_doc_to_docx.ps1 + training/build_crin_historic_dataset.py)
+data/crin_reports_raw/
+data/crin_reports_docx/
+data/historic/*.txt
+
+# CRI tabular exports and raw CRI reports (customer data)
+data/primary/
+data/cri_reports_raw/
+data/cri_reports_docx/
+
+# Test databases, DB backups, scratch
+.pytest_dbs/
+backups/
+.scratch/

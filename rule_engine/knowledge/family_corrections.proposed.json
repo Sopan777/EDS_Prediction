@@ -1,0 +1,162 @@
+{
+ "workspace": "cri",
+ "generated_at": "2026-11-20 15:27:42",
+ "status": "APPROVED (tiers, ordering, priors only; element_bands excluded) - not applied; run --apply",
+ "approved": {
+  "scope": "tiers_ordering_priors",
+  "element_bands": false,
+  "approved_by": "user",
+  "task": "8.5"
+ },
+ "families": {
+  "F7": {
+   "components": [
+    "MAGNET_COIL"
+   ],
+   "low_prior_components": [
+    "BLADE_TERMINAL"
+   ],
+   "component_priors": {
+    "MAGNET_COIL": 0.0,
+    "BLADE_TERMINAL": 0.0
+   }
+  },
+  "F8a": {
+   "components": [
+    "NR_NUT"
+   ],
+   "low_prior_components": [
+    "M_M_HPP_COMPONENT"
+   ],
+   "component_priors": {
+    "NR_NUT": 0.0,
+    "M_M_HPP_COMPONENT": 0.0
+   },
+   "element_bands": {
+    "Cr": {
+     "min": 0.0,
+     "max": 0.15
+    },
+    "Fe": {
+     "min": 0.0,
+     "max": 46.005
+    },
+    "Mn": {
+     "min": 0.0,
+     "max": 0.15
+    }
+   }
+  },
+  "F8b": {
+   "components": [],
+   "low_prior_components": [
+    "IC_STUD",
+    "NR_NUT"
+   ],
+   "component_priors": {
+    "IC_STUD": 0.0,
+    "NR_NUT": 0.0
+   }
+  },
+  "F2": {
+   "components": [
+    "VALVE_PIECE",
+    "ARMATURE_PLATE",
+    "ARMATURE_GUIDE",
+    "ARMATURE_BOLT",
+    "BALL_GUIDE",
+    "C_SHIM",
+    "PILLE"
+   ],
+   "low_prior_components": [],
+   "component_priors": {
+    "VALVE_PIECE": 1.0,
+    "ARMATURE_PLATE": 0.625,
+    "ARMATURE_GUIDE": 0.455,
+    "ARMATURE_BOLT": 0.0,
+    "BALL_GUIDE": 0.0,
+    "C_SHIM": 0.0,
+    "PILLE": 0.0
+   },
+   "element_bands": {
+    "Ni": {
+     "min": 0.0,
+     "max": 0.3
+    }
+   }
+  },
+  "F1c": {
+   "components": [
+    "ARMATURE_SPRING",
+    "NOZZLE_SPRING",
+    "VALVE_SPRING"
+   ],
+   "low_prior_components": [
+    "DFK_SPRING",
+    "UFK_SPRING"
+   ],
+   "component_priors": {
+    "ARMATURE_SPRING": 0.0,
+    "NOZZLE_SPRING": 0.0,
+    "VALVE_SPRING": 0.0,
+    "DFK_SPRING": 0.0,
+    "UFK_SPRING": 0.0
+   }
+  },
+  "F1b": {
+   "components": [
+    "GUIDE_BUSH"
+   ],
+   "low_prior_components": [
+    "M_M_HPP_COMPONENT"
+   ],
+   "component_priors": {
+    "GUIDE_BUSH": 0.0,
+    "M_M_HPP_COMPONENT": 0.0
+   },
+   "element_bands": {
+    "S": {
+     "min": 0.0,
+     "max": 0.15
+    }
+   }
+  },
+  "F1a": {
+   "components": [
+    "MAGNET_CORE",
+    "CRI_INJECTOR_BODY",
+    "IC_STUD",
+    "ARMATURE_SHIM",
+    "CRI_SHIM",
+    "DFK_SHIM",
+    "DFK_SPRING",
+    "DOWEL_PIN",
+    "M_M_HPP_COMPONENT",
+    "RLS_SHIM",
+    "SEALING_RING",
+    "SUPPORT_SEALING",
+    "UFK_SPRING",
+    "VFK_SHIM",
+    "VALVE_NUT"
+   ],
+   "low_prior_components": [],
+   "component_priors": {
+    "MAGNET_CORE": 45.0,
+    "CRI_INJECTOR_BODY": 10.0,
+    "IC_STUD": 6.625,
+    "ARMATURE_SHIM": 0.0,
+    "CRI_SHIM": 0.0,
+    "DFK_SHIM": 0.0,
+    "DFK_SPRING": 0.0,
+    "DOWEL_PIN": 0.0,
+    "M_M_HPP_COMPONENT": 0.0,
+    "RLS_SHIM": 0.0,
+    "SEALING_RING": 0.0,
+    "SUPPORT_SEALING": 0.0,
+    "UFK_SPRING": 0.0,
+    "VFK_SHIM": 0.0,
+    "VALVE_NUT": 0.0
+   }
+  }
+ }
+}

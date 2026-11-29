@@ -798,8 +798,11 @@ async function triggerPrediction(openDedicatedPage = true) {
     currentPredictionData = data;
     try {
       sessionStorage.setItem(storageKey, JSON.stringify(data));
-      // Also mirror to common key so results page always picks it up
-      sessionStorage.setItem('DHATU_LATEST_PREDICTION', JSON.stringify(data));
+      // UI-1: only the CRI page (no workspace key) uses the common key; a CRIN
+      // result must never appear on the CRI results page.
+      if (!window.STORAGE_PREDICTION_KEY) {
+        sessionStorage.setItem('DHATU_LATEST_PREDICTION', JSON.stringify(data));
+      }
     } catch (e) {
       // Ignore storage quota errors
     }

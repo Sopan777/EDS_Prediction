@@ -1,0 +1,2484 @@
+{
+ "workspace": "crin",
+ "generated_at": "2026-11-20 15:27:46",
+ "constants": {
+  "MIN_SUPPORT": 3,
+  "MIN_SHARE": 0.05,
+  "MISMATCH_P": 0.8,
+  "folds": 5
+ },
+ "families": [
+  {
+   "workspace": "crin",
+   "family": "CRIN-F1a",
+   "label": "Plain Carbon Steel",
+   "support": 21,
+   "n_component_labelled": 10,
+   "precision": 0.867,
+   "recall": 0.619,
+   "hit_rate": 0.619,
+   "band_agreement": {
+    "Fe": {
+     "share_inside": 0.619,
+     "band": [
+      95.0,
+      99.8
+     ],
+     "q05": 81.094,
+     "q50": 97.596,
+     "q95": 99.052,
+     "n": 21
+    },
+    "Mn": {
+     "share_inside": 0.905,
+     "band": [
+      0.2,
+      1.0
+     ],
+     "q05": 0.299,
+     "q50": 0.612,
+     "q95": 0.898,
+     "n": 21
+    },
+    "Si": {
+     "share_inside": 1.0,
+     "band": [
+      0.0,
+      0.8
+     ],
+     "q05": 0.0,
+     "q50": 0.259,
+     "q95": 0.359,
+     "n": 21
+    },
+    "Al": {
+     "share_inside": 1.0,
+     "band": [
+      0.0,
+      0.8
+     ],
+     "q05": 0.0,
+     "q50": 0.0,
+     "q95": 0.0,
+     "n": 21
+    },
+    "Cr": {
+     "share_inside": 0.762,
+     "band": [
+      0.0,
+      0.45
+     ],
+     "q05": 0.0,
+     "q50": 0.0,
+     "q95": 1.132,
+     "n": 21
+    }
+   },
+   "suggested_band": {
+    "Fe": {
+     "min": 79.894,
+     "max": 100.252
+    },
+    "Cr": {
+     "min": 0.0,
+     "max": 1.282
+    }
+   },
+   "action": "corrected (band); corrected (components)",
+   "evidence": {
+    "particles": 21,
+    "predicted": 15,
+    "complaints": [
+     "CRIN.I.23-105",
+     "CRIN.I.23-128",
+     "CRIN.I.24-59",
+     "CRIN.I.24-63",
+     "CRIN.I.25-126"
+    ]
+   }
+  },
+  {
+   "workspace": "crin",
+   "family": "CRIN-F1b",
+   "label": "Plain Carbon Steel (Leaded / Free-Cutting)",
+   "support": 0,
+   "n_component_labelled": 0,
+   "precision": 0.0,
+   "recall": null,
+   "hit_rate": null,
+   "band_agreement": {},
+   "suggested_band": {},
+   "action": "kept (no historic particles)",
+   "evidence": {
+    "particles": 0,
+    "predicted": 1,
+    "complaints": []
+   }
+  },
+  {
+   "workspace": "crin",
+   "family": "CRIN-F1c",
+   "label": "Free-Cutting Steel (ETG 100)",
+   "support": 38,
+   "n_component_labelled": 29,
+   "precision": 0.493,
+   "recall": 0.921,
+   "hit_rate": 0.921,
+   "band_agreement": {
+    "Fe": {
+     "share_inside": 0.947,
+     "band": [
+      94.0,
+      99.2
+     ],
+     "q05": 95.224,
+     "q50": 97.883,
+     "q95": 98.271,
+     "n": 38
+    },
+    "Mn": {
+     "share_inside": 0.974,
+     "band": [
+      0.8,
+      2.8
+     ],
+     "q05": 1.348,
+     "q50": 1.521,
+     "q95": 1.64,
+     "n": 38
+    },
+    "P": {
+     "share_inside": 1.0,
+     "band": [
+      0.0,
+      2.0
+     ],
+     "q05": 0.0,
+     "q50": 0.008,
+     "q95": 0.079,
+     "n": 38
+    },
+    "S": {
+     "share_inside": 1.0,
+     "band": [
+      0.0,
+      1.5
+     ],
+     "q05": 0.0,
+     "q50": 0.005,
+     "q95": 0.144,
+     "n": 38
+    },
+    "Cr": {
+     "share_inside": 0.974,
+     "band": [
+      0.0,
+      0.45
+     ],
+     "q05": 0.0,
+     "q50": 0.042,
+     "q95": 0.095,
+     "n": 38
+    }
+   },
+   "suggested_band": {},
+   "action": "kept",
+   "evidence": {
+    "particles": 38,
+    "predicted": 71,
+    "complaints": [
+     "CRIN.I.23-103",
+     "CRIN.I.23-112",
+     "CRIN.I.23-128",
+     "CRIN.I.23-144",
+     "CRIN.I.23-145"
+    ]
+   }
+  },
+  {
+   "workspace": "crin",
+   "family": "CRIN-F2",
+   "label": "Low-Alloy Cr Bearing Steel",
+   "support": 10,
+   "n_component_labelled": 10,
+   "precision": 0.24,
+   "recall": 0.6,
+   "hit_rate": 0.9,
+   "band_agreement": {
+    "Fe": {
+     "share_inside": 1.0,
+     "band": [
+      93.0,
+      99.0
+     ],
+     "q05": 94.531,
+     "q50": 97.128,
+     "q95": 98.371,
+     "n": 10
+    },
+    "Cr": {
+     "share_inside": 0.9,
+     "band": [
+      0.9,
+      3.2
+     ],
+     "q05": 1.221,
+     "q50": 1.712,
+     "q95": 3.071,
+     "n": 10
+    },
+    "Mn": {
+     "share_inside": 0.6,
+     "band": [
+      0.1,
+      0.65
+     ],
+     "q05": 0.144,
+     "q50": 0.497,
+     "q95": 0.773,
+     "n": 10
+    },
+    "Si": {
+     "share_inside": 0.9,
+     "band": [
+      0.0,
+      0.6
+     ],
+     "q05": 0.0,
+     "q50": 0.314,
+     "q95": 0.562,
+     "n": 10
+    }
+   },
+   "suggested_band": {
+    "Mn": {
+     "min": 0.0,
+     "max": 0.923
+    }
+   },
+   "action": "corrected (band)",
+   "evidence": {
+    "particles": 10,
+    "predicted": 25,
+    "complaints": [
+     "CRIN.I.23-89",
+     "CRIN.I.25-129",
+     "CRIN.I.26-05",
+     "CRIN.I.26-25"
+    ]
+   }
+  },
+  {
+   "workspace": "crin",
+   "family": "CRIN-F3",
+   "label": "Tool & High-Speed Steel (HSS)",
+   "support": 19,
+   "n_component_labelled": 17,
+   "precision": 0.63,
+   "recall": 0.895,
+   "hit_rate": 0.211,
+   "band_agreement": {
+    "Fe": {
+     "share_inside": 0.211,
+     "band": [
+      65.0,
+      85.0
+     ],
+     "q05": 84.092,
+     "q50": 86.699,
+     "q95": 92.79,
+     "n": 19
+    },
+    "W": {
+     "share_inside": 0.632,
+     "band": [
+      4.0,
+      14.0
+     ],
+     "q05": 0.475,
+     "q50": 4.761,
+     "q95": 6.134,
+     "n": 19
+    },
+    "Mo": {
+     "share_inside": 0.579,
+     "band": [
+      3.0,
+      9.0
+     ],
+     "q05": 0.0,
+     "q50": 3.1,
+     "q95": 4.486,
+     "n": 19
+    },
+    "V": {
+     "share_inside": 0.842,
+     "band": [
+      1.0,
+      4.0
+     ],
+     "q05": 0.671,
+     "q50": 1.405,
+     "q95": 1.597,
+     "n": 19
+    },
+    "Cr": {
+     "share_inside": 0.895,
+     "band": [
+      2.5,
+      6.0
+     ],
+     "q05": 2.264,
+     "q50": 3.515,
+     "q95": 4.909,
+     "n": 19
+    }
+   },
+   "suggested_band": {
+    "Fe": {
+     "min": 82.892,
+     "max": 93.99
+    },
+    "W": {
+     "min": 0.0,
+     "max": 6.734
+    },
+    "Mo": {
+     "min": 0.0,
+     "max": 4.686
+    }
+   },
+   "action": "corrected (band)",
+   "evidence": {
+    "particles": 19,
+    "predicted": 27,
+    "complaints": [
+     "CRIN.I.23-87",
+     "CRIN.I.23-89",
+     "CRIN.I.24-113",
+     "CRIN.I.25-126",
+     "CRIN.I.26-15"
+    ]
+   }
+  },
+  {
+   "workspace": "crin",
+   "family": "CRIN-F4",
+   "label": "Cr-Mn Case-Hardening Steel",
+   "support": 196,
+   "n_component_labelled": 196,
+   "precision": 0.803,
+   "recall": 1.0,
+   "hit_rate": 0.98,
+   "band_agreement": {
+    "Fe": {
+     "share_inside": 0.985,
+     "band": [
+      93.5,
+      98.5
+     ],
+     "q05": 96.591,
+     "q50": 97.462,
+     "q95": 97.873,
+     "n": 196
+    },
+    "Cr": {
+     "share_inside": 0.99,
+     "band": [
+      0.6,
+      2.2
+     ],
+     "q05": 0.97,
+     "q50": 1.108,
+     "q95": 1.236,
+     "n": 196
+    },
+    "Mn": {
+     "share_inside": 0.985,
+     "band": [
+      0.65,
+      2.2
+     ],
+     "q05": 0.733,
+     "q50": 0.88,
+     "q95": 1.344,
+     "n": 196
+    },
+    "Si": {
+     "share_inside": 1.0,
+     "band": [
+      0.0,
+      1.15
+     ],
+     "q05": 0.124,
+     "q50": 0.239,
+     "q95": 0.344,
+     "n": 196
+    }
+   },
+   "suggested_band": {},
+   "action": "corrected (components)",
+   "evidence": {
+    "particles": 196,
+    "predicted": 244,
+    "complaints": [
+     "CRIN.I.23-102",
+     "CRIN.I.23-105",
+     "CRIN.I.23-106",
+     "CRIN.I.23-107",
+     "CRIN.I.23-108"
+    ]
+   }
+  },
+  {
+   "workspace": "crin",
+   "family": "CRIN-F5",
+   "label": "Cr-Mo Structural Steel",
+   "support": 0,
+   "n_component_labelled": 0,
+   "precision": null,
+   "recall": null,
+   "hit_rate": null,
+   "band_agreement": {},
+   "suggested_band": {},
+   "action": "kept (no historic particles)",
+   "evidence": {
+    "particles": 0,
+    "predicted": 0,
+    "complaints": []
+   }
+  },
+  {
+   "workspace": "crin",
+   "family": "CRIN-F6",
+   "label": "Si-Cr Spring Steel",
+   "support": 4,
+   "n_component_labelled": 4,
+   "precision": 0.083,
+   "recall": 0.25,
+   "hit_rate": 0.25,
+   "band_agreement": {
+    "Fe": {
+     "share_inside": 1.0,
+     "band": [
+      89.0,
+      97.5
+     ],
+     "q05": 96.157,
+     "q50": 96.482,
+     "q95": 96.754,
+     "n": 4
+    },
+    "Si": {
+     "share_inside": 1.0,
+     "band": [
+      1.15,
+      3.2
+     ],
+     "q05": 1.594,
+     "q50": 1.921,
+     "q95": 2.178,
+     "n": 4
+    },
+    "Cr": {
+     "share_inside": 0.25,
+     "band": [
+      0.4,
+      1.4
+     ],
+     "q05": 0.05,
+     "q50": 0.158,
+     "q95": 0.386,
+     "n": 4
+    },
+    "Mn": {
+     "share_inside": 1.0,
+     "band": [
+      0.3,
+      1.1
+     ],
+     "q05": 0.611,
+     "q50": 0.677,
+     "q95": 0.766,
+     "n": 4
+    }
+   },
+   "suggested_band": {
+    "Cr": {
+     "min": 0.0,
+     "max": 0.536
+    }
+   },
+   "action": "corrected (band)",
+   "evidence": {
+    "particles": 4,
+    "predicted": 12,
+    "complaints": [
+     "CRIN.I.23-05",
+     "CRIN.I.24-13",
+     "CRIN.I.24-64"
+    ]
+   }
+  },
+  {
+   "workspace": "crin",
+   "family": "CRIN-F7",
+   "label": "Austenitic Stainless Steel / Cr-Ni Steel",
+   "support": 11,
+   "n_component_labelled": 4,
+   "precision": 0.9,
+   "recall": 0.818,
+   "hit_rate": 0.818,
+   "band_agreement": {
+    "Fe": {
+     "share_inside": 1.0,
+     "band": [
+      65.0,
+      95.0
+     ],
+     "q05": 68.761,
+     "q50": 71.504,
+     "q95": 85.291,
+     "n": 11
+    },
+    "Cr": {
+     "share_inside": 1.0,
+     "band": [
+      1.5,
+      22.0
+     ],
+     "q05": 11.772,
+     "q50": 17.866,
+     "q95": 19.13,
+     "n": 11
+    },
+    "Ni": {
+     "share_inside": 0.818,
+     "band": [
+      1.0,
+      14.0
+     ],
+     "q05": 0.147,
+     "q50": 7.841,
+     "q95": 9.81,
+     "n": 11
+    },
+    "Mn": {
+     "share_inside": 0.909,
+     "band": [
+      0.0,
+      2.0
+     ],
+     "q05": 0.295,
+     "q50": 1.171,
+     "q95": 4.489,
+     "n": 11
+    }
+   },
+   "suggested_band": {},
+   "action": "corrected (order)",
+   "evidence": {
+    "particles": 11,
+    "predicted": 10,
+    "complaints": [
+     "CRIN.I.23-89",
+     "CRIN.I.24-167",
+     "CRIN.I.24-43",
+     "CRIN.I.25-15",
+     "CRIN.I.25-32"
+    ]
+   }
+  },
+  {
+   "workspace": "crin",
+   "family": "CRIN-F8",
+   "label": "Copper & Copper-Tin Bronze",
+   "support": 4,
+   "n_component_labelled": 3,
+   "precision": 1.0,
+   "recall": 1.0,
+   "hit_rate": 1.0,
+   "band_agreement": {
+    "Cu": {
+     "share_inside": 1.0,
+     "band": [
+      12.0,
+      100.0
+     ],
+     "q05": 63.461,
+     "q50": 82.976,
+     "q95": 91.858,
+     "n": 4
+    },
+    "Sn": {
+     "share_inside": 0.75,
+     "band": [
+      0.0,
+      20.0
+     ],
+     "q05": 1.16,
+     "q50": 7.837,
+     "q95": 21.998,
+     "n": 4
+    }
+   },
+   "suggested_band": {
+    "Sn": {
+     "min": 0.56,
+     "max": 22.598
+    }
+   },
+   "action": "corrected (band)",
+   "evidence": {
+    "particles": 4,
+    "predicted": 4,
+    "complaints": [
+     "CRIN.I.24-41",
+     "CRIN.I.24-62",
+     "CRIN.I.26-57"
+    ]
+   }
+  },
+  {
+   "workspace": "crin",
+   "family": "CRIN-F9",
+   "label": "Tin-Rich Alloy / Solder",
+   "support": 2,
+   "n_component_labelled": 0,
+   "precision": 1.0,
+   "recall": 1.0,
+   "hit_rate": 0.0,
+   "band_agreement": {
+    "Sn": {
+     "share_inside": 0.0,
+     "band": [
+      75.0,
+      99.0
+     ],
+     "q05": 99.798,
+     "q50": 99.894,
+     "q95": 99.989,
+     "n": 2
+    },
+    "Cu": {
+     "share_inside": 0.0,
+     "band": [
+      0.5,
+      10.0
+     ],
+     "q05": 0.011,
+     "q50": 0.106,
+     "q95": 0.202,
+     "n": 2
+    }
+   },
+   "suggested_band": {},
+   "action": "kept",
+   "evidence": {
+    "particles": 2,
+    "predicted": 2,
+    "complaints": [
+     "CRIN.I.26-66"
+    ]
+   }
+  },
+  {
+   "workspace": "crin",
+   "family": "CRIN-F10",
+   "label": "Polymer / Fluoroelastomer / Non-Metallic",
+   "support": 64,
+   "n_component_labelled": 3,
+   "precision": 0.827,
+   "recall": 0.969,
+   "hit_rate": 0.0,
+   "band_agreement": {},
+   "suggested_band": {},
+   "action": "corrected (order)",
+   "evidence": {
+    "particles": 64,
+    "predicted": 75,
+    "complaints": [
+     "CRIN.I.23-05",
+     "CRIN.I.23-06",
+     "CRIN.I.23-07",
+     "CRIN.I.23-10",
+     "CRIN.I.23-102"
+    ]
+   }
+  },
+  {
+   "workspace": "crin",
+   "family": "CRIN-F11",
+   "label": "Actuator & Specialized Fixtures",
+   "support": 0,
+   "n_component_labelled": 0,
+   "precision": null,
+   "recall": null,
+   "hit_rate": null,
+   "band_agreement": {},
+   "suggested_band": {},
+   "action": "kept (no historic particles)",
+   "evidence": {
+    "particles": 0,
+    "predicted": 0,
+    "complaints": []
+   }
+  }
+ ],
+ "components": [
+  {
+   "workspace": "crin",
+   "family": "CRIN-F1a",
+   "component": "RETAINING_SCREW",
+   "listed_in_family": false,
+   "support": 3.25,
+   "co_listing_share": 0.4,
+   "first_listed_share": 0.2,
+   "historic_rank": 1,
+   "current_rank": null,
+   "analyst_confirmed_spec": false,
+   "action": "added",
+   "n_family_particles_labelled": 10,
+   "evidence": {
+    "particles_listing": 4,
+    "first_listed": 2,
+    "complaints": [
+     "CRIN.I.23-128",
+     "CRIN.I.25-55"
+    ]
+   }
+  },
+  {
+   "workspace": "crin",
+   "family": "CRIN-F1a",
+   "component": "INJECTOR_BODY",
+   "listed_in_family": false,
+   "support": 3.0,
+   "co_listing_share": 0.3,
+   "first_listed_share": 0.3,
+   "historic_rank": 2,
+   "current_rank": null,
+   "analyst_confirmed_spec": false,
+   "action": "added",
+   "n_family_particles_labelled": 10,
+   "evidence": {
+    "particles_listing": 3,
+    "first_listed": 3,
+    "complaints": [
+     "CRIN.I.25-126",
+     "CRIN.I.26-25"
+    ]
+   }
+  },
+  {
+   "workspace": "crin",
+   "family": "CRIN-F1a",
+   "component": "IC_STUD",
+   "listed_in_family": true,
+   "support": 2.875,
+   "co_listing_share": 0.4,
+   "first_listed_share": 0.1,
+   "historic_rank": 3,
+   "current_rank": 6,
+   "analyst_confirmed_spec": true,
+   "action": "kept",
+   "n_family_particles_labelled": 10,
+   "evidence": {
+    "particles_listing": 4,
+    "first_listed": 1,
+    "complaints": [
+     "CRIN.I.25-126",
+     "CRIN.I.26-25",
+     "CRIN.I.25-85"
+    ]
+   }
+  },
+  {
+   "workspace": "crin",
+   "family": "CRIN-F1a",
+   "component": "SUPPORT_RING",
+   "listed_in_family": true,
+   "support": 2.25,
+   "co_listing_share": 0.3,
+   "first_listed_share": 0.1,
+   "historic_rank": 4,
+   "current_rank": 5,
+   "analyst_confirmed_spec": true,
+   "action": "kept",
+   "n_family_particles_labelled": 10,
+   "evidence": {
+    "particles_listing": 3,
+    "first_listed": 1,
+    "complaints": [
+     "CRIN.I.23-105",
+     "CRIN.I.23-128"
+    ]
+   }
+  },
+  {
+   "workspace": "crin",
+   "family": "CRIN-F1a",
+   "component": "ADJUSTING_DISC",
+   "listed_in_family": true,
+   "support": 0.625,
+   "co_listing_share": 0.1,
+   "first_listed_share": 0.0,
+   "historic_rank": 9,
+   "current_rank": 1,
+   "analyst_confirmed_spec": true,
+   "action": "kept",
+   "n_family_particles_labelled": 10,
+   "evidence": {
+    "particles_listing": 1,
+    "first_listed": 0,
+    "complaints": [
+     "CRIN.I.23-105"
+    ]
+   }
+  },
+  {
+   "workspace": "crin",
+   "family": "CRIN-F1a",
+   "component": "ARMATURE_WASHER",
+   "listed_in_family": true,
+   "support": 0.0,
+   "co_listing_share": 0.0,
+   "first_listed_share": 0.0,
+   "historic_rank": null,
+   "current_rank": 2,
+   "analyst_confirmed_spec": true,
+   "action": "kept",
+   "n_family_particles_labelled": 10,
+   "evidence": {
+    "particles_listing": 0,
+    "first_listed": 0,
+    "complaints": []
+   }
+  },
+  {
+   "workspace": "crin",
+   "family": "CRIN-F1a",
+   "component": "LIFT_SETTING_RING_GAUGE",
+   "listed_in_family": true,
+   "support": 0.0,
+   "co_listing_share": 0.0,
+   "first_listed_share": 0.0,
+   "historic_rank": null,
+   "current_rank": 3,
+   "analyst_confirmed_spec": true,
+   "action": "kept",
+   "n_family_particles_labelled": 10,
+   "evidence": {
+    "particles_listing": 0,
+    "first_listed": 0,
+    "complaints": []
+   }
+  },
+  {
+   "workspace": "crin",
+   "family": "CRIN-F1a",
+   "component": "PISTON_WASHER",
+   "listed_in_family": true,
+   "support": 0.0,
+   "co_listing_share": 0.0,
+   "first_listed_share": 0.0,
+   "historic_rank": null,
+   "current_rank": 4,
+   "analyst_confirmed_spec": true,
+   "action": "kept",
+   "n_family_particles_labelled": 10,
+   "evidence": {
+    "particles_listing": 0,
+    "first_listed": 0,
+    "complaints": []
+   }
+  },
+  {
+   "workspace": "crin",
+   "family": "CRIN-F1b",
+   "component": "EDGE_FILTER",
+   "listed_in_family": true,
+   "support": 0.0,
+   "co_listing_share": 0.0,
+   "first_listed_share": 0.0,
+   "historic_rank": null,
+   "current_rank": 3,
+   "analyst_confirmed_spec": true,
+   "action": "kept",
+   "n_family_particles_labelled": 0,
+   "evidence": {
+    "particles_listing": 0,
+    "first_listed": 0,
+    "complaints": []
+   }
+  },
+  {
+   "workspace": "crin",
+   "family": "CRIN-F1b",
+   "component": "NOZZLE_NUT",
+   "listed_in_family": true,
+   "support": 0.0,
+   "co_listing_share": 0.0,
+   "first_listed_share": 0.0,
+   "historic_rank": null,
+   "current_rank": 2,
+   "analyst_confirmed_spec": true,
+   "action": "kept",
+   "n_family_particles_labelled": 0,
+   "evidence": {
+    "particles_listing": 0,
+    "first_listed": 0,
+    "complaints": []
+   }
+  },
+  {
+   "workspace": "crin",
+   "family": "CRIN-F1b",
+   "component": "RETAINING_SCREW",
+   "listed_in_family": true,
+   "support": 0.0,
+   "co_listing_share": 0.0,
+   "first_listed_share": 0.0,
+   "historic_rank": null,
+   "current_rank": 1,
+   "analyst_confirmed_spec": true,
+   "action": "kept",
+   "n_family_particles_labelled": 0,
+   "evidence": {
+    "particles_listing": 0,
+    "first_listed": 0,
+    "complaints": []
+   }
+  },
+  {
+   "workspace": "crin",
+   "family": "CRIN-F1c",
+   "component": "DGV_BUSHING",
+   "listed_in_family": true,
+   "support": 27.625,
+   "co_listing_share": 0.966,
+   "first_listed_share": 0.931,
+   "historic_rank": 1,
+   "current_rank": 1,
+   "analyst_confirmed_spec": true,
+   "action": "kept",
+   "n_family_particles_labelled": 29,
+   "evidence": {
+    "particles_listing": 28,
+    "first_listed": 27,
+    "complaints": [
+     "CRIN.I.23-103",
+     "CRIN.I.23-112",
+     "CRIN.I.23-128",
+     "CRIN.I.23-67",
+     "CRIN.I.23-68"
+    ]
+   }
+  },
+  {
+   "workspace": "crin",
+   "family": "CRIN-F1c",
+   "component": "MAGNET_NUT",
+   "listed_in_family": true,
+   "support": 1.0,
+   "co_listing_share": 0.034,
+   "first_listed_share": 0.034,
+   "historic_rank": 3,
+   "current_rank": 2,
+   "analyst_confirmed_spec": true,
+   "action": "kept",
+   "n_family_particles_labelled": 29,
+   "evidence": {
+    "particles_listing": 1,
+    "first_listed": 1,
+    "complaints": [
+     "CRIN.I.26-19"
+    ]
+   }
+  },
+  {
+   "workspace": "crin",
+   "family": "CRIN-F1c",
+   "component": "CAP_NUT",
+   "listed_in_family": true,
+   "support": 0.0,
+   "co_listing_share": 0.0,
+   "first_listed_share": 0.0,
+   "historic_rank": null,
+   "current_rank": 3,
+   "analyst_confirmed_spec": true,
+   "action": "kept",
+   "n_family_particles_labelled": 29,
+   "evidence": {
+    "particles_listing": 0,
+    "first_listed": 0,
+    "complaints": []
+   }
+  },
+  {
+   "workspace": "crin",
+   "family": "CRIN-F1c",
+   "component": "GRUB_SCREW",
+   "listed_in_family": true,
+   "support": 0.0,
+   "co_listing_share": 0.0,
+   "first_listed_share": 0.0,
+   "historic_rank": null,
+   "current_rank": 4,
+   "analyst_confirmed_spec": true,
+   "action": "kept",
+   "n_family_particles_labelled": 29,
+   "evidence": {
+    "particles_listing": 0,
+    "first_listed": 0,
+    "complaints": []
+   }
+  },
+  {
+   "workspace": "crin",
+   "family": "CRIN-F2",
+   "component": "INTERMEDIATE_PIN",
+   "listed_in_family": true,
+   "support": 9.25,
+   "co_listing_share": 1.0,
+   "first_listed_share": 0.8,
+   "historic_rank": 1,
+   "current_rank": 4,
+   "analyst_confirmed_spec": true,
+   "action": "kept",
+   "n_family_particles_labelled": 10,
+   "evidence": {
+    "particles_listing": 10,
+    "first_listed": 8,
+    "complaints": [
+     "CRIN.I.23-89",
+     "CRIN.I.26-05",
+     "CRIN.I.26-25",
+     "CRIN.I.25-129"
+    ]
+   }
+  },
+  {
+   "workspace": "crin",
+   "family": "CRIN-F2",
+   "component": "VALVE_PIECE",
+   "listed_in_family": true,
+   "support": 7.0,
+   "co_listing_share": 1.0,
+   "first_listed_share": 0.2,
+   "historic_rank": 2,
+   "current_rank": 1,
+   "analyst_confirmed_spec": true,
+   "action": "kept",
+   "n_family_particles_labelled": 10,
+   "evidence": {
+    "particles_listing": 10,
+    "first_listed": 2,
+    "complaints": [
+     "CRIN.I.23-89",
+     "CRIN.I.26-05",
+     "CRIN.I.26-25",
+     "CRIN.I.25-129"
+    ]
+   }
+  },
+  {
+   "workspace": "crin",
+   "family": "CRIN-F2",
+   "component": "VALVE_BALL",
+   "listed_in_family": true,
+   "support": 4.545,
+   "co_listing_share": 1.0,
+   "first_listed_share": 0.0,
+   "historic_rank": 3,
+   "current_rank": 2,
+   "analyst_confirmed_spec": true,
+   "action": "kept",
+   "n_family_particles_labelled": 10,
+   "evidence": {
+    "particles_listing": 10,
+    "first_listed": 0,
+    "complaints": [
+     "CRIN.I.23-89",
+     "CRIN.I.26-05",
+     "CRIN.I.26-25",
+     "CRIN.I.25-129"
+    ]
+   }
+  },
+  {
+   "workspace": "crin",
+   "family": "CRIN-F2",
+   "component": "BALL_GUIDANCE",
+   "listed_in_family": true,
+   "support": 3.571,
+   "co_listing_share": 1.0,
+   "first_listed_share": 0.0,
+   "historic_rank": 4,
+   "current_rank": 3,
+   "analyst_confirmed_spec": true,
+   "action": "kept",
+   "n_family_particles_labelled": 10,
+   "evidence": {
+    "particles_listing": 10,
+    "first_listed": 0,
+    "complaints": [
+     "CRIN.I.23-89",
+     "CRIN.I.26-05",
+     "CRIN.I.26-25",
+     "CRIN.I.25-129"
+    ]
+   }
+  },
+  {
+   "workspace": "crin",
+   "family": "CRIN-F2",
+   "component": "ARMATURE_BOLT",
+   "listed_in_family": true,
+   "support": 2.941,
+   "co_listing_share": 1.0,
+   "first_listed_share": 0.0,
+   "historic_rank": 5,
+   "current_rank": 5,
+   "analyst_confirmed_spec": true,
+   "action": "kept",
+   "n_family_particles_labelled": 10,
+   "evidence": {
+    "particles_listing": 10,
+    "first_listed": 0,
+    "complaints": [
+     "CRIN.I.23-89",
+     "CRIN.I.26-05",
+     "CRIN.I.26-25",
+     "CRIN.I.25-129"
+    ]
+   }
+  },
+  {
+   "workspace": "crin",
+   "family": "CRIN-F2",
+   "component": "SEAL_BALL",
+   "listed_in_family": true,
+   "support": 2.5,
+   "co_listing_share": 1.0,
+   "first_listed_share": 0.0,
+   "historic_rank": 6,
+   "current_rank": 6,
+   "analyst_confirmed_spec": true,
+   "action": "kept",
+   "n_family_particles_labelled": 10,
+   "evidence": {
+    "particles_listing": 10,
+    "first_listed": 0,
+    "complaints": [
+     "CRIN.I.23-89",
+     "CRIN.I.26-05",
+     "CRIN.I.26-25",
+     "CRIN.I.25-129"
+    ]
+   }
+  },
+  {
+   "workspace": "crin",
+   "family": "CRIN-F2",
+   "component": "BALL_MAGNET",
+   "listed_in_family": true,
+   "support": 0.0,
+   "co_listing_share": 0.0,
+   "first_listed_share": 0.0,
+   "historic_rank": null,
+   "current_rank": 7,
+   "analyst_confirmed_spec": true,
+   "action": "kept",
+   "n_family_particles_labelled": 10,
+   "evidence": {
+    "particles_listing": 0,
+    "first_listed": 0,
+    "complaints": []
+   }
+  },
+  {
+   "workspace": "crin",
+   "family": "CRIN-F3",
+   "component": "NOZZLE_NEEDLE",
+   "listed_in_family": true,
+   "support": 17.0,
+   "co_listing_share": 1.0,
+   "first_listed_share": 1.0,
+   "historic_rank": 1,
+   "current_rank": 1,
+   "analyst_confirmed_spec": true,
+   "action": "kept",
+   "n_family_particles_labelled": 17,
+   "evidence": {
+    "particles_listing": 17,
+    "first_listed": 17,
+    "complaints": [
+     "CRIN.I.23-87",
+     "CRIN.I.23-89",
+     "CRIN.I.26-15",
+     "CRIN.I.24-113"
+    ]
+   }
+  },
+  {
+   "workspace": "crin",
+   "family": "CRIN-F3",
+   "component": "VALVE_PISTON",
+   "listed_in_family": true,
+   "support": 10.625,
+   "co_listing_share": 1.0,
+   "first_listed_share": 0.0,
+   "historic_rank": 2,
+   "current_rank": 2,
+   "analyst_confirmed_spec": true,
+   "action": "kept",
+   "n_family_particles_labelled": 17,
+   "evidence": {
+    "particles_listing": 17,
+    "first_listed": 0,
+    "complaints": [
+     "CRIN.I.23-87",
+     "CRIN.I.23-89",
+     "CRIN.I.26-15",
+     "CRIN.I.24-113"
+    ]
+   }
+  },
+  {
+   "workspace": "crin",
+   "family": "CRIN-F3",
+   "component": "DOWEL_PIN",
+   "listed_in_family": true,
+   "support": 0.0,
+   "co_listing_share": 0.0,
+   "first_listed_share": 0.0,
+   "historic_rank": null,
+   "current_rank": 4,
+   "analyst_confirmed_spec": true,
+   "action": "kept",
+   "n_family_particles_labelled": 17,
+   "evidence": {
+    "particles_listing": 0,
+    "first_listed": 0,
+    "complaints": []
+   }
+  },
+  {
+   "workspace": "crin",
+   "family": "CRIN-F3",
+   "component": "PISTON_ROD",
+   "listed_in_family": true,
+   "support": 0.0,
+   "co_listing_share": 0.0,
+   "first_listed_share": 0.0,
+   "historic_rank": null,
+   "current_rank": 3,
+   "analyst_confirmed_spec": true,
+   "action": "kept",
+   "n_family_particles_labelled": 17,
+   "evidence": {
+    "particles_listing": 0,
+    "first_listed": 0,
+    "complaints": []
+   }
+  },
+  {
+   "workspace": "crin",
+   "family": "CRIN-F4",
+   "component": "INJECTOR_BODY",
+   "listed_in_family": false,
+   "support": 186.874,
+   "co_listing_share": 0.969,
+   "first_listed_share": 0.934,
+   "historic_rank": 1,
+   "current_rank": null,
+   "analyst_confirmed_spec": false,
+   "action": "added",
+   "n_family_particles_labelled": 196,
+   "evidence": {
+    "particles_listing": 190,
+    "first_listed": 183,
+    "complaints": [
+     "CRIN.I.24-28",
+     "CRIN.I.24-31",
+     "CRIN.I.24-32",
+     "CRIN.I.23-76",
+     "CRIN.I.24-23"
+    ]
+   }
+  },
+  {
+   "workspace": "crin",
+   "family": "CRIN-F4",
+   "component": "MAGNET_SLEEVE",
+   "listed_in_family": true,
+   "support": 97.882,
+   "co_listing_share": 0.801,
+   "first_listed_share": 0.061,
+   "historic_rank": 2,
+   "current_rank": 2,
+   "analyst_confirmed_spec": true,
+   "action": "kept",
+   "n_family_particles_labelled": 196,
+   "evidence": {
+    "particles_listing": 157,
+    "first_listed": 12,
+    "complaints": [
+     "CRIN.I.24-28",
+     "CRIN.I.24-31",
+     "CRIN.I.24-32",
+     "CRIN.I.24-23",
+     "CRIN.I.24-29"
+    ]
+   }
+  },
+  {
+   "workspace": "crin",
+   "family": "CRIN-F4",
+   "component": "MAGNET_CORE",
+   "listed_in_family": true,
+   "support": 85.894,
+   "co_listing_share": 0.888,
+   "first_listed_share": 0.005,
+   "historic_rank": 3,
+   "current_rank": 1,
+   "analyst_confirmed_spec": true,
+   "action": "kept",
+   "n_family_particles_labelled": 196,
+   "evidence": {
+    "particles_listing": 174,
+    "first_listed": 1,
+    "complaints": [
+     "CRIN.I.24-28",
+     "CRIN.I.24-31",
+     "CRIN.I.24-32",
+     "CRIN.I.24-23",
+     "CRIN.I.24-29"
+    ]
+   }
+  },
+  {
+   "workspace": "crin",
+   "family": "CRIN-F4",
+   "component": "ARMATURE_PLATE",
+   "listed_in_family": true,
+   "support": 52.67,
+   "co_listing_share": 0.745,
+   "first_listed_share": 0.0,
+   "historic_rank": 4,
+   "current_rank": 4,
+   "analyst_confirmed_spec": true,
+   "action": "kept",
+   "n_family_particles_labelled": 196,
+   "evidence": {
+    "particles_listing": 146,
+    "first_listed": 0,
+    "complaints": [
+     "CRIN.I.24-28",
+     "CRIN.I.24-31",
+     "CRIN.I.24-32",
+     "CRIN.I.24-23",
+     "CRIN.I.24-29"
+    ]
+   }
+  },
+  {
+   "workspace": "crin",
+   "family": "CRIN-F4",
+   "component": "ADJUSTING_DISC",
+   "listed_in_family": false,
+   "support": 38.529,
+   "co_listing_share": 0.668,
+   "first_listed_share": 0.0,
+   "historic_rank": 5,
+   "current_rank": null,
+   "analyst_confirmed_spec": false,
+   "action": "added",
+   "n_family_particles_labelled": 196,
+   "evidence": {
+    "particles_listing": 131,
+    "first_listed": 0,
+    "complaints": [
+     "CRIN.I.24-28",
+     "CRIN.I.24-31",
+     "CRIN.I.24-32",
+     "CRIN.I.24-23",
+     "CRIN.I.24-29"
+    ]
+   }
+  },
+  {
+   "workspace": "crin",
+   "family": "CRIN-F4",
+   "component": "MAGNET_HOUSING",
+   "listed_in_family": true,
+   "support": 9.838,
+   "co_listing_share": 0.122,
+   "first_listed_share": 0.0,
+   "historic_rank": 6,
+   "current_rank": 3,
+   "analyst_confirmed_spec": true,
+   "action": "kept",
+   "n_family_particles_labelled": 196,
+   "evidence": {
+    "particles_listing": 24,
+    "first_listed": 0,
+    "complaints": [
+     "CRIN.I.23-128",
+     "CRIN.I.23-76",
+     "CRIN.I.23-78",
+     "CRIN.I.23-82",
+     "CRIN.I.23-84"
+    ]
+   }
+  },
+  {
+   "workspace": "crin",
+   "family": "CRIN-F4",
+   "component": "SETTING_RING_GAUGE",
+   "listed_in_family": false,
+   "support": 8.267,
+   "co_listing_share": 0.082,
+   "first_listed_share": 0.0,
+   "historic_rank": 7,
+   "current_rank": null,
+   "analyst_confirmed_spec": false,
+   "action": "added",
+   "n_family_particles_labelled": 196,
+   "evidence": {
+    "particles_listing": 16,
+    "first_listed": 0,
+    "complaints": [
+     "CRIN.I.23-76",
+     "CRIN.I.23-84",
+     "CRIN.I.23-92",
+     "CRIN.I.23-94",
+     "CRIN.I.23-102"
+    ]
+   }
+  },
+  {
+   "workspace": "crin",
+   "family": "CRIN-F5",
+   "component": "HIGH_PRESSURE_CONNECTOR",
+   "listed_in_family": true,
+   "support": 0.0,
+   "co_listing_share": 0.0,
+   "first_listed_share": 0.0,
+   "historic_rank": null,
+   "current_rank": 2,
+   "analyst_confirmed_spec": true,
+   "action": "kept",
+   "n_family_particles_labelled": 0,
+   "evidence": {
+    "particles_listing": 0,
+    "first_listed": 0,
+    "complaints": []
+   }
+  },
+  {
+   "workspace": "crin",
+   "family": "CRIN-F5",
+   "component": "INJECTOR_BODY",
+   "listed_in_family": true,
+   "support": 0.0,
+   "co_listing_share": 0.0,
+   "first_listed_share": 0.0,
+   "historic_rank": null,
+   "current_rank": 1,
+   "analyst_confirmed_spec": true,
+   "action": "kept",
+   "n_family_particles_labelled": 0,
+   "evidence": {
+    "particles_listing": 0,
+    "first_listed": 0,
+    "complaints": []
+   }
+  },
+  {
+   "workspace": "crin",
+   "family": "CRIN-F5",
+   "component": "SETTING_RING_GAUGE",
+   "listed_in_family": true,
+   "support": 0.0,
+   "co_listing_share": 0.0,
+   "first_listed_share": 0.0,
+   "historic_rank": null,
+   "current_rank": 3,
+   "analyst_confirmed_spec": true,
+   "action": "kept",
+   "n_family_particles_labelled": 0,
+   "evidence": {
+    "particles_listing": 0,
+    "first_listed": 0,
+    "complaints": []
+   }
+  },
+  {
+   "workspace": "crin",
+   "family": "CRIN-F6",
+   "component": "NOZZLE_SPRING",
+   "listed_in_family": true,
+   "support": 3.08,
+   "co_listing_share": 1.0,
+   "first_listed_share": 0.5,
+   "historic_rank": 1,
+   "current_rank": 2,
+   "analyst_confirmed_spec": true,
+   "action": "kept",
+   "n_family_particles_labelled": 4,
+   "evidence": {
+    "particles_listing": 4,
+    "first_listed": 2,
+    "complaints": [
+     "CRIN.I.23-05",
+     "CRIN.I.24-64",
+     "CRIN.I.24-13"
+    ]
+   }
+  },
+  {
+   "workspace": "crin",
+   "family": "CRIN-F6",
+   "component": "VALVE_SPRING",
+   "listed_in_family": true,
+   "support": 2.875,
+   "co_listing_share": 1.0,
+   "first_listed_share": 0.25,
+   "historic_rank": 2,
+   "current_rank": 3,
+   "analyst_confirmed_spec": true,
+   "action": "kept",
+   "n_family_particles_labelled": 4,
+   "evidence": {
+    "particles_listing": 4,
+    "first_listed": 1,
+    "complaints": [
+     "CRIN.I.23-05",
+     "CRIN.I.24-64",
+     "CRIN.I.24-13"
+    ]
+   }
+  },
+  {
+   "workspace": "crin",
+   "family": "CRIN-F6",
+   "component": "ARMATURE_SPRING",
+   "listed_in_family": true,
+   "support": 1.0,
+   "co_listing_share": 0.25,
+   "first_listed_share": 0.25,
+   "historic_rank": 3,
+   "current_rank": 1,
+   "analyst_confirmed_spec": true,
+   "action": "kept",
+   "n_family_particles_labelled": 4,
+   "evidence": {
+    "particles_listing": 1,
+    "first_listed": 1,
+    "complaints": [
+     "CRIN.I.23-05"
+    ]
+   }
+  },
+  {
+   "workspace": "crin",
+   "family": "CRIN-F6",
+   "component": "VFK_SPRING_SMALL",
+   "listed_in_family": true,
+   "support": 0.0,
+   "co_listing_share": 0.0,
+   "first_listed_share": 0.0,
+   "historic_rank": null,
+   "current_rank": 4,
+   "analyst_confirmed_spec": true,
+   "action": "kept",
+   "n_family_particles_labelled": 4,
+   "evidence": {
+    "particles_listing": 0,
+    "first_listed": 0,
+    "complaints": []
+   }
+  },
+  {
+   "workspace": "crin",
+   "family": "CRIN-F7",
+   "component": "OVERLIFT_SETTING_RING_GAUGE",
+   "listed_in_family": true,
+   "support": 4.0,
+   "co_listing_share": 1.0,
+   "first_listed_share": 1.0,
+   "historic_rank": 1,
+   "current_rank": 2,
+   "analyst_confirmed_spec": true,
+   "action": "kept",
+   "n_family_particles_labelled": 4,
+   "evidence": {
+    "particles_listing": 4,
+    "first_listed": 4,
+    "complaints": [
+     "CRIN.I.24-43",
+     "CRIN.I.25-32"
+    ]
+   }
+  },
+  {
+   "workspace": "crin",
+   "family": "CRIN-F7",
+   "component": "NOZZLE_BODY",
+   "listed_in_family": true,
+   "support": 0.0,
+   "co_listing_share": 0.0,
+   "first_listed_share": 0.0,
+   "historic_rank": null,
+   "current_rank": 1,
+   "analyst_confirmed_spec": true,
+   "action": "kept",
+   "n_family_particles_labelled": 4,
+   "evidence": {
+    "particles_listing": 0,
+    "first_listed": 0,
+    "complaints": []
+   }
+  },
+  {
+   "workspace": "crin",
+   "family": "CRIN-F8",
+   "component": "TERMINAL",
+   "listed_in_family": true,
+   "support": 3.0,
+   "co_listing_share": 1.0,
+   "first_listed_share": 1.0,
+   "historic_rank": 1,
+   "current_rank": 2,
+   "analyst_confirmed_spec": true,
+   "action": "kept",
+   "n_family_particles_labelled": 3,
+   "evidence": {
+    "particles_listing": 3,
+    "first_listed": 3,
+    "complaints": [
+     "CRIN.I.24-41",
+     "CRIN.I.24-62"
+    ]
+   }
+  },
+  {
+   "workspace": "crin",
+   "family": "CRIN-F8",
+   "component": "MAGNET_CORE_COIL",
+   "listed_in_family": true,
+   "support": 0.0,
+   "co_listing_share": 0.0,
+   "first_listed_share": 0.0,
+   "historic_rank": null,
+   "current_rank": 3,
+   "analyst_confirmed_spec": true,
+   "action": "kept",
+   "n_family_particles_labelled": 3,
+   "evidence": {
+    "particles_listing": 0,
+    "first_listed": 0,
+    "complaints": []
+   }
+  },
+  {
+   "workspace": "crin",
+   "family": "CRIN-F8",
+   "component": "SEALING_RING",
+   "listed_in_family": true,
+   "support": 0.0,
+   "co_listing_share": 0.0,
+   "first_listed_share": 0.0,
+   "historic_rank": null,
+   "current_rank": 1,
+   "analyst_confirmed_spec": true,
+   "action": "kept",
+   "n_family_particles_labelled": 3,
+   "evidence": {
+    "particles_listing": 0,
+    "first_listed": 0,
+    "complaints": []
+   }
+  },
+  {
+   "workspace": "crin",
+   "family": "CRIN-F8",
+   "component": "WINDING_IN_SOLENOID",
+   "listed_in_family": true,
+   "support": 0.0,
+   "co_listing_share": 0.0,
+   "first_listed_share": 0.0,
+   "historic_rank": null,
+   "current_rank": 4,
+   "analyst_confirmed_spec": true,
+   "action": "kept",
+   "n_family_particles_labelled": 3,
+   "evidence": {
+    "particles_listing": 0,
+    "first_listed": 0,
+    "complaints": []
+   }
+  },
+  {
+   "workspace": "crin",
+   "family": "CRIN-F9",
+   "component": "MAGNET_COIL_CONNECTOR",
+   "listed_in_family": true,
+   "support": 0.0,
+   "co_listing_share": 0.0,
+   "first_listed_share": 0.0,
+   "historic_rank": null,
+   "current_rank": 1,
+   "analyst_confirmed_spec": true,
+   "action": "kept",
+   "n_family_particles_labelled": 0,
+   "evidence": {
+    "particles_listing": 0,
+    "first_listed": 0,
+    "complaints": []
+   }
+  },
+  {
+   "workspace": "crin",
+   "family": "CRIN-F9",
+   "component": "MAGNET_TERMINAL_LOCKING_CLIP",
+   "listed_in_family": true,
+   "support": 0.0,
+   "co_listing_share": 0.0,
+   "first_listed_share": 0.0,
+   "historic_rank": null,
+   "current_rank": 2,
+   "analyst_confirmed_spec": true,
+   "action": "kept",
+   "n_family_particles_labelled": 0,
+   "evidence": {
+    "particles_listing": 0,
+    "first_listed": 0,
+    "complaints": []
+   }
+  },
+  {
+   "workspace": "crin",
+   "family": "CRIN-F10",
+   "component": "MAGNET_GROUP_PLASTIC",
+   "listed_in_family": true,
+   "support": 2.0,
+   "co_listing_share": 0.667,
+   "first_listed_share": 0.667,
+   "historic_rank": 1,
+   "current_rank": 3,
+   "analyst_confirmed_spec": true,
+   "action": "kept",
+   "n_family_particles_labelled": 3,
+   "evidence": {
+    "particles_listing": 2,
+    "first_listed": 2,
+    "complaints": [
+     "CRIN.I.23-06",
+     "CRIN.I.23-10"
+    ]
+   }
+  },
+  {
+   "workspace": "crin",
+   "family": "CRIN-F10",
+   "component": "O_RING",
+   "listed_in_family": true,
+   "support": 1.0,
+   "co_listing_share": 0.333,
+   "first_listed_share": 0.333,
+   "historic_rank": 2,
+   "current_rank": 1,
+   "analyst_confirmed_spec": true,
+   "action": "kept",
+   "n_family_particles_labelled": 3,
+   "evidence": {
+    "particles_listing": 1,
+    "first_listed": 1,
+    "complaints": [
+     "CRIN.I.23-78"
+    ]
+   }
+  },
+  {
+   "workspace": "crin",
+   "family": "CRIN-F10",
+   "component": "PIN_O_RING",
+   "listed_in_family": true,
+   "support": 0.0,
+   "co_listing_share": 0.0,
+   "first_listed_share": 0.0,
+   "historic_rank": null,
+   "current_rank": 2,
+   "analyst_confirmed_spec": true,
+   "action": "kept",
+   "n_family_particles_labelled": 3,
+   "evidence": {
+    "particles_listing": 0,
+    "first_listed": 0,
+    "complaints": []
+   }
+  },
+  {
+   "workspace": "crin",
+   "family": "CRIN-F11",
+   "component": "CONNECTOR_PIN",
+   "listed_in_family": true,
+   "support": 0.0,
+   "co_listing_share": 0.0,
+   "first_listed_share": 0.0,
+   "historic_rank": null,
+   "current_rank": 2,
+   "analyst_confirmed_spec": true,
+   "action": "kept",
+   "n_family_particles_labelled": 0,
+   "evidence": {
+    "particles_listing": 0,
+    "first_listed": 0,
+    "complaints": []
+   }
+  },
+  {
+   "workspace": "crin",
+   "family": "CRIN-F11",
+   "component": "DOWEL_PIN_EDS",
+   "listed_in_family": true,
+   "support": 0.0,
+   "co_listing_share": 0.0,
+   "first_listed_share": 0.0,
+   "historic_rank": null,
+   "current_rank": 3,
+   "analyst_confirmed_spec": true,
+   "action": "kept",
+   "n_family_particles_labelled": 0,
+   "evidence": {
+    "particles_listing": 0,
+    "first_listed": 0,
+    "complaints": []
+   }
+  },
+  {
+   "workspace": "crin",
+   "family": "CRIN-F11",
+   "component": "SOLENOID",
+   "listed_in_family": true,
+   "support": 0.0,
+   "co_listing_share": 0.0,
+   "first_listed_share": 0.0,
+   "historic_rank": null,
+   "current_rank": 1,
+   "analyst_confirmed_spec": true,
+   "action": "kept",
+   "n_family_particles_labelled": 0,
+   "evidence": {
+    "particles_listing": 0,
+    "first_listed": 0,
+    "complaints": []
+   }
+  }
+ ],
+ "flagged_rows": [
+  {
+   "row_ref": "CRIN.I.26-26|0Km CRIN.I. 26-26 NB Seat Particle Sr. No-0856-1 (VECV) …..2|2",
+   "workspace": "crin",
+   "flag": "label_chemistry_mismatch",
+   "analyst_component": "MAGNET_HOUSING",
+   "expected_family": "CRIN-F4",
+   "measured_family": "CRIN-F7",
+   "probability": 0.95,
+   "report_id": "CRIN.I.26-26"
+  },
+  {
+   "row_ref": "CRIN.I.24-113|Field CRIN.I.24.113 Particle in Inlet Hole (TCL) .....21.fro|2",
+   "workspace": "crin",
+   "flag": "label_chemistry_mismatch",
+   "analyst_component": "NOZZLE_NEEDLE",
+   "expected_family": "CRIN-F3",
+   "measured_family": "CRIN-F2",
+   "probability": 0.947,
+   "report_id": "CRIN.I.24-113"
+  },
+  {
+   "row_ref": "CRIN.I.24-113|Field CRIN.I.24.113 Particle in Inlet Hole (TCL) .....21.fro|3",
+   "workspace": "crin",
+   "flag": "label_chemistry_mismatch",
+   "analyst_component": "NOZZLE_NEEDLE",
+   "expected_family": "CRIN-F3",
+   "measured_family": "CRIN-F2",
+   "probability": 0.871,
+   "report_id": "CRIN.I.24-113"
+  },
+  {
+   "row_ref": "CRIN_Spectra_Consolidation.csv:256",
+   "workspace": "crin",
+   "flag": "label_chemistry_mismatch",
+   "analyst_component": "VALVE_PIECE",
+   "label_text": "Valve piece",
+   "expected_family": "CRIN-F2",
+   "measured_family": "CRIN-F3",
+   "probability": 0.95,
+   "report_id": "CRIN.I. 23-89",
+   "site": "2",
+   "spectrum": "1"
+  },
+  {
+   "row_ref": "CRIN_Spectra_Consolidation.csv:257",
+   "workspace": "crin",
+   "flag": "label_chemistry_mismatch",
+   "analyst_component": "VALVE_PIECE",
+   "label_text": "Valve piece",
+   "expected_family": "CRIN-F2",
+   "measured_family": "CRIN-F3",
+   "probability": 0.95,
+   "report_id": "CRIN.I. 23-89",
+   "site": "2",
+   "spectrum": "2"
+  },
+  {
+   "row_ref": "CRIN_Spectra_Consolidation.csv:258",
+   "workspace": "crin",
+   "flag": "label_chemistry_mismatch",
+   "analyst_component": "VALVE_PIECE",
+   "label_text": "Valve piece",
+   "expected_family": "CRIN-F2",
+   "measured_family": "CRIN-F3",
+   "probability": 0.95,
+   "report_id": "CRIN.I. 23-89",
+   "site": "3",
+   "spectrum": "1"
+  },
+  {
+   "row_ref": "CRIN_Spectra_Consolidation.csv:259",
+   "workspace": "crin",
+   "flag": "label_chemistry_mismatch",
+   "analyst_component": "VALVE_PIECE",
+   "label_text": "Valve piece",
+   "expected_family": "CRIN-F2",
+   "measured_family": "CRIN-F3",
+   "probability": 0.95,
+   "report_id": "CRIN.I. 23-89",
+   "site": "3",
+   "spectrum": "2"
+  },
+  {
+   "row_ref": "CRIN_Spectra_Consolidation.csv:262",
+   "workspace": "crin",
+   "flag": "label_chemistry_mismatch",
+   "analyst_component": "VALVE_PIECE",
+   "label_text": "Valve piece",
+   "expected_family": "CRIN-F2",
+   "measured_family": "CRIN-F3",
+   "probability": 0.95,
+   "report_id": "CRIN.I. 23-89",
+   "site": "5",
+   "spectrum": "1"
+  },
+  {
+   "row_ref": "CRIN_Spectra_Consolidation.csv:263",
+   "workspace": "crin",
+   "flag": "label_chemistry_mismatch",
+   "analyst_component": "VALVE_PIECE",
+   "label_text": "Valve piece",
+   "expected_family": "CRIN-F2",
+   "measured_family": "CRIN-F3",
+   "probability": 0.95,
+   "report_id": "CRIN.I. 23-89",
+   "site": "5",
+   "spectrum": "2"
+  },
+  {
+   "row_ref": "CRIN_Spectra_Consolidation.csv:265",
+   "workspace": "crin",
+   "flag": "label_chemistry_mismatch",
+   "analyst_component": "VALVE_PIECE",
+   "label_text": "Valve piece",
+   "expected_family": "CRIN-F2",
+   "measured_family": "CRIN-F3",
+   "probability": 0.95,
+   "report_id": "CRIN.I. 23-89",
+   "site": "6",
+   "spectrum": "2"
+  },
+  {
+   "row_ref": "CRIN_Spectra_Consolidation.csv:266",
+   "workspace": "crin",
+   "flag": "label_chemistry_mismatch",
+   "analyst_component": "VALVE_PIECE",
+   "label_text": "Valve piece",
+   "expected_family": "CRIN-F2",
+   "measured_family": "CRIN-F3",
+   "probability": 0.95,
+   "report_id": "CRIN.I. 23-89",
+   "site": "7",
+   "spectrum": "1"
+  },
+  {
+   "row_ref": "CRIN_Spectra_Consolidation.csv:268",
+   "workspace": "crin",
+   "flag": "label_chemistry_mismatch",
+   "analyst_component": "VALVE_PIECE",
+   "label_text": "Valve piece",
+   "expected_family": "CRIN-F2",
+   "measured_family": "CRIN-F3",
+   "probability": 0.95,
+   "report_id": "CRIN.I. 23-89",
+   "site": "7",
+   "spectrum": "3"
+  },
+  {
+   "row_ref": "CRIN_Spectra_Consolidation.csv:269",
+   "workspace": "crin",
+   "flag": "label_chemistry_mismatch",
+   "analyst_component": "VALVE_PIECE",
+   "label_text": "Valve piece",
+   "expected_family": "CRIN-F2",
+   "measured_family": "CRIN-F3",
+   "probability": 0.95,
+   "report_id": "CRIN.I. 23-89",
+   "site": "7",
+   "spectrum": "4"
+  },
+  {
+   "row_ref": "CRIN_Spectra_Consolidation.csv:270",
+   "workspace": "crin",
+   "flag": "label_chemistry_mismatch",
+   "analyst_component": "VALVE_PIECE",
+   "label_text": "Valve piece",
+   "expected_family": "CRIN-F2",
+   "measured_family": "CRIN-F3",
+   "probability": 0.95,
+   "report_id": "CRIN.I. 23-89",
+   "site": "7",
+   "spectrum": "5"
+  },
+  {
+   "row_ref": "CRIN_Spectra_Consolidation.csv:271",
+   "workspace": "crin",
+   "flag": "label_chemistry_mismatch",
+   "analyst_component": "VALVE_PIECE",
+   "label_text": "Valve piece",
+   "expected_family": "CRIN-F2",
+   "measured_family": "CRIN-F3",
+   "probability": 0.95,
+   "report_id": "CRIN.I. 23-89",
+   "site": "7",
+   "spectrum": "6"
+  },
+  {
+   "row_ref": "CRIN_Spectra_Consolidation.csv:272",
+   "workspace": "crin",
+   "flag": "label_chemistry_mismatch",
+   "analyst_component": "VALVE_PIECE",
+   "label_text": "Valve piece",
+   "expected_family": "CRIN-F2",
+   "measured_family": "CRIN-F3",
+   "probability": 0.95,
+   "report_id": "CRIN.I. 23-89",
+   "site": "7",
+   "spectrum": "7"
+  },
+  {
+   "row_ref": "CRIN_Spectra_Consolidation.csv:376",
+   "workspace": "crin",
+   "flag": "label_chemistry_mismatch",
+   "analyst_component": "NOZZLE_NEEDLE",
+   "label_text": "Nozzle Needle",
+   "expected_family": "CRIN-F3",
+   "measured_family": "CRIN-F7",
+   "probability": 0.95,
+   "report_id": "CRIN.I. 23-89",
+   "site": "2",
+   "spectrum": "1"
+  },
+  {
+   "row_ref": "CRIN_Spectra_Consolidation.csv:377",
+   "workspace": "crin",
+   "flag": "label_chemistry_mismatch",
+   "analyst_component": "NOZZLE_NEEDLE",
+   "label_text": "Nozzle Needle",
+   "expected_family": "CRIN-F3",
+   "measured_family": "CRIN-F7",
+   "probability": 0.95,
+   "report_id": "CRIN.I. 23-89",
+   "site": "2",
+   "spectrum": "2"
+  },
+  {
+   "row_ref": "CRIN_Spectra_Consolidation.csv:378",
+   "workspace": "crin",
+   "flag": "label_chemistry_mismatch",
+   "analyst_component": "NOZZLE_NEEDLE",
+   "label_text": "Nozzle Needle",
+   "expected_family": "CRIN-F3",
+   "measured_family": "CRIN-F7",
+   "probability": 0.95,
+   "report_id": "CRIN.I. 23-89",
+   "site": "2",
+   "spectrum": "3"
+  },
+  {
+   "row_ref": "CRIN_Spectra_Consolidation.csv:442",
+   "workspace": "crin",
+   "flag": "label_chemistry_mismatch",
+   "analyst_component": "MAGNET_CORE",
+   "label_text": "Magnet Core",
+   "expected_family": "CRIN-F4",
+   "measured_family": "CRIN-F7",
+   "probability": 0.95,
+   "report_id": "CRIN.I. 24-43",
+   "site": "1",
+   "spectrum": "1"
+  },
+  {
+   "row_ref": "CRIN_Spectra_Consolidation.csv:443",
+   "workspace": "crin",
+   "flag": "label_chemistry_mismatch",
+   "analyst_component": "MAGNET_CORE",
+   "label_text": "Magnet Core",
+   "expected_family": "CRIN-F4",
+   "measured_family": "CRIN-F7",
+   "probability": 0.95,
+   "report_id": "CRIN.I. 24-43",
+   "site": "1",
+   "spectrum": "2"
+  },
+  {
+   "row_ref": "CRIN_Spectra_Consolidation.csv:444",
+   "workspace": "crin",
+   "flag": "label_chemistry_mismatch",
+   "analyst_component": "MAGNET_CORE",
+   "label_text": "Magnet Core",
+   "expected_family": "CRIN-F4",
+   "measured_family": "CRIN-F7",
+   "probability": 0.95,
+   "report_id": "CRIN.I. 24-43",
+   "site": "1",
+   "spectrum": "3"
+  },
+  {
+   "row_ref": "CRIN_Spectra_Consolidation.csv:621",
+   "workspace": "crin",
+   "flag": "label_chemistry_mismatch",
+   "analyst_component": "O_RING",
+   "label_text": "O Ring",
+   "expected_family": "CRIN-F10",
+   "measured_family": "CRIN-F8",
+   "probability": 0.95,
+   "report_id": "CRIN.I. 24-62",
+   "site": "1",
+   "spectrum": "1"
+  },
+  {
+   "row_ref": "CRIN_Spectra_Consolidation.csv:622",
+   "workspace": "crin",
+   "flag": "label_chemistry_mismatch",
+   "analyst_component": "O_RING",
+   "label_text": "O Ring",
+   "expected_family": "CRIN-F10",
+   "measured_family": "CRIN-F8",
+   "probability": 0.95,
+   "report_id": "CRIN.I. 24-62",
+   "site": "1",
+   "spectrum": "2"
+  },
+  {
+   "row_ref": "CRIN_Spectra_Consolidation.csv:623",
+   "workspace": "crin",
+   "flag": "label_chemistry_mismatch",
+   "analyst_component": "O_RING",
+   "label_text": "O Ring",
+   "expected_family": "CRIN-F10",
+   "measured_family": "CRIN-F8",
+   "probability": 0.95,
+   "report_id": "CRIN.I. 24-62",
+   "site": "1",
+   "spectrum": "3"
+  },
+  {
+   "row_ref": "CRIN_Spectra_Consolidation.csv:624",
+   "workspace": "crin",
+   "flag": "label_chemistry_mismatch",
+   "analyst_component": "O_RING",
+   "label_text": "O Ring",
+   "expected_family": "CRIN-F10",
+   "measured_family": "CRIN-F8",
+   "probability": 0.95,
+   "report_id": "CRIN.I. 24-62",
+   "site": "2",
+   "spectrum": "1"
+  },
+  {
+   "row_ref": "CRIN_Spectra_Consolidation.csv:625",
+   "workspace": "crin",
+   "flag": "label_chemistry_mismatch",
+   "analyst_component": "O_RING",
+   "label_text": "O Ring",
+   "expected_family": "CRIN-F10",
+   "measured_family": "CRIN-F8",
+   "probability": 0.95,
+   "report_id": "CRIN.I. 24-62",
+   "site": "2",
+   "spectrum": "2"
+  },
+  {
+   "row_ref": "CRIN_Spectra_Consolidation.csv:790",
+   "workspace": "crin",
+   "flag": "label_chemistry_mismatch",
+   "analyst_component": "ARMATURE_PLATE",
+   "label_text": "Armature plate",
+   "expected_family": "CRIN-F4",
+   "measured_family": "CRIN-F7",
+   "probability": 0.95,
+   "report_id": "CRIN.I. 25-32",
+   "site": "1",
+   "spectrum": "1"
+  },
+  {
+   "row_ref": "CRIN_Spectra_Consolidation.csv:791",
+   "workspace": "crin",
+   "flag": "label_chemistry_mismatch",
+   "analyst_component": "ARMATURE_PLATE",
+   "label_text": "Armature plate",
+   "expected_family": "CRIN-F4",
+   "measured_family": "CRIN-F7",
+   "probability": 0.95,
+   "report_id": "CRIN.I. 25-32",
+   "site": "1",
+   "spectrum": "2"
+  },
+  {
+   "row_ref": "CRIN_Spectra_Consolidation.csv:792",
+   "workspace": "crin",
+   "flag": "label_chemistry_mismatch",
+   "analyst_component": "ARMATURE_PLATE",
+   "label_text": "Armature plate",
+   "expected_family": "CRIN-F4",
+   "measured_family": "CRIN-F7",
+   "probability": 0.95,
+   "report_id": "CRIN.I. 25-32",
+   "site": "2",
+   "spectrum": "1"
+  },
+  {
+   "row_ref": "CRIN_Spectra_Consolidation.csv:793",
+   "workspace": "crin",
+   "flag": "label_chemistry_mismatch",
+   "analyst_component": "ARMATURE_PLATE",
+   "label_text": "Armature plate",
+   "expected_family": "CRIN-F4",
+   "measured_family": "CRIN-F7",
+   "probability": 0.95,
+   "report_id": "CRIN.I. 25-32",
+   "site": "2",
+   "spectrum": "2"
+  },
+  {
+   "row_ref": "CRIN_Spectra_Consolidation.csv:794",
+   "workspace": "crin",
+   "flag": "label_chemistry_mismatch",
+   "analyst_component": "ARMATURE_PLATE",
+   "label_text": "Armature plate",
+   "expected_family": "CRIN-F4",
+   "measured_family": "CRIN-F7",
+   "probability": 0.95,
+   "report_id": "CRIN.I. 25-32",
+   "site": "3",
+   "spectrum": "1"
+  },
+  {
+   "row_ref": "CRIN_Spectra_Consolidation.csv:795",
+   "workspace": "crin",
+   "flag": "label_chemistry_mismatch",
+   "analyst_component": "ARMATURE_PLATE",
+   "label_text": "Armature plate",
+   "expected_family": "CRIN-F4",
+   "measured_family": "CRIN-F7",
+   "probability": 0.95,
+   "report_id": "CRIN.I. 25-32",
+   "site": "3",
+   "spectrum": "2"
+  }
+ ],
+ "proposal": {
+  "CRIN-F1a": {
+   "components": [
+    "RETAINING_SCREW",
+    "INJECTOR_BODY",
+    "IC_STUD",
+    "SUPPORT_RING",
+    "ADJUSTING_DISC",
+    "ARMATURE_WASHER",
+    "LIFT_SETTING_RING_GAUGE",
+    "PISTON_WASHER"
+   ],
+   "low_prior_components": [],
+   "component_priors": {
+    "RETAINING_SCREW": 3.25,
+    "INJECTOR_BODY": 3.0,
+    "IC_STUD": 2.875,
+    "SUPPORT_RING": 2.25,
+    "ADJUSTING_DISC": 0.625,
+    "ARMATURE_WASHER": 0.0,
+    "LIFT_SETTING_RING_GAUGE": 0.0,
+    "PISTON_WASHER": 0.0
+   },
+   "element_bands": {
+    "Fe": {
+     "min": 79.894,
+     "max": 100.252
+    },
+    "Cr": {
+     "min": 0.0,
+     "max": 1.282
+    }
+   }
+  },
+  "CRIN-F2": {
+   "components": [
+    "INTERMEDIATE_PIN",
+    "VALVE_PIECE",
+    "VALVE_BALL",
+    "BALL_GUIDANCE",
+    "ARMATURE_BOLT",
+    "SEAL_BALL",
+    "BALL_MAGNET"
+   ],
+   "low_prior_components": [],
+   "component_priors": {
+    "INTERMEDIATE_PIN": 9.25,
+    "VALVE_PIECE": 7.0,
+    "VALVE_BALL": 4.545,
+    "BALL_GUIDANCE": 3.571,
+    "ARMATURE_BOLT": 2.941,
+    "SEAL_BALL": 2.5,
+    "BALL_MAGNET": 0.0
+   },
+   "element_bands": {
+    "Mn": {
+     "min": 0.0,
+     "max": 0.923
+    }
+   }
+  },
+  "CRIN-F3": {
+   "components": [
+    "NOZZLE_NEEDLE",
+    "VALVE_PISTON",
+    "PISTON_ROD",
+    "DOWEL_PIN"
+   ],
+   "low_prior_components": [],
+   "component_priors": {
+    "NOZZLE_NEEDLE": 17.0,
+    "VALVE_PISTON": 10.625,
+    "PISTON_ROD": 0.0,
+    "DOWEL_PIN": 0.0
+   },
+   "element_bands": {
+    "Fe": {
+     "min": 82.892,
+     "max": 93.99
+    },
+    "W": {
+     "min": 0.0,
+     "max": 6.734
+    },
+    "Mo": {
+     "min": 0.0,
+     "max": 4.686
+    }
+   }
+  },
+  "CRIN-F4": {
+   "components": [
+    "INJECTOR_BODY",
+    "MAGNET_SLEEVE",
+    "MAGNET_CORE",
+    "ARMATURE_PLATE",
+    "ADJUSTING_DISC",
+    "MAGNET_HOUSING",
+    "SETTING_RING_GAUGE"
+   ],
+   "low_prior_components": [],
+   "component_priors": {
+    "INJECTOR_BODY": 186.874,
+    "MAGNET_SLEEVE": 97.882,
+    "MAGNET_CORE": 85.894,
+    "ARMATURE_PLATE": 52.67,
+    "ADJUSTING_DISC": 38.529,
+    "MAGNET_HOUSING": 9.838,
+    "SETTING_RING_GAUGE": 8.267
+   }
+  },
+  "CRIN-F6": {
+   "components": [
+    "NOZZLE_SPRING",
+    "VALVE_SPRING",
+    "ARMATURE_SPRING",
+    "VFK_SPRING_SMALL"
+   ],
+   "low_prior_components": [],
+   "component_priors": {
+    "NOZZLE_SPRING": 3.08,
+    "VALVE_SPRING": 2.875,
+    "ARMATURE_SPRING": 1.0,
+    "VFK_SPRING_SMALL": 0.0
+   },
+   "element_bands": {
+    "Cr": {
+     "min": 0.0,
+     "max": 0.536
+    }
+   }
+  },
+  "CRIN-F7": {
+   "components": [
+    "OVERLIFT_SETTING_RING_GAUGE",
+    "NOZZLE_BODY"
+   ],
+   "low_prior_components": [],
+   "component_priors": {
+    "OVERLIFT_SETTING_RING_GAUGE": 4.0,
+    "NOZZLE_BODY": 0.0
+   }
+  },
+  "CRIN-F8": {
+   "components": [
+    "TERMINAL",
+    "SEALING_RING",
+    "MAGNET_CORE_COIL",
+    "WINDING_IN_SOLENOID"
+   ],
+   "low_prior_components": [],
+   "component_priors": {
+    "TERMINAL": 3.0,
+    "SEALING_RING": 0.0,
+    "MAGNET_CORE_COIL": 0.0,
+    "WINDING_IN_SOLENOID": 0.0
+   },
+   "element_bands": {
+    "Sn": {
+     "min": 0.56,
+     "max": 22.598
+    }
+   }
+  },
+  "CRIN-F10": {
+   "components": [
+    "MAGNET_GROUP_PLASTIC",
+    "O_RING",
+    "PIN_O_RING"
+   ],
+   "low_prior_components": [],
+   "component_priors": {
+    "MAGNET_GROUP_PLASTIC": 2.0,
+    "O_RING": 1.0,
+    "PIN_O_RING": 0.0
+   }
+  }
+ },
+ "n_particles": 570,
+ "n_flagged_particles": 3
+}

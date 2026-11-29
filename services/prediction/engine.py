@@ -7,10 +7,14 @@ and analysis history persistence.
 """
 
 import json
+import logging
 import math
+import secrets
 import time
 from datetime import datetime
 from typing import Any, Dict, List, Optional
+
+logger = logging.getLogger("dhatu_bodh")
 
 from apps.history.models import AnalysisHistory
 from rule_engine.normalize import normalize_spectrum
@@ -65,6 +69,18 @@ def format_candidate_component(
     }
 
 
+def _allowed_component_names(rules) -> Optional[set]:
+    """Lower-case display names of components of the enabled families, when the
+    rule set disables families or edits component lists (else None = no filter)."""
+    fams = (rules.overrides.get("families") or {}) if rules is not None else {}
+    if not any(s.get("enabled") is False or "components" in s or "low_prior_components" in s for s in fams.values()):
+        return None
+    from services.rules.ruleset import build_cri_kb
+
+    kb = build_cri_kb(rules)
+    return {str(n).strip().lower() for f in kb.families.values() for n in f.get("components", [])}
+
+
 def predict_single_spectrum_full(
     spec: Dict[str, float],
     spec_index: int,
@@ -75,8 +91,24 @@ def predict_single_spectrum_full(
     chemistry: Optional[str] = None,
     surface_coating: Optional[str] = None,
     location: Optional[str] = None,
+    ruleset: Any = None,
 ) -> Dict[str, Any]:
-    """Run full Material Family + Component + ISP v2 prediction for a single spectrum."""
+    """Run full Material Family + Component + ISP v2 prediction for a single spectrum.
+
+    ``ruleset`` (None = active rule set of the CRI workspace) supplies the
+    in-memory knowledge base, thresholds and component tiers; with the shipped
+    defaults the result is unchanged.
+    """
+    from services.rules.ruleset import (
+        build_cri_kb, cri_component_thresholds, cri_component_tiers, cri_scoring_params, resolve,
+    )
+
+    rules = resolve("cri", ruleset)
+    if not rules.is_default:
+        kb = build_cri_kb(rules)
+    params = cri_scoring_params(rules)
+    comp_min_compat, comp_min_margin = cri_component_thresholds(rules)
+    allowed_names = _allowed_component_names(rules)
     meta = spec_meta or {}
     spec_elements = meta.get("analysed_elements") or list(spec.keys()) or fallback_elements
     for k in spec.keys():
@@ -87,6 +119,7 @@ def predict_single_spectrum_full(
         spec,
         analysed_elements=spec_elements,
         knowledge=kb,
+        params=params,
     )
     norm_spec = normalize_spectrum(spec, analysed_elements=spec_elements)
     top_fam = single_pred.top
@@ -104,10 +137,12 @@ def predict_single_spectrum_full(
             spectrum=norm_spec,
             candidate_family_ids=cand_fam_ids,
             top_n=10,
+            kb=kb,
+            allowed_ids=cri_component_tiers(rules, cand_fam_ids),
         )
         if "hpp" not in c.display_name.lower()
     ]
-    comp_dec_str, _ = decide_component(raw_ranked)
+    comp_dec_str, _ = decide_component(raw_ranked, comp_min_compat, comp_min_margin)
 
     spec_chem = meta.get("chemistry") or chemistry or declared_material
     spec_coat = meta.get("surface_coating") or surface_coating
@@ -126,9 +161,10 @@ def predict_single_spectrum_full(
             spec_isp["candidates"] = [
                 c for c in spec_isp["candidates"]
                 if "hpp" not in str(c.get("component_name", "")).lower()
+                and (allowed_names is None or str(c.get("component_name", "")).strip().lower() in allowed_names)
             ]
-    except Exception:
-        pass
+    except Exception as isp_err:
+        logger.warning("ISP v2 per-spectrum prediction failed: %s", isp_err)
 
     spec_candidates: List[Dict[str, Any]] = []
     seen_names = set()
@@ -254,6 +290,129 @@ def predict_single_spectrum_full(
     }
 
 
+def _cri_historic_particle(spectra_list: List[Dict[str, float]], location: Optional[str], rules) -> Optional[Dict[str, Any]]:
+    """CRI particle model block (design B.1/B.2), or None when no model is built."""
+    try:
+        from rule_engine import historic_particle as HP
+
+        model = HP.load_model()
+        if not model.get("classes"):
+            return None
+        enabled = None
+        fams = rules.overrides.get("families") or {}
+        disabled = {f for f, s in fams.items() if s.get("enabled") is False}
+        if disabled:
+            enabled = [c for c in model["classes"] if c not in disabled]
+        res = HP.predict_cri_particle(spectra_list, location, model=model, enabled_classes=enabled)
+        res["model"] = model
+        return res
+    except Exception as err:  # the historic block is informational; never break a prediction
+        logger.warning("CRI historic particle model failed: %s", err)
+        return None
+
+
+def _historic_block(res: Dict[str, Any]) -> Dict[str, Any]:
+    names = res.get("components") or []
+    return {
+        "model": "cri_historic_particle_model",
+        "decision": res.get("decision"),
+        "familyCode": res.get("family_code"),
+        "materialFamily": (get_kb().families.get(res.get("family_code"), {}) or {}).get("label", res.get("family_code")),
+        "confidence": res.get("confidence", 0.0),
+        "confidencePct": round(100 * (res.get("confidence") or 0.0)),
+        "isExternal": bool(res.get("is_external")),
+        "location": res.get("location"),
+        "reason": res.get("reason", ""),
+        "historicParticles": res.get("historic_particles", 0),
+        "alternatives": res.get("alternatives", []),
+        "medianMetalBasis": res.get("median_metal_basis", {}),
+        "candidateComponents": [{
+            "name": c.get("display_name"), "component_id": c.get("component_id"),
+            "share": c.get("share", 0.0), "historicSupport": c.get("historic_support", 0.0),
+            "notes": c.get("basis", ""), "basis": c.get("basis", ""),
+        } for c in names],
+    }
+
+
+def _apply_cri_engine(payload: Dict[str, Any], rules, spectra_list, location, top_score, decision_val) -> None:
+    """Record the rule set / engine and apply the engine choice of C.6 (in place)."""
+    from services.rules.ruleset import cri_component_prior_weight
+    from rule_engine.scoring import MIN_COMPATIBILITY
+
+    payload["ruleSet"] = rules.meta()
+    payload["predictionEngine"] = rules.engine_meta()
+    if rules.engine == "rule_engine":
+        return
+    hp = _cri_historic_particle(spectra_list, location, rules)
+    if not hp:
+        payload["predictionEngine"]["note"] = "historic CRI model not built; rule engine used"
+        return
+    model = hp.pop("model")
+    payload["historicParticle"] = _historic_block(hp)
+
+    if rules.engine == "combined":
+        from rule_engine import historic_particle as HP
+
+        alpha = cri_component_prior_weight(rules)
+        fam = top_score.family_id if (top_score and decision_val in ("identified", "ambiguous")) else hp.get("family_code")
+        shares = HP.component_shares(model, fam, hp.get("location") or "OTHER") if fam not in (None, "ABSTAIN", "EXTERNAL") else {}
+        cands = [dict(c) for c in payload.get("candidateComponents", [])]
+        gated = [c for c in cands if (c.get("compatibility") or 0.0) >= MIN_COMPATIBILITY] or cands
+        for c in gated:
+            s = shares.get(c.get("component_id"), {})
+            c["share"] = round(min(0.95, s.get("share", 0.0)), 3)
+            c["historicSupport"] = s.get("support", 0.0)
+            c["basis"] = ("historic analyst reports + fingerprint" if c["share"] > 0
+                          else "fingerprint only (no historic cases)")
+            c["_score"] = alpha * c["share"] + (1 - alpha) * (c.get("compatibility") or 0.0)
+        gated.sort(key=lambda c: -c["_score"])
+        for i, c in enumerate(gated):
+            c.pop("_score", None)
+            c["isTopMatch"] = i == 0
+        payload["candidateComponents"] = gated
+        payload["candidates"] = gated
+        payload["topCandidate"] = gated[0] if gated else None
+        if payload.get("component_prediction") and gated:
+            payload["component_prediction"].update({
+                "component": gated[0]["name"], "component_id": gated[0].get("component_id"),
+                "compatibility": gated[0].get("compatibility", 0.0),
+            })
+        payload["predictionEngine"]["alpha"] = alpha
+        return
+
+    # historic_model: the particle model's answer is the headline unless it abstains
+    if hp.get("decision") in ("identified", "ambiguous") and not hp.get("is_external"):
+        block = payload["historicParticle"]
+        comps = [{
+            "id": f"cand-{str(c['component_id']).lower().replace('_', '-')}",
+            "name": c["name"], "component_id": c["component_id"], "partNumber": c["component_id"],
+            "category": "Historic analyst reports", "nominalAlloy": block["familyCode"],
+            "confidence": round(100 * min(0.95, block["confidence"] * (c["share"] or 0.0) /
+                                          max(1e-9, (block["candidateComponents"][0]["share"] or 1.0)))),
+            "compatibility": round(min(0.95, block["confidence"] * (c["share"] or 0.0) /
+                                       max(1e-9, (block["candidateComponents"][0]["share"] or 1.0))), 4),
+            "sampleCount": c["historicSupport"], "fingerprintQuality": "HISTORIC",
+            "decision": block["decision"], "matchedElements": [], "missingElements": [],
+            "evidenceSufficiency": 1.0, "elementDistances": {}, "notes": c["notes"], "basis": c["basis"],
+            "share": c["share"], "historicSupport": c["historicSupport"], "isTopMatch": i == 0,
+        } for i, c in enumerate(block["candidateComponents"])]
+        payload["ruleEngine"] = {
+            "decision": payload["decision"], "materialFamily": payload["materialFamily"],
+            "familyCode": payload["familyCode"], "compatibility": payload["compatibility"],
+            "candidateComponents": payload["candidateComponents"],
+        }
+        payload.update({
+            "historicHeadline": True,
+            "decision": block["decision"], "status": block["decision"],
+            "familyCode": block["familyCode"], "materialFamily": block["materialFamily"],
+            "compatibility": round(min(0.95, block["confidence"]), 4),
+            "compatibilityPct": block["confidencePct"],
+            "reason": block["reason"],
+            "candidateComponents": comps, "candidates": comps,
+            "topCandidate": comps[0] if comps else None,
+        })
+
+
 def run_prediction(
     spectra: Optional[List[Dict[str, float]]] = None,
     composition: Optional[Dict[str, float]] = None,
@@ -266,16 +425,28 @@ def run_prediction(
     location: Optional[str] = None,
     spectra_details: Optional[List[Dict[str, Any]]] = None,
     report_metadata: Optional[Dict[str, Any]] = None,
+    ruleset: Any = None,
 ) -> Dict[str, Any]:
     """
     Execute prediction for ALL individual spectra as well as pooled particle summary.
     Calculates per-spectrum Material Family, Component ranking, and ISP v2 Internal Source
     prediction for every spectrum, plus pooled statistics.
+
+    ``ruleset``: None = the active CRI rule set (version 0 = shipped defaults),
+    or an ``EffectiveRules`` / overrides dict. The result records it under
+    ``ruleSet`` and ``predictionEngine`` (design C.5, C.6).
     """
+    from services.rules.ruleset import (
+        build_cri_kb, cri_component_thresholds, cri_component_tiers, cri_scoring_params, resolve,
+    )
+
     start_time = time.perf_counter()
-    kb = get_kb()
+    rules = resolve("cri", ruleset)
+    kb = get_kb() if rules.is_default else build_cri_kb(rules)
     if not kb:
         raise RuntimeError("Knowledge base is not loaded.")
+    params = cri_scoring_params(rules)
+    comp_min_compat, comp_min_margin = cri_component_thresholds(rules)
 
     # Normalize input spectra list
     spectra_list: List[Dict[str, float]] = []
@@ -314,6 +485,7 @@ def run_prediction(
             chemistry=chemistry,
             surface_coating=surface_coating,
             location=location,
+            ruleset=rules,
         )
         per_spectrum_results.append(full_spec_pred)
 
@@ -332,12 +504,14 @@ def run_prediction(
             primary_spectra,
             analysed_elements=primary_elements,
             knowledge=kb,
+            params=params,
         )
     else:
         prediction = predict_spectrum(
             spectra_list[0],
             analysed_elements=analysed_elements,
             knowledge=kb,
+            params=params,
         )
 
     elapsed_s = round(time.perf_counter() - start_time, 4)
@@ -384,10 +558,12 @@ def run_prediction(
             spectrum=norm_pooled,
             candidate_family_ids=candidate_family_ids,
             top_n=10,
+            kb=kb,
+            allowed_ids=cri_component_tiers(rules, candidate_family_ids),
         )
         if "hpp" not in c.display_name.lower()
     ]
-    comp_decision_str, top_comp_score = decide_component(raw_ranked_components)
+    comp_decision_str, top_comp_score = decide_component(raw_ranked_components, comp_min_compat, comp_min_margin)
 
     candidates_list: List[Dict[str, Any]] = []
     for idx, cand in enumerate(raw_ranked_components):
@@ -476,7 +652,8 @@ def run_prediction(
     except Exception as ind_err:
         print(f"Warning: Indirect Source Engine error: {ind_err}")
 
-    hist_id = f"hist-{int(time.time() * 1000)}"
+    # R-2: two analyses finishing in the same millisecond must not share an id
+    hist_id = f"hist-{int(time.time() * 1000)}-{secrets.token_hex(3)}"
     now_str = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
 
     full_payload = {
@@ -534,6 +711,10 @@ def run_prediction(
         "reportMetadata": report_metadata or {},
     }
 
+    _apply_cri_engine(full_payload, rules, spectra_list, location, top_score, decision_val)
+    candidates_list = full_payload["candidateComponents"]
+    top_candidate = full_payload["topCandidate"]
+
     # Persist full prediction to AnalysisHistory in SQLite database
     try:
         from database import init_db, get_connection
@@ -555,8 +736,9 @@ def run_prediction(
             source_type=f"{source_type}_pooled" if is_pooled else source_type,
             filename=source_filename or f"Manual Entry ({len(spectra_list)} spectra)",
             composition_json=json.dumps(pooled_average),
-            decision=decision_val,
-            material_family=top_score.label if top_score else "Unknown",
+            decision=full_payload["decision"] if full_payload.get("historicHeadline") else decision_val,
+            material_family=(full_payload["materialFamily"] if full_payload.get("historicHeadline")
+                             else (top_score.label if top_score else "Unknown")),
             grade_hint=top_score.grade_hint if top_score else "",
             compatibility=float(comp_pct),
             candidate_components_json=json.dumps(candidates_list),
@@ -584,6 +766,8 @@ def run_prediction(
                 "candidates_count": len(candidates_list),
                 "component_decision": comp_decision_str,
                 "conflict": conflict_result.has_conflict,
+                "rule_set_version": rules.version,
+                "engine": rules.engine,
             },
             impact_type="positive" if decision_val == "identified" else "neutral",
         )

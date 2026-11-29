@@ -439,7 +439,20 @@ def derive() -> dict:
     }
 
 
+def _require_workbook() -> None:
+    """R-9: say what is missing instead of raising a traceback."""
+    from rule_engine.real_data import DEFAULT_WORKBOOK
+
+    if not DEFAULT_WORKBOOK.exists():
+        sys.stderr.write(
+            "missing input: data/EDS Consolidation.xlsx\n"
+            "This script rebuilds the knowledge base from the component reference workbook, which is not in "
+            "the repository. Put the workbook there and run again. The shipped knowledge files are unchanged.\n")
+        sys.exit(2)
+
+
 def main() -> None:
+    _require_workbook()
     kb = derive()
     OUT_PATH.parent.mkdir(parents=True, exist_ok=True)
     OUT_PATH.write_text(json.dumps(kb, indent=2) + "\n", encoding="utf-8")

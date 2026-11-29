@@ -42,5 +42,8 @@ def test_crin_word_doc_extraction_and_analysis():
     assert resp_an.status_code == 200
     an_data = resp_an.json()
     assert an_data.get("decision") == "identified"
-    assert an_data.get("family") in ["Magnet Core", "Magnet Sleeve"]
+    # The analyst's report for CRIN.I.23-78 lists "Injector body, Magnet core,
+    # Magnet housing" (Cr-Mn steel); any of the Cr-Mn steel sources is correct.
+    assert an_data.get("family") in ["Injector Body", "Magnet Core", "Magnet Sleeve", "Magnet Housing"]
+    assert an_data.get("familyCode") == "CRIN-F4"
     assert len(an_data.get("perSpectrum", [])) == 10
