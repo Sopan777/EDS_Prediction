@@ -1,6 +1,6 @@
 {
  "workspace": "cri",
- "generated_at": "2026-11-20 15:27:42",
+ "generated_at": "2026-12-01 23:14:48",
  "constants": {
   "MIN_SUPPORT": 3,
   "MIN_SHARE": 0.05,
@@ -14,7 +14,7 @@
    "label": "Au-plated electrical contact",
    "support": 0,
    "n_component_labelled": 0,
-   "precision": 0.0,
+   "precision": null,
    "recall": null,
    "hit_rate": null,
    "band_agreement": {},
@@ -22,7 +22,7 @@
    "action": "kept (no historic particles)",
    "evidence": {
     "particles": 0,
-    "predicted": 1,
+    "predicted": 0,
     "complaints": []
    }
   },
@@ -30,75 +30,96 @@
    "workspace": "cri",
    "family": "F6a",
    "label": "Cu-Sn bronze / Cu-Sn metal matrix composite",
-   "support": 1,
-   "n_component_labelled": 0,
-   "precision": 0.333,
-   "recall": 1.0,
-   "hit_rate": 0.0,
+   "support": 12,
+   "n_component_labelled": 10,
+   "precision": 0.769,
+   "recall": 0.833,
+   "hit_rate": 0.25,
    "band_agreement": {
     "Cr": {
-     "share_inside": 0.0,
+     "share_inside": 0.167,
      "band": [
       0.8,
       1.189
      ],
      "q05": 0.0,
-     "q50": 0.0,
-     "q95": 0.0,
-     "n": 1
+     "q50": 1.574,
+     "q95": 2.395,
+     "n": 12
     },
     "Cu": {
-     "share_inside": 1.0,
+     "share_inside": 0.917,
      "band": [
       29.698,
       134.462
      ],
-     "q05": 100.0,
-     "q50": 100.0,
-     "q95": 100.0,
-     "n": 1
+     "q05": 35.642,
+     "q50": 86.684,
+     "q95": 93.699,
+     "n": 12
     },
     "Fe": {
-     "share_inside": 0.0,
+     "share_inside": 0.25,
      "band": [
       0.127,
       21.747
      ],
      "q05": 0.0,
      "q50": 0.0,
-     "q95": 0.0,
-     "n": 1
+     "q95": 46.055,
+     "n": 12
     },
     "Si": {
-     "share_inside": 0.0,
+     "share_inside": 0.083,
      "band": [
       0.233,
       0.737
      ],
      "q05": 0.0,
      "q50": 0.0,
-     "q95": 0.0,
-     "n": 1
+     "q95": 0.115,
+     "n": 12
     },
     "Sn": {
-     "share_inside": 0.0,
+     "share_inside": 0.333,
      "band": [
       3.008,
       9.523
      ],
      "q05": 0.0,
-     "q50": 0.0,
-     "q95": 0.0,
-     "n": 1
+     "q50": 9.332,
+     "q95": 11.458,
+     "n": 12
     }
    },
-   "suggested_band": {},
-   "action": "kept",
+   "suggested_band": {
+    "Cr": {
+     "min": 0.0,
+     "max": 2.545
+    },
+    "Fe": {
+     "min": 0.0,
+     "max": 47.255
+    },
+    "Si": {
+     "min": 0.0,
+     "max": 0.265
+    },
+    "Sn": {
+     "min": 0.0,
+     "max": 12.058
+    }
+   },
+   "action": "corrected (band)",
    "evidence": {
-    "particles": 1,
-    "predicted": 3,
+    "particles": 12,
+    "predicted": 13,
     "complaints": [
-     "CRI.I.25-187"
+     "CRI.I.23-111",
+     "CRI.I.25-06",
+     "CRI.I.25-123",
+     "CRI.I.25-155",
+     "CRI.I.25-161"
     ]
    }
   },
@@ -126,153 +147,6 @@
    "label": "Ni-base alloy",
    "support": 0,
    "n_component_labelled": 0,
-   "precision": null,
-   "recall": null,
-   "hit_rate": null,
-   "band_agreement": {},
-   "suggested_band": {},
-   "action": "kept (no historic particles)",
-   "evidence": {
-    "particles": 0,
-    "predicted": 0,
-    "complaints": []
-   }
-  },
-  {
-   "workspace": "cri",
-   "family": "F4",
-   "label": "Austenitic stainless steel 18/8",
-   "support": 0,
-   "n_component_labelled": 0,
-   "precision": 0.0,
-   "recall": null,
-   "hit_rate": null,
-   "band_agreement": {},
-   "suggested_band": {},
-   "action": "kept (no historic particles)",
-   "evidence": {
-    "particles": 0,
-    "predicted": 1,
-    "complaints": []
-   }
-  },
-  {
-   "workspace": "cri",
-   "family": "F3",
-   "label": "Tool / high-speed steel",
-   "support": 0,
-   "n_component_labelled": 0,
-   "precision": 0.0,
-   "recall": null,
-   "hit_rate": null,
-   "band_agreement": {},
-   "suggested_band": {},
-   "action": "kept (no historic particles)",
-   "evidence": {
-    "particles": 0,
-    "predicted": 7,
-    "complaints": []
-   }
-  },
-  {
-   "workspace": "cri",
-   "family": "F8a",
-   "label": "Zn-coated steel (galvanic / electroplated)",
-   "support": 26,
-   "n_component_labelled": 0,
-   "precision": 0.885,
-   "recall": 0.885,
-   "hit_rate": 0.577,
-   "band_agreement": {
-    "Cr": {
-     "share_inside": 0.0,
-     "band": [
-      0.071,
-      0.938
-     ],
-     "q05": 0.0,
-     "q50": 0.0,
-     "q95": 0.0,
-     "n": 26
-    },
-    "Fe": {
-     "share_inside": 0.577,
-     "band": [
-      0.308,
-      72.811
-     ],
-     "q05": 0.0,
-     "q50": 0.453,
-     "q95": 44.805,
-     "n": 26
-    },
-    "Mn": {
-     "share_inside": 0.038,
-     "band": [
-      1.16,
-      2.048
-     ],
-     "q05": 0.0,
-     "q50": 0.0,
-     "q95": 0.0,
-     "n": 26
-    },
-    "Si": {
-     "share_inside": 1.0,
-     "band": [
-      0.0,
-      1.961
-     ],
-     "q05": 0.0,
-     "q50": 0.0,
-     "q95": 0.0,
-     "n": 26
-    },
-    "Zn": {
-     "share_inside": 1.0,
-     "band": [
-      0.0,
-      133.018
-     ],
-     "q05": 20.706,
-     "q50": 99.547,
-     "q95": 100.0,
-     "n": 26
-    }
-   },
-   "suggested_band": {
-    "Cr": {
-     "min": 0.0,
-     "max": 0.15
-    },
-    "Fe": {
-     "min": 0.0,
-     "max": 46.005
-    },
-    "Mn": {
-     "min": 0.0,
-     "max": 0.15
-    }
-   },
-   "action": "corrected (band); corrected (components)",
-   "evidence": {
-    "particles": 26,
-    "predicted": 26,
-    "complaints": [
-     "CRI.I.24-09",
-     "CRI.I.24-125",
-     "CRI.I.24-16",
-     "CRI.I.24-27",
-     "CRI.I.24-51"
-    ]
-   }
-  },
-  {
-   "workspace": "cri",
-   "family": "F8b",
-   "label": "Zn-phosphate conversion coating on steel",
-   "support": 0,
-   "n_component_labelled": 0,
    "precision": 0.0,
    "recall": null,
    "hit_rate": null,
@@ -287,10 +161,483 @@
   },
   {
    "workspace": "cri",
+   "family": "F4",
+   "label": "Austenitic stainless steel 18/8",
+   "support": 18,
+   "n_component_labelled": 3,
+   "precision": 0.812,
+   "recall": 0.722,
+   "hit_rate": 0.389,
+   "band_agreement": {
+    "Cr": {
+     "share_inside": 0.722,
+     "band": [
+      14.264,
+      24.369
+     ],
+     "q05": 8.808,
+     "q50": 18.129,
+     "q95": 21.191,
+     "n": 18
+    },
+    "Fe": {
+     "share_inside": 0.5,
+     "band": [
+      65.402,
+      71.301
+     ],
+     "q05": 41.498,
+     "q50": 70.38,
+     "q95": 82.58,
+     "n": 18
+    },
+    "Mn": {
+     "share_inside": 0.833,
+     "band": [
+      0.736,
+      2.111
+     ],
+     "q05": 0.587,
+     "q50": 1.31,
+     "q95": 1.97,
+     "n": 18
+    },
+    "Mo": {
+     "share_inside": 0.111,
+     "band": [
+      0.445,
+      1.512
+     ],
+     "q05": 0.0,
+     "q50": 0.0,
+     "q95": 0.521,
+     "n": 18
+    },
+    "Ni": {
+     "share_inside": 0.611,
+     "band": [
+      7.436,
+      13.118
+     ],
+     "q05": 0.0,
+     "q50": 7.971,
+     "q95": 45.794,
+     "n": 18
+    },
+    "S": {
+     "share_inside": 0.278,
+     "band": [
+      0.153,
+      0.535
+     ],
+     "q05": 0.0,
+     "q50": 0.0,
+     "q95": 0.307,
+     "n": 18
+    },
+    "Si": {
+     "share_inside": 0.944,
+     "band": [
+      0.068,
+      0.782
+     ],
+     "q05": 0.189,
+     "q50": 0.44,
+     "q95": 0.65,
+     "n": 18
+    }
+   },
+   "suggested_band": {
+    "Cr": {
+     "min": 8.658,
+     "max": 21.341
+    },
+    "Fe": {
+     "min": 40.298,
+     "max": 83.78
+    },
+    "Mo": {
+     "min": 0.0,
+     "max": 0.721
+    },
+    "Ni": {
+     "min": 0.0,
+     "max": 46.094
+    },
+    "S": {
+     "min": 0.0,
+     "max": 0.457
+    }
+   },
+   "action": "corrected (band)",
+   "evidence": {
+    "particles": 18,
+    "predicted": 16,
+    "complaints": [
+     "CRI.I.24-19",
+     "CRI.I.24-214",
+     "CRI.I.24-223",
+     "CRI.I.24-34",
+     "CRI.I.24-56"
+    ]
+   }
+  },
+  {
+   "workspace": "cri",
+   "family": "F3",
+   "label": "Tool / high-speed steel",
+   "support": 19,
+   "n_component_labelled": 19,
+   "precision": 0.613,
+   "recall": 1.0,
+   "hit_rate": 0.421,
+   "band_agreement": {
+    "Cr": {
+     "share_inside": 0.895,
+     "band": [
+      3.569,
+      5.827
+     ],
+     "q05": 3.348,
+     "q50": 4.036,
+     "q95": 4.718,
+     "n": 19
+    },
+    "Fe": {
+     "share_inside": 0.421,
+     "band": [
+      75.515,
+      83.246
+     ],
+     "q05": 77.391,
+     "q50": 85.751,
+     "q95": 91.104,
+     "n": 19
+    },
+    "Mn": {
+     "share_inside": 0.684,
+     "band": [
+      0.17,
+      0.525
+     ],
+     "q05": 0.0,
+     "q50": 0.315,
+     "q95": 0.481,
+     "n": 19
+    },
+    "Mo": {
+     "share_inside": 0.895,
+     "band": [
+      1.478,
+      8.981
+     ],
+     "q05": 1.332,
+     "q50": 3.675,
+     "q95": 6.172,
+     "n": 19
+    },
+    "Ni": {
+     "share_inside": 0.105,
+     "band": [
+      0.171,
+      0.657
+     ],
+     "q05": 0.0,
+     "q50": 0.0,
+     "q95": 0.208,
+     "n": 19
+    },
+    "V": {
+     "share_inside": 0.842,
+     "band": [
+      1.386,
+      3.593
+     ],
+     "q05": 0.974,
+     "q50": 1.699,
+     "q95": 2.517,
+     "n": 19
+    },
+    "W": {
+     "share_inside": 0.842,
+     "band": [
+      2.914,
+      13.104
+     ],
+     "q05": 2.253,
+     "q50": 5.245,
+     "q95": 9.141,
+     "n": 19
+    }
+   },
+   "suggested_band": {
+    "Fe": {
+     "min": 76.191,
+     "max": 92.304
+    },
+    "Mn": {
+     "min": 0.0,
+     "max": 0.631
+    },
+    "Ni": {
+     "min": 0.0,
+     "max": 0.508
+    }
+   },
+   "action": "corrected (band); corrected (components)",
+   "evidence": {
+    "particles": 19,
+    "predicted": 31,
+    "complaints": [
+     "CRI.I.24-116",
+     "CRI.I.24-140",
+     "CRI.I.24-70",
+     "CRI.I.25-181",
+     "CRI.I.25-29"
+    ]
+   }
+  },
+  {
+   "workspace": "cri",
+   "family": "F8a",
+   "label": "Zn-coated steel (galvanic / electroplated)",
+   "support": 85,
+   "n_component_labelled": 0,
+   "precision": 0.905,
+   "recall": 0.894,
+   "hit_rate": 0.576,
+   "band_agreement": {
+    "Cr": {
+     "share_inside": 0.165,
+     "band": [
+      0.071,
+      0.938
+     ],
+     "q05": 0.0,
+     "q50": 0.0,
+     "q95": 1.08,
+     "n": 85
+    },
+    "Fe": {
+     "share_inside": 0.588,
+     "band": [
+      0.308,
+      72.811
+     ],
+     "q05": 0.0,
+     "q50": 0.476,
+     "q95": 47.917,
+     "n": 85
+    },
+    "Mn": {
+     "share_inside": 0.024,
+     "band": [
+      1.16,
+      2.048
+     ],
+     "q05": 0.0,
+     "q50": 0.0,
+     "q95": 0.428,
+     "n": 85
+    },
+    "Si": {
+     "share_inside": 0.988,
+     "band": [
+      0.0,
+      1.961
+     ],
+     "q05": 0.0,
+     "q50": 0.0,
+     "q95": 0.648,
+     "n": 85
+    },
+    "Zn": {
+     "share_inside": 1.0,
+     "band": [
+      0.0,
+      133.018
+     ],
+     "q05": 48.914,
+     "q50": 99.132,
+     "q95": 100.0,
+     "n": 85
+    }
+   },
+   "suggested_band": {
+    "Cr": {
+     "min": 0.0,
+     "max": 1.23
+    },
+    "Fe": {
+     "min": 0.0,
+     "max": 49.117
+    },
+    "Mn": {
+     "min": 0.0,
+     "max": 0.578
+    }
+   },
+   "action": "corrected (band); corrected (components)",
+   "evidence": {
+    "particles": 85,
+    "predicted": 84,
+    "complaints": [
+     "CRI.I.23-111",
+     "CRI.I.23-123",
+     "CRI.I.23-91",
+     "CRI.I.24-09",
+     "CRI.I.24-125"
+    ]
+   }
+  },
+  {
+   "workspace": "cri",
+   "family": "F8b",
+   "label": "Zn-phosphate conversion coating on steel",
+   "support": 7,
+   "n_component_labelled": 3,
+   "precision": 0.0,
+   "recall": 0.0,
+   "hit_rate": 0.286,
+   "band_agreement": {
+    "Al": {
+     "share_inside": 0.286,
+     "band": [
+      0.077,
+      1.478
+     ],
+     "q05": 0.0,
+     "q50": 0.0,
+     "q95": 0.674,
+     "n": 7
+    },
+    "Cr": {
+     "share_inside": 0.143,
+     "band": [
+      0.312,
+      0.573
+     ],
+     "q05": 0.0,
+     "q50": 0.0,
+     "q95": 0.886,
+     "n": 7
+    },
+    "Fe": {
+     "share_inside": 0.286,
+     "band": [
+      25.259,
+      82.587
+     ],
+     "q05": 0.0,
+     "q50": 72.773,
+     "q95": 92.821,
+     "n": 7
+    },
+    "Mn": {
+     "share_inside": 0.429,
+     "band": [
+      0.408,
+      3.337
+     ],
+     "q05": 0.0,
+     "q50": 1.223,
+     "q95": 3.331,
+     "n": 7
+    },
+    "P": {
+     "share_inside": 1.0,
+     "band": [
+      0.009,
+      27.018
+     ],
+     "q05": 0.214,
+     "q50": 1.727,
+     "q95": 9.02,
+     "n": 7
+    },
+    "S": {
+     "share_inside": 0.0,
+     "band": [
+      0.076,
+      0.276
+     ],
+     "q05": 0.0,
+     "q50": 0.0,
+     "q95": 0.0,
+     "n": 7
+    },
+    "Si": {
+     "share_inside": 0.429,
+     "band": [
+      0.035,
+      2.791
+     ],
+     "q05": 0.0,
+     "q50": 0.0,
+     "q95": 0.42,
+     "n": 7
+    },
+    "Zn": {
+     "share_inside": 0.571,
+     "band": [
+      0.0,
+      59.37
+     ],
+     "q05": 1.766,
+     "q50": 17.978,
+     "q95": 99.706,
+     "n": 7
+    }
+   },
+   "suggested_band": {
+    "Al": {
+     "min": 0.0,
+     "max": 0.974
+    },
+    "Cr": {
+     "min": 0.0,
+     "max": 1.036
+    },
+    "Fe": {
+     "min": 0.0,
+     "max": 94.021
+    },
+    "Mn": {
+     "min": 0.0,
+     "max": 3.481
+    },
+    "S": {
+     "min": 0.0,
+     "max": 0.15
+    },
+    "Si": {
+     "min": 0.0,
+     "max": 0.57
+    },
+    "Zn": {
+     "min": 1.266,
+     "max": 100.206
+    }
+   },
+   "action": "corrected (band); corrected (components)",
+   "evidence": {
+    "particles": 7,
+    "predicted": 3,
+    "complaints": [
+     "CRI.I.23-117",
+     "CRI.I.23-127",
+     "CRI.I.24-47",
+     "CRI.I.24-63",
+     "CRI.Z.25-09"
+    ]
+   }
+  },
+  {
+   "workspace": "cri",
    "family": "F2",
    "label": "Low-alloy Cr bearing steel",
    "support": 3,
-   "n_component_labelled": 2,
+   "n_component_labelled": 1,
    "precision": 0.094,
    "recall": 1.0,
    "hit_rate": 1.0,
@@ -303,7 +650,7 @@
      ],
      "q05": 0.0,
      "q50": 0.0,
-     "q95": 0.0,
+     "q95": 0.511,
      "n": 3
     },
     "Cr": {
@@ -312,9 +659,9 @@
       1.11,
       2.29
      ],
-     "q05": 1.443,
-     "q50": 1.466,
-     "q95": 1.623,
+     "q05": 1.523,
+     "q50": 1.64,
+     "q95": 1.658,
      "n": 3
     },
     "Fe": {
@@ -323,9 +670,9 @@
       96.19,
       98.816
      ],
-     "q05": 97.769,
-     "q50": 97.85,
-     "q95": 97.878,
+     "q05": 96.764,
+     "q50": 97.72,
+     "q95": 97.837,
      "n": 3
     },
     "Mn": {
@@ -334,9 +681,9 @@
       0.115,
       0.722
      ],
-     "q05": 0.177,
-     "q50": 0.28,
-     "q95": 0.442,
+     "q05": 0.29,
+     "q50": 0.38,
+     "q95": 0.44,
      "n": 3
     },
     "Ni": {
@@ -362,14 +709,14 @@
      "n": 3
     },
     "Si": {
-     "share_inside": 1.0,
+     "share_inside": 0.667,
      "band": [
       0.038,
       0.612
      ],
-     "q05": 0.299,
-     "q50": 0.38,
-     "q95": 0.476,
+     "q05": 0.304,
+     "q50": 0.43,
+     "q95": 0.64,
      "n": 3
     }
    },
@@ -377,6 +724,10 @@
     "Ni": {
      "min": 0.0,
      "max": 0.3
+    },
+    "Si": {
+     "min": 0.154,
+     "max": 0.79
     }
    },
    "action": "corrected (band)",
@@ -393,55 +744,55 @@
    "workspace": "cri",
    "family": "F1c",
    "label": "Si-Cr spring steel",
-   "support": 1,
-   "n_component_labelled": 0,
-   "precision": 0.5,
-   "recall": 1.0,
-   "hit_rate": 1.0,
+   "support": 7,
+   "n_component_labelled": 4,
+   "precision": 0.571,
+   "recall": 0.571,
+   "hit_rate": 0.429,
    "band_agreement": {
     "Al": {
-     "share_inside": 0.0,
+     "share_inside": 0.286,
      "band": [
       0.112,
       0.633
      ],
      "q05": 0.0,
      "q50": 0.0,
-     "q95": 0.0,
-     "n": 1
+     "q95": 0.313,
+     "n": 7
     },
     "Cr": {
-     "share_inside": 1.0,
+     "share_inside": 0.429,
      "band": [
       0.439,
       1.021
      ],
-     "q05": 0.64,
-     "q50": 0.64,
-     "q95": 0.64,
-     "n": 1
+     "q05": 0.292,
+     "q50": 0.4,
+     "q95": 0.758,
+     "n": 7
     },
     "Fe": {
-     "share_inside": 1.0,
+     "share_inside": 0.857,
      "band": [
       95.531,
       98.242
      ],
-     "q05": 97.05,
-     "q50": 97.05,
-     "q95": 97.05,
-     "n": 1
+     "q05": 96.602,
+     "q50": 97.61,
+     "q95": 98.971,
+     "n": 7
     },
     "Mn": {
-     "share_inside": 1.0,
+     "share_inside": 0.714,
      "band": [
       0.218,
       0.957
      ],
-     "q05": 0.705,
-     "q50": 0.705,
-     "q95": 0.705,
-     "n": 1
+     "q05": 0.0,
+     "q50": 0.56,
+     "q95": 0.734,
+     "n": 7
     },
     "S": {
      "share_inside": 1.0,
@@ -451,27 +802,43 @@
      ],
      "q05": 0.0,
      "q50": 0.0,
-     "q95": 0.0,
-     "n": 1
+     "q95": 0.073,
+     "n": 7
     },
     "Si": {
-     "share_inside": 1.0,
+     "share_inside": 0.857,
      "band": [
       0.473,
       3.032
      ],
-     "q05": 1.605,
-     "q50": 1.605,
-     "q95": 1.605,
-     "n": 1
+     "q05": 0.507,
+     "q50": 1.135,
+     "q95": 1.848,
+     "n": 7
     }
    },
-   "suggested_band": {},
-   "action": "corrected (components)",
+   "suggested_band": {
+    "Al": {
+     "min": 0.0,
+     "max": 0.613
+    },
+    "Cr": {
+     "min": 0.142,
+     "max": 0.908
+    },
+    "Mn": {
+     "min": 0.0,
+     "max": 0.884
+    }
+   },
+   "action": "corrected (band); corrected (components)",
    "evidence": {
-    "particles": 1,
-    "predicted": 2,
+    "particles": 7,
+    "predicted": 7,
     "complaints": [
+     "CRI.I.24-47",
+     "CRI.I.25-176",
+     "CRI.I.26-36",
      "CRI.I.26-78"
     ]
    }
@@ -480,36 +847,36 @@
    "workspace": "cri",
    "family": "F1b",
    "label": "~1.5 Mn plain carbon steel",
-   "support": 22,
-   "n_component_labelled": 3,
-   "precision": 0.375,
-   "recall": 0.818,
-   "hit_rate": 0.818,
+   "support": 88,
+   "n_component_labelled": 32,
+   "precision": 0.436,
+   "recall": 0.898,
+   "hit_rate": 0.761,
    "band_agreement": {
     "Fe": {
-     "share_inside": 0.818,
+     "share_inside": 0.761,
      "band": [
       97.324,
       99.144
      ],
-     "q05": 49.004,
-     "q50": 97.993,
-     "q95": 98.543,
-     "n": 22
+     "q05": 93.812,
+     "q50": 97.994,
+     "q95": 98.43,
+     "n": 88
     },
     "Mn": {
-     "share_inside": 0.818,
+     "share_inside": 0.875,
      "band": [
       0.888,
       2.162
      ],
-     "q05": 0.812,
-     "q50": 1.453,
-     "q95": 22.88,
-     "n": 22
+     "q05": 0.601,
+     "q50": 1.435,
+     "q95": 1.657,
+     "n": 88
     },
     "S": {
-     "share_inside": 0.0,
+     "share_inside": 0.034,
      "band": [
       0.091,
       0.364
@@ -517,7 +884,7 @@
      "q05": 0.0,
      "q50": 0.0,
      "q95": 0.0,
-     "n": 22
+     "n": 88
     },
     "Si": {
      "share_inside": 0.864,
@@ -525,13 +892,17 @@
       0.0,
       0.44
      ],
-     "q05": 0.005,
-     "q50": 0.303,
-     "q95": 0.478,
-     "n": 22
+     "q05": 0.0,
+     "q50": 0.292,
+     "q95": 0.58,
+     "n": 88
     }
    },
    "suggested_band": {
+    "Fe": {
+     "min": 92.612,
+     "max": 99.63
+    },
     "S": {
      "min": 0.0,
      "max": 0.15
@@ -539,14 +910,14 @@
    },
    "action": "corrected (band); corrected (components)",
    "evidence": {
-    "particles": 22,
-    "predicted": 48,
+    "particles": 88,
+    "predicted": 181,
     "complaints": [
      "CRI.I.23-127",
      "CRI.I.23-154",
-     "CRI.I.24-222",
-     "CRI.I.24-51",
-     "CRI.I.25-132"
+     "CRI.I.23-53",
+     "CRI.I.24-01",
+     "CRI.I.24-116"
     ]
    }
   },
@@ -554,58 +925,58 @@
    "workspace": "cri",
    "family": "F1a",
    "label": "Plain / low-Mn carbon steel",
-   "support": 87,
-   "n_component_labelled": 56,
-   "precision": 0.717,
-   "recall": 0.759,
-   "hit_rate": 0.805,
+   "support": 266,
+   "n_component_labelled": 193,
+   "precision": 0.68,
+   "recall": 0.88,
+   "hit_rate": 0.744,
    "band_agreement": {
     "Al": {
-     "share_inside": 1.0,
+     "share_inside": 0.989,
      "band": [
       0.0,
       1.471
      ],
      "q05": 0.0,
      "q50": 0.0,
-     "q95": 0.0,
-     "n": 74
+     "q95": 0.377,
+     "n": 266
     },
     "Cr": {
-     "share_inside": 0.986,
+     "share_inside": 0.992,
      "band": [
       0.0,
       0.8
      ],
      "q05": 0.0,
      "q50": 0.0,
-     "q95": 0.185,
-     "n": 74
+     "q95": 0.278,
+     "n": 266
     },
     "Fe": {
-     "share_inside": 0.946,
+     "share_inside": 0.744,
      "band": [
       96.589,
       100.631
      ],
-     "q05": 90.261,
-     "q50": 100.0,
+     "q05": 80.094,
+     "q50": 98.469,
      "q95": 100.0,
-     "n": 74
+     "n": 266
     },
     "Mn": {
-     "share_inside": 0.959,
+     "share_inside": 0.929,
      "band": [
       0.0,
       1.182
      ],
      "q05": 0.0,
-     "q50": 0.0,
-     "q95": 1.132,
-     "n": 74
+     "q50": 0.773,
+     "q95": 1.331,
+     "n": 266
     },
     "Pb": {
-     "share_inside": 1.0,
+     "share_inside": 0.966,
      "band": [
       0.0,
       0.499
@@ -613,42 +984,47 @@
      "q05": 0.0,
      "q50": 0.0,
      "q95": 0.0,
-     "n": 74
+     "n": 266
     },
     "S": {
-     "share_inside": 0.946,
+     "share_inside": 0.959,
      "band": [
       0.0,
       0.19
      ],
      "q05": 0.0,
      "q50": 0.0,
-     "q95": 0.067,
-     "n": 74
+     "q95": 0.145,
+     "n": 266
     },
     "Si": {
-     "share_inside": 1.0,
+     "share_inside": 0.981,
      "band": [
       0.0,
       1.358
      ],
      "q05": 0.0,
-     "q50": 0.0,
-     "q95": 0.39,
-     "n": 74
+     "q50": 0.127,
+     "q95": 0.641,
+     "n": 266
     }
    },
-   "suggested_band": {},
-   "action": "corrected (order)",
+   "suggested_band": {
+    "Fe": {
+     "min": 78.894,
+     "max": 101.2
+    }
+   },
+   "action": "corrected (band); corrected (components)",
    "evidence": {
-    "particles": 87,
-    "predicted": 92,
+    "particles": 266,
+    "predicted": 344,
     "complaints": [
+     "CRI.I.23-113",
+     "CRI.I.23-117",
      "CRI.I.23-121",
-     "CRI.I.23-150",
-     "CRI.I.24-141",
-     "CRI.I.24-168",
-     "CRI.I.24-47"
+     "CRI.I.23-123",
+     "CRI.I.23-136"
     ]
    }
   }
@@ -663,7 +1039,7 @@
    "co_listing_share": 0.0,
    "first_listed_share": 0.0,
    "historic_rank": null,
-   "current_rank": 1,
+   "current_rank": 2,
    "analyst_confirmed_spec": false,
    "action": "pruned -> low-prior tier",
    "n_family_particles_labelled": 0,
@@ -677,25 +1053,6 @@
    "workspace": "cri",
    "family": "F7",
    "component": "MAGNET_COIL",
-   "listed_in_family": true,
-   "support": 0.0,
-   "co_listing_share": 0.0,
-   "first_listed_share": 0.0,
-   "historic_rank": null,
-   "current_rank": 2,
-   "analyst_confirmed_spec": true,
-   "action": "kept",
-   "n_family_particles_labelled": 0,
-   "evidence": {
-    "particles_listing": 0,
-    "first_listed": 0,
-    "complaints": []
-   }
-  },
-  {
-   "workspace": "cri",
-   "family": "F6a",
-   "component": "BLADE_TERMINAL",
    "listed_in_family": true,
    "support": 0.0,
    "co_listing_share": 0.0,
@@ -716,14 +1073,39 @@
    "family": "F6a",
    "component": "CRI_SEALING_RING",
    "listed_in_family": true,
+   "support": 10.0,
+   "co_listing_share": 1.0,
+   "first_listed_share": 1.0,
+   "historic_rank": 1,
+   "current_rank": 2,
+   "analyst_confirmed_spec": true,
+   "action": "kept",
+   "n_family_particles_labelled": 10,
+   "evidence": {
+    "particles_listing": 10,
+    "first_listed": 10,
+    "complaints": [
+     "CRI.I.23-111",
+     "CRI.I.25-06",
+     "CRI.I.25-172",
+     "CRI.I.25-187",
+     "CRI.I.25-26"
+    ]
+   }
+  },
+  {
+   "workspace": "cri",
+   "family": "F6a",
+   "component": "BLADE_TERMINAL",
+   "listed_in_family": true,
    "support": 0.0,
    "co_listing_share": 0.0,
    "first_listed_share": 0.0,
    "historic_rank": null,
-   "current_rank": 2,
+   "current_rank": 1,
    "analyst_confirmed_spec": true,
    "action": "kept",
-   "n_family_particles_labelled": 0,
+   "n_family_particles_labelled": 10,
    "evidence": {
     "particles_listing": 0,
     "first_listed": 0,
@@ -773,18 +1155,20 @@
    "family": "F4",
    "component": "BACK_FLOW_TUBE",
    "listed_in_family": true,
-   "support": 0.0,
-   "co_listing_share": 0.0,
-   "first_listed_share": 0.0,
-   "historic_rank": null,
+   "support": 1.0,
+   "co_listing_share": 0.333,
+   "first_listed_share": 0.333,
+   "historic_rank": 2,
    "current_rank": 1,
    "analyst_confirmed_spec": true,
    "action": "kept",
-   "n_family_particles_labelled": 0,
+   "n_family_particles_labelled": 3,
    "evidence": {
-    "particles_listing": 0,
-    "first_listed": 0,
-    "complaints": []
+    "particles_listing": 1,
+    "first_listed": 1,
+    "complaints": [
+     "CRI.I.24-214"
+    ]
    }
   },
   {
@@ -799,7 +1183,7 @@
    "current_rank": 2,
    "analyst_confirmed_spec": true,
    "action": "kept",
-   "n_family_particles_labelled": 0,
+   "n_family_particles_labelled": 3,
    "evidence": {
     "particles_listing": 0,
     "first_listed": 0,
@@ -818,7 +1202,7 @@
    "current_rank": 3,
    "analyst_confirmed_spec": true,
    "action": "kept",
-   "n_family_particles_labelled": 0,
+   "n_family_particles_labelled": 3,
    "evidence": {
     "particles_listing": 0,
     "first_listed": 0,
@@ -828,20 +1212,51 @@
   {
    "workspace": "cri",
    "family": "F3",
+   "component": "NOZZLE_NEEDLE",
+   "listed_in_family": false,
+   "support": 17.125,
+   "co_listing_share": 1.0,
+   "first_listed_share": 0.737,
+   "historic_rank": 1,
+   "current_rank": null,
+   "analyst_confirmed_spec": false,
+   "action": "added",
+   "n_family_particles_labelled": 19,
+   "evidence": {
+    "particles_listing": 19,
+    "first_listed": 14,
+    "complaints": [
+     "CRI.I.24-116",
+     "CRI.I.24-140",
+     "CRI.I.24-70",
+     "CRI.I.26-05",
+     "CRI.I.26-06"
+    ]
+   }
+  },
+  {
+   "workspace": "cri",
+   "family": "F3",
    "component": "VALVE_PISTON",
    "listed_in_family": true,
-   "support": 0.0,
-   "co_listing_share": 0.0,
-   "first_listed_share": 0.0,
-   "historic_rank": null,
+   "support": 13.125,
+   "co_listing_share": 0.947,
+   "first_listed_share": 0.263,
+   "historic_rank": 2,
    "current_rank": 1,
    "analyst_confirmed_spec": true,
    "action": "kept",
-   "n_family_particles_labelled": 0,
+   "n_family_particles_labelled": 19,
    "evidence": {
-    "particles_listing": 0,
-    "first_listed": 0,
-    "complaints": []
+    "particles_listing": 18,
+    "first_listed": 5,
+    "complaints": [
+     "CRI.I.24-140",
+     "CRI.I.24-70",
+     "CRI.I.26-05",
+     "CRI.I.26-06",
+     "CRI.I.26-120"
+    ]
    }
   },
   {
@@ -853,7 +1268,7 @@
    "co_listing_share": 0.0,
    "first_listed_share": 0.0,
    "historic_rank": null,
-   "current_rank": 1,
+   "current_rank": 2,
    "analyst_confirmed_spec": false,
    "action": "pruned -> low-prior tier",
    "n_family_particles_labelled": 0,
@@ -872,7 +1287,7 @@
    "co_listing_share": 0.0,
    "first_listed_share": 0.0,
    "historic_rank": null,
-   "current_rank": 2,
+   "current_rank": 1,
    "analyst_confirmed_spec": true,
    "action": "kept",
    "n_family_particles_labelled": 0,
@@ -885,20 +1300,23 @@
   {
    "workspace": "cri",
    "family": "F8b",
-   "component": "IC_STUD",
-   "listed_in_family": true,
-   "support": 0.0,
-   "co_listing_share": 0.0,
-   "first_listed_share": 0.0,
-   "historic_rank": null,
-   "current_rank": 1,
+   "component": "CRI_INJECTOR_BODY",
+   "listed_in_family": false,
+   "support": 3.0,
+   "co_listing_share": 1.0,
+   "first_listed_share": 1.0,
+   "historic_rank": 1,
+   "current_rank": null,
    "analyst_confirmed_spec": false,
-   "action": "pruned -> low-prior tier",
-   "n_family_particles_labelled": 0,
+   "action": "added",
+   "n_family_particles_labelled": 3,
    "evidence": {
-    "particles_listing": 0,
-    "first_listed": 0,
-    "complaints": []
+    "particles_listing": 3,
+    "first_listed": 3,
+    "complaints": [
+     "CRI.I.23-127",
+     "CRI.Z.25-09"
+    ]
    }
   },
   {
@@ -906,18 +1324,42 @@
    "family": "F8b",
    "component": "NR_NUT",
    "listed_in_family": true,
-   "support": 0.0,
-   "co_listing_share": 0.0,
+   "support": 1.339,
+   "co_listing_share": 1.0,
    "first_listed_share": 0.0,
-   "historic_rank": null,
+   "historic_rank": 2,
    "current_rank": 2,
    "analyst_confirmed_spec": false,
    "action": "pruned -> low-prior tier",
-   "n_family_particles_labelled": 0,
+   "n_family_particles_labelled": 3,
    "evidence": {
-    "particles_listing": 0,
+    "particles_listing": 3,
     "first_listed": 0,
-    "complaints": []
+    "complaints": [
+     "CRI.I.23-127",
+     "CRI.Z.25-09"
+    ]
+   }
+  },
+  {
+   "workspace": "cri",
+   "family": "F8b",
+   "component": "IC_STUD",
+   "listed_in_family": true,
+   "support": 1.25,
+   "co_listing_share": 0.667,
+   "first_listed_share": 0.0,
+   "historic_rank": 3,
+   "current_rank": 1,
+   "analyst_confirmed_spec": false,
+   "action": "pruned -> low-prior tier",
+   "n_family_particles_labelled": 3,
+   "evidence": {
+    "particles_listing": 2,
+    "first_listed": 0,
+    "complaints": [
+     "CRI.Z.25-09"
+    ]
    }
   },
   {
@@ -926,13 +1368,13 @@
    "component": "VALVE_PIECE",
    "listed_in_family": true,
    "support": 1.0,
-   "co_listing_share": 0.5,
-   "first_listed_share": 0.5,
-   "historic_rank": 2,
-   "current_rank": 7,
+   "co_listing_share": 1.0,
+   "first_listed_share": 1.0,
+   "historic_rank": 1,
+   "current_rank": 1,
    "analyst_confirmed_spec": true,
    "action": "kept",
-   "n_family_particles_labelled": 2,
+   "n_family_particles_labelled": 1,
    "evidence": {
     "particles_listing": 1,
     "first_listed": 1,
@@ -947,13 +1389,13 @@
    "component": "ARMATURE_PLATE",
    "listed_in_family": true,
    "support": 0.625,
-   "co_listing_share": 0.5,
+   "co_listing_share": 1.0,
    "first_listed_share": 0.0,
-   "historic_rank": 4,
-   "current_rank": 3,
+   "historic_rank": 2,
+   "current_rank": 2,
    "analyst_confirmed_spec": true,
    "action": "kept",
-   "n_family_particles_labelled": 2,
+   "n_family_particles_labelled": 1,
    "evidence": {
     "particles_listing": 1,
     "first_listed": 0,
@@ -968,13 +1410,13 @@
    "component": "ARMATURE_GUIDE",
    "listed_in_family": true,
    "support": 0.455,
-   "co_listing_share": 0.5,
+   "co_listing_share": 1.0,
    "first_listed_share": 0.0,
-   "historic_rank": 5,
-   "current_rank": 2,
+   "historic_rank": 3,
+   "current_rank": 3,
    "analyst_confirmed_spec": true,
    "action": "kept",
-   "n_family_particles_labelled": 2,
+   "n_family_particles_labelled": 1,
    "evidence": {
     "particles_listing": 1,
     "first_listed": 0,
@@ -992,10 +1434,10 @@
    "co_listing_share": 0.0,
    "first_listed_share": 0.0,
    "historic_rank": null,
-   "current_rank": 1,
+   "current_rank": 4,
    "analyst_confirmed_spec": true,
    "action": "kept",
-   "n_family_particles_labelled": 2,
+   "n_family_particles_labelled": 1,
    "evidence": {
     "particles_listing": 0,
     "first_listed": 0,
@@ -1011,10 +1453,10 @@
    "co_listing_share": 0.0,
    "first_listed_share": 0.0,
    "historic_rank": null,
-   "current_rank": 4,
+   "current_rank": 5,
    "analyst_confirmed_spec": true,
    "action": "kept",
-   "n_family_particles_labelled": 2,
+   "n_family_particles_labelled": 1,
    "evidence": {
     "particles_listing": 0,
     "first_listed": 0,
@@ -1030,10 +1472,10 @@
    "co_listing_share": 0.0,
    "first_listed_share": 0.0,
    "historic_rank": null,
-   "current_rank": 5,
+   "current_rank": 6,
    "analyst_confirmed_spec": true,
    "action": "kept",
-   "n_family_particles_labelled": 2,
+   "n_family_particles_labelled": 1,
    "evidence": {
     "particles_listing": 0,
     "first_listed": 0,
@@ -1049,10 +1491,10 @@
    "co_listing_share": 0.0,
    "first_listed_share": 0.0,
    "historic_rank": null,
-   "current_rank": 6,
+   "current_rank": 7,
    "analyst_confirmed_spec": true,
    "action": "kept",
-   "n_family_particles_labelled": 2,
+   "n_family_particles_labelled": 1,
    "evidence": {
     "particles_listing": 0,
     "first_listed": 0,
@@ -1064,18 +1506,64 @@
    "family": "F1c",
    "component": "ARMATURE_SPRING",
    "listed_in_family": true,
-   "support": 0.0,
-   "co_listing_share": 0.0,
-   "first_listed_share": 0.0,
-   "historic_rank": null,
+   "support": 4.0,
+   "co_listing_share": 1.0,
+   "first_listed_share": 1.0,
+   "historic_rank": 1,
    "current_rank": 1,
    "analyst_confirmed_spec": true,
    "action": "kept",
-   "n_family_particles_labelled": 0,
+   "n_family_particles_labelled": 4,
    "evidence": {
-    "particles_listing": 0,
+    "particles_listing": 4,
+    "first_listed": 4,
+    "complaints": [
+     "CRI.I.24-47",
+     "CRI.I.26-36"
+    ]
+   }
+  },
+  {
+   "workspace": "cri",
+   "family": "F1c",
+   "component": "NOZZLE_SPRING",
+   "listed_in_family": true,
+   "support": 2.5,
+   "co_listing_share": 1.0,
+   "first_listed_share": 0.0,
+   "historic_rank": 2,
+   "current_rank": 2,
+   "analyst_confirmed_spec": true,
+   "action": "kept",
+   "n_family_particles_labelled": 4,
+   "evidence": {
+    "particles_listing": 4,
     "first_listed": 0,
-    "complaints": []
+    "complaints": [
+     "CRI.I.24-47",
+     "CRI.I.26-36"
+    ]
+   }
+  },
+  {
+   "workspace": "cri",
+   "family": "F1c",
+   "component": "VALVE_SPRING",
+   "listed_in_family": true,
+   "support": 0.909,
+   "co_listing_share": 0.5,
+   "first_listed_share": 0.0,
+   "historic_rank": 3,
+   "current_rank": 3,
+   "analyst_confirmed_spec": true,
+   "action": "kept",
+   "n_family_particles_labelled": 4,
+   "evidence": {
+    "particles_listing": 2,
+    "first_listed": 0,
+    "complaints": [
+     "CRI.I.24-47"
+    ]
    }
   },
   {
@@ -1087,29 +1575,10 @@
    "co_listing_share": 0.0,
    "first_listed_share": 0.0,
    "historic_rank": null,
-   "current_rank": 2,
+   "current_rank": 4,
    "analyst_confirmed_spec": false,
    "action": "pruned -> low-prior tier",
-   "n_family_particles_labelled": 0,
-   "evidence": {
-    "particles_listing": 0,
-    "first_listed": 0,
-    "complaints": []
-   }
-  },
-  {
-   "workspace": "cri",
-   "family": "F1c",
-   "component": "NOZZLE_SPRING",
-   "listed_in_family": true,
-   "support": 0.0,
-   "co_listing_share": 0.0,
-   "first_listed_share": 0.0,
-   "historic_rank": null,
-   "current_rank": 3,
-   "analyst_confirmed_spec": true,
-   "action": "kept",
-   "n_family_particles_labelled": 0,
+   "n_family_particles_labelled": 4,
    "evidence": {
     "particles_listing": 0,
     "first_listed": 0,
@@ -1125,10 +1594,10 @@
    "co_listing_share": 0.0,
    "first_listed_share": 0.0,
    "historic_rank": null,
-   "current_rank": 4,
+   "current_rank": 5,
    "analyst_confirmed_spec": false,
    "action": "pruned -> low-prior tier",
-   "n_family_particles_labelled": 0,
+   "n_family_particles_labelled": 4,
    "evidence": {
     "particles_listing": 0,
     "first_listed": 0,
@@ -1137,21 +1606,122 @@
   },
   {
    "workspace": "cri",
-   "family": "F1c",
-   "component": "VALVE_SPRING",
-   "listed_in_family": true,
-   "support": 0.0,
-   "co_listing_share": 0.0,
-   "first_listed_share": 0.0,
-   "historic_rank": null,
-   "current_rank": 5,
-   "analyst_confirmed_spec": true,
-   "action": "kept",
-   "n_family_particles_labelled": 0,
+   "family": "F1b",
+   "component": "NOZZLE_BODY",
+   "listed_in_family": false,
+   "support": 13.0,
+   "co_listing_share": 0.406,
+   "first_listed_share": 0.406,
+   "historic_rank": 1,
+   "current_rank": null,
+   "analyst_confirmed_spec": false,
+   "action": "added",
+   "n_family_particles_labelled": 32,
    "evidence": {
-    "particles_listing": 0,
-    "first_listed": 0,
-    "complaints": []
+    "particles_listing": 13,
+    "first_listed": 13,
+    "complaints": [
+     "CRI.I.24-116",
+     "CRI.I.25-168",
+     "CRI.I.25-136",
+     "CRI.I.24-61",
+     "CRI.I.25-06"
+    ]
+   }
+  },
+  {
+   "workspace": "cri",
+   "family": "F1b",
+   "component": "MAGNET_NUT",
+   "listed_in_family": false,
+   "support": 12.33,
+   "co_listing_share": 0.438,
+   "first_listed_share": 0.312,
+   "historic_rank": 2,
+   "current_rank": null,
+   "analyst_confirmed_spec": false,
+   "action": "added",
+   "n_family_particles_labelled": 32,
+   "evidence": {
+    "particles_listing": 14,
+    "first_listed": 10,
+    "complaints": [
+     "CRI.I.25-157",
+     "CRI.I.25-176",
+     "CRI.I.26-16",
+     "CRI.I.26-60",
+     "CRI.I.24-27"
+    ]
+   }
+  },
+  {
+   "workspace": "cri",
+   "family": "F1b",
+   "component": "NR_NUT",
+   "listed_in_family": false,
+   "support": 6.205,
+   "co_listing_share": 0.281,
+   "first_listed_share": 0.062,
+   "historic_rank": 3,
+   "current_rank": null,
+   "analyst_confirmed_spec": false,
+   "action": "added",
+   "n_family_particles_labelled": 32,
+   "evidence": {
+    "particles_listing": 9,
+    "first_listed": 2,
+    "complaints": [
+     "CRI.I.25-176",
+     "CRI.I.26-16",
+     "CRI.I.26-60",
+     "CRI.I.24-27",
+     "CRI.I.25-57"
+    ]
+   }
+  },
+  {
+   "workspace": "cri",
+   "family": "F1b",
+   "component": "MAGNET_CORE",
+   "listed_in_family": false,
+   "support": 4.0,
+   "co_listing_share": 0.125,
+   "first_listed_share": 0.125,
+   "historic_rank": 4,
+   "current_rank": null,
+   "analyst_confirmed_spec": false,
+   "action": "added",
+   "n_family_particles_labelled": 32,
+   "evidence": {
+    "particles_listing": 4,
+    "first_listed": 4,
+    "complaints": [
+     "CRI.I.26-70"
+    ]
+   }
+  },
+  {
+   "workspace": "cri",
+   "family": "F1b",
+   "component": "EDGE_FILTER",
+   "listed_in_family": false,
+   "support": 3.08,
+   "co_listing_share": 0.125,
+   "first_listed_share": 0.062,
+   "historic_rank": 5,
+   "current_rank": null,
+   "analyst_confirmed_spec": false,
+   "action": "added",
+   "n_family_particles_labelled": 32,
+   "evidence": {
+    "particles_listing": 4,
+    "first_listed": 2,
+    "complaints": [
+     "CRI.I.26-104",
+     "CRI.I.26-16",
+     "CRI.I.26-60",
+     "CRI.Z.25-09"
+    ]
    }
   },
   {
@@ -1166,7 +1736,7 @@
    "current_rank": 1,
    "analyst_confirmed_spec": true,
    "action": "kept",
-   "n_family_particles_labelled": 3,
+   "n_family_particles_labelled": 32,
    "evidence": {
     "particles_listing": 0,
     "first_listed": 0,
@@ -1185,7 +1755,7 @@
    "current_rank": 2,
    "analyst_confirmed_spec": false,
    "action": "pruned -> low-prior tier",
-   "n_family_particles_labelled": 3,
+   "n_family_particles_labelled": 32,
    "evidence": {
     "particles_listing": 0,
     "first_listed": 0,
@@ -1195,50 +1765,25 @@
   {
    "workspace": "cri",
    "family": "F1a",
-   "component": "MAGNET_CORE",
-   "listed_in_family": true,
-   "support": 45.0,
-   "co_listing_share": 0.804,
-   "first_listed_share": 0.804,
-   "historic_rank": 1,
-   "current_rank": 9,
-   "analyst_confirmed_spec": true,
-   "action": "kept",
-   "n_family_particles_labelled": 56,
-   "evidence": {
-    "particles_listing": 45,
-    "first_listed": 45,
-    "complaints": [
-     "CRI.I.24-70",
-     "CRI.I.25-93",
-     "CRI.I.26-06",
-     "CRI.I.25-136",
-     "CRI.I.24-51"
-    ]
-   }
-  },
-  {
-   "workspace": "cri",
-   "family": "F1a",
    "component": "CRI_INJECTOR_BODY",
    "listed_in_family": true,
-   "support": 10.0,
-   "co_listing_share": 0.179,
-   "first_listed_share": 0.179,
-   "historic_rank": 2,
+   "support": 121.75,
+   "co_listing_share": 0.658,
+   "first_listed_share": 0.585,
+   "historic_rank": 1,
    "current_rank": 2,
    "analyst_confirmed_spec": true,
    "action": "kept",
-   "n_family_particles_labelled": 56,
+   "n_family_particles_labelled": 193,
    "evidence": {
-    "particles_listing": 10,
-    "first_listed": 10,
+    "particles_listing": 127,
+    "first_listed": 113,
     "complaints": [
-     "CRI.I.26-62",
-     "CRI.I.24-51",
+     "CRI.I.24-152",
+     "CRI.I.24-171",
+     "CRI.I.24-22",
      "CRI.I.24-47",
-     "CRI.I.25-128",
-     "CRI.I.23-121"
+     "CRI.I.24-51"
     ]
    }
   },
@@ -1247,23 +1792,94 @@
    "family": "F1a",
    "component": "IC_STUD",
    "listed_in_family": true,
-   "support": 6.625,
-   "co_listing_share": 0.179,
-   "first_listed_share": 0.018,
-   "historic_rank": 3,
-   "current_rank": 7,
+   "support": 91.693,
+   "co_listing_share": 0.694,
+   "first_listed_share": 0.119,
+   "historic_rank": 2,
+   "current_rank": 3,
    "analyst_confirmed_spec": true,
    "action": "kept",
-   "n_family_particles_labelled": 56,
+   "n_family_particles_labelled": 193,
    "evidence": {
-    "particles_listing": 10,
+    "particles_listing": 134,
+    "first_listed": 23,
+    "complaints": [
+     "CRI.I.24-152",
+     "CRI.I.24-171",
+     "CRI.I.24-22",
+     "CRI.I.24-47",
+     "CRI.I.24-51"
+    ]
+   }
+  },
+  {
+   "workspace": "cri",
+   "family": "F1a",
+   "component": "MAGNET_CORE",
+   "listed_in_family": true,
+   "support": 54.071,
+   "co_listing_share": 0.29,
+   "first_listed_share": 0.275,
+   "historic_rank": 3,
+   "current_rank": 1,
+   "analyst_confirmed_spec": true,
+   "action": "kept",
+   "n_family_particles_labelled": 193,
+   "evidence": {
+    "particles_listing": 56,
+    "first_listed": 53,
+    "complaints": [
+     "CRI.I.24-47",
+     "CRI.I.24-51",
+     "CRI.I.24-63",
+     "CRI.I.24-76",
+     "CRI.I.25-107"
+    ]
+   }
+  },
+  {
+   "workspace": "cri",
+   "family": "F1a",
+   "component": "VSS",
+   "listed_in_family": false,
+   "support": 19.773,
+   "co_listing_share": 0.218,
+   "first_listed_share": 0.0,
+   "historic_rank": 4,
+   "current_rank": null,
+   "analyst_confirmed_spec": false,
+   "action": "added",
+   "n_family_particles_labelled": 193,
+   "evidence": {
+    "particles_listing": 42,
+    "first_listed": 0,
+    "complaints": [
+     "CRI.I.25-145",
+     "CRI.I.25-155",
+     "CRI.I.25-161",
+     "CRI.I.25-164",
+     "CRI.I.25-165"
+    ]
+   }
+  },
+  {
+   "workspace": "cri",
+   "family": "F1a",
+   "component": "CRI_SHIM",
+   "listed_in_family": true,
+   "support": 1.0,
+   "co_listing_share": 0.005,
+   "first_listed_share": 0.005,
+   "historic_rank": 10,
+   "current_rank": 5,
+   "analyst_confirmed_spec": true,
+   "action": "kept",
+   "n_family_particles_labelled": 193,
+   "evidence": {
+    "particles_listing": 1,
     "first_listed": 1,
     "complaints": [
-     "CRI.I.26-62",
-     "CRI.I.24-51",
-     "CRI.I.24-47",
-     "CRI.I.26-95",
-     "CRI.I.25-128"
+     "CRI.I.26-46"
     ]
    }
   },
@@ -1276,29 +1892,10 @@
    "co_listing_share": 0.0,
    "first_listed_share": 0.0,
    "historic_rank": null,
-   "current_rank": 1,
+   "current_rank": 4,
    "analyst_confirmed_spec": true,
    "action": "kept",
-   "n_family_particles_labelled": 56,
-   "evidence": {
-    "particles_listing": 0,
-    "first_listed": 0,
-    "complaints": []
-   }
-  },
-  {
-   "workspace": "cri",
-   "family": "F1a",
-   "component": "CRI_SHIM",
-   "listed_in_family": true,
-   "support": 0.0,
-   "co_listing_share": 0.0,
-   "first_listed_share": 0.0,
-   "historic_rank": null,
-   "current_rank": 3,
-   "analyst_confirmed_spec": true,
-   "action": "kept",
-   "n_family_particles_labelled": 56,
+   "n_family_particles_labelled": 193,
    "evidence": {
     "particles_listing": 0,
     "first_listed": 0,
@@ -1314,10 +1911,10 @@
    "co_listing_share": 0.0,
    "first_listed_share": 0.0,
    "historic_rank": null,
-   "current_rank": 4,
+   "current_rank": 6,
    "analyst_confirmed_spec": true,
    "action": "kept",
-   "n_family_particles_labelled": 56,
+   "n_family_particles_labelled": 193,
    "evidence": {
     "particles_listing": 0,
     "first_listed": 0,
@@ -1333,10 +1930,10 @@
    "co_listing_share": 0.0,
    "first_listed_share": 0.0,
    "historic_rank": null,
-   "current_rank": 5,
+   "current_rank": 7,
    "analyst_confirmed_spec": true,
    "action": "kept",
-   "n_family_particles_labelled": 56,
+   "n_family_particles_labelled": 193,
    "evidence": {
     "particles_listing": 0,
     "first_listed": 0,
@@ -1352,10 +1949,10 @@
    "co_listing_share": 0.0,
    "first_listed_share": 0.0,
    "historic_rank": null,
-   "current_rank": 6,
+   "current_rank": 8,
    "analyst_confirmed_spec": true,
    "action": "kept",
-   "n_family_particles_labelled": 56,
+   "n_family_particles_labelled": 193,
    "evidence": {
     "particles_listing": 0,
     "first_listed": 0,
@@ -1371,10 +1968,10 @@
    "co_listing_share": 0.0,
    "first_listed_share": 0.0,
    "historic_rank": null,
-   "current_rank": 8,
+   "current_rank": 9,
    "analyst_confirmed_spec": true,
    "action": "kept",
-   "n_family_particles_labelled": 56,
+   "n_family_particles_labelled": 193,
    "evidence": {
     "particles_listing": 0,
     "first_listed": 0,
@@ -1393,7 +1990,7 @@
    "current_rank": 10,
    "analyst_confirmed_spec": true,
    "action": "kept",
-   "n_family_particles_labelled": 56,
+   "n_family_particles_labelled": 193,
    "evidence": {
     "particles_listing": 0,
     "first_listed": 0,
@@ -1412,7 +2009,7 @@
    "current_rank": 11,
    "analyst_confirmed_spec": true,
    "action": "kept",
-   "n_family_particles_labelled": 56,
+   "n_family_particles_labelled": 193,
    "evidence": {
     "particles_listing": 0,
     "first_listed": 0,
@@ -1431,7 +2028,7 @@
    "current_rank": 12,
    "analyst_confirmed_spec": true,
    "action": "kept",
-   "n_family_particles_labelled": 56,
+   "n_family_particles_labelled": 193,
    "evidence": {
     "particles_listing": 0,
     "first_listed": 0,
@@ -1450,7 +2047,7 @@
    "current_rank": 13,
    "analyst_confirmed_spec": true,
    "action": "kept",
-   "n_family_particles_labelled": 56,
+   "n_family_particles_labelled": 193,
    "evidence": {
     "particles_listing": 0,
     "first_listed": 0,
@@ -1469,7 +2066,7 @@
    "current_rank": 15,
    "analyst_confirmed_spec": true,
    "action": "kept",
-   "n_family_particles_labelled": 56,
+   "n_family_particles_labelled": 193,
    "evidence": {
     "particles_listing": 0,
     "first_listed": 0,
@@ -1488,7 +2085,7 @@
    "current_rank": 14,
    "analyst_confirmed_spec": true,
    "action": "kept",
-   "n_family_particles_labelled": 56,
+   "n_family_particles_labelled": 193,
    "evidence": {
     "particles_listing": 0,
     "first_listed": 0,
@@ -1498,14 +2095,44 @@
  ],
  "flagged_rows": [
   {
-   "row_ref": "CRI.I.26-16|0Km CRI.I. 26-16 Particle In IC Stud (M&M) ....28.doc|1",
+   "row_ref": "CRI.I.25-192|0Km CRI.I. 25-192 Particle In Z Hole (M&M) ……24.fromdoc|1",
    "workspace": "cri",
    "flag": "label_chemistry_mismatch",
    "analyst_component": "NR_NUT",
    "expected_family": "F8a",
    "measured_family": "F1b",
-   "probability": 0.847,
-   "report_id": "CRI.I.26-16"
+   "probability": 0.928,
+   "report_id": "CRI.I.25-192"
+  },
+  {
+   "row_ref": "CRI.I.24-22|0Km CRI.I. 24-22 Particle in Body (SMLI) ....22.fromdoc|1",
+   "workspace": "cri",
+   "flag": "label_chemistry_mismatch",
+   "analyst_component": "CRI_INJECTOR_BODY",
+   "expected_family": "F1a",
+   "measured_family": "F8b",
+   "probability": 0.95,
+   "report_id": "CRI.I.24-22"
+  },
+  {
+   "row_ref": "CRI.I.24-22|0Km CRI.I. 24-22 Particle in Body (SMLI) ....22.fromdoc|2",
+   "workspace": "cri",
+   "flag": "label_chemistry_mismatch",
+   "analyst_component": "CRI_INJECTOR_BODY",
+   "expected_family": "F1a",
+   "measured_family": "F8b",
+   "probability": 0.95,
+   "report_id": "CRI.I.24-22"
+  },
+  {
+   "row_ref": "CRI.I.26-143|Field CRI.I. 26-143 Particle In Bar Filter (M&M) .....15.fro|1",
+   "workspace": "cri",
+   "flag": "label_chemistry_mismatch",
+   "analyst_component": "CRI_SHIM",
+   "expected_family": "F1a",
+   "measured_family": "F6a",
+   "probability": 0.95,
+   "report_id": "CRI.I.26-143"
   }
  ],
  "proposal": {
@@ -1519,6 +2146,95 @@
    "component_priors": {
     "MAGNET_COIL": 0.0,
     "BLADE_TERMINAL": 0.0
+   }
+  },
+  "F6a": {
+   "components": [
+    "CRI_SEALING_RING",
+    "BLADE_TERMINAL"
+   ],
+   "low_prior_components": [],
+   "component_priors": {
+    "CRI_SEALING_RING": 10.0,
+    "BLADE_TERMINAL": 0.0
+   },
+   "element_bands": {
+    "Cr": {
+     "min": 0.0,
+     "max": 2.545
+    },
+    "Fe": {
+     "min": 0.0,
+     "max": 47.255
+    },
+    "Si": {
+     "min": 0.0,
+     "max": 0.265
+    },
+    "Sn": {
+     "min": 0.0,
+     "max": 12.058
+    }
+   }
+  },
+  "F4": {
+   "components": [
+    "BACK_FLOW_TUBE",
+    "LOCKING_SLEEVE",
+    "MAGNET_HOUSING"
+   ],
+   "low_prior_components": [],
+   "component_priors": {
+    "BACK_FLOW_TUBE": 1.0,
+    "LOCKING_SLEEVE": 0.0,
+    "MAGNET_HOUSING": 0.0
+   },
+   "element_bands": {
+    "Cr": {
+     "min": 8.658,
+     "max": 21.341
+    },
+    "Fe": {
+     "min": 40.298,
+     "max": 83.78
+    },
+    "Mo": {
+     "min": 0.0,
+     "max": 0.721
+    },
+    "Ni": {
+     "min": 0.0,
+     "max": 46.094
+    },
+    "S": {
+     "min": 0.0,
+     "max": 0.457
+    }
+   }
+  },
+  "F3": {
+   "components": [
+    "NOZZLE_NEEDLE",
+    "VALVE_PISTON"
+   ],
+   "low_prior_components": [],
+   "component_priors": {
+    "NOZZLE_NEEDLE": 17.125,
+    "VALVE_PISTON": 13.125
+   },
+   "element_bands": {
+    "Fe": {
+     "min": 76.191,
+     "max": 92.304
+    },
+    "Mn": {
+     "min": 0.0,
+     "max": 0.631
+    },
+    "Ni": {
+     "min": 0.0,
+     "max": 0.508
+    }
    }
   },
   "F8a": {
@@ -1535,27 +2251,60 @@
    "element_bands": {
     "Cr": {
      "min": 0.0,
-     "max": 0.15
+     "max": 1.23
     },
     "Fe": {
      "min": 0.0,
-     "max": 46.005
+     "max": 49.117
     },
     "Mn": {
      "min": 0.0,
-     "max": 0.15
+     "max": 0.578
     }
    }
   },
   "F8b": {
-   "components": [],
+   "components": [
+    "CRI_INJECTOR_BODY"
+   ],
    "low_prior_components": [
     "IC_STUD",
     "NR_NUT"
    ],
    "component_priors": {
-    "IC_STUD": 0.0,
-    "NR_NUT": 0.0
+    "CRI_INJECTOR_BODY": 3.0,
+    "IC_STUD": 1.25,
+    "NR_NUT": 1.339
+   },
+   "element_bands": {
+    "Al": {
+     "min": 0.0,
+     "max": 0.974
+    },
+    "Cr": {
+     "min": 0.0,
+     "max": 1.036
+    },
+    "Fe": {
+     "min": 0.0,
+     "max": 94.021
+    },
+    "Mn": {
+     "min": 0.0,
+     "max": 3.481
+    },
+    "S": {
+     "min": 0.0,
+     "max": 0.15
+    },
+    "Si": {
+     "min": 0.0,
+     "max": 0.57
+    },
+    "Zn": {
+     "min": 1.266,
+     "max": 100.206
+    }
    }
   },
   "F2": {
@@ -1582,6 +2331,10 @@
     "Ni": {
      "min": 0.0,
      "max": 0.3
+    },
+    "Si": {
+     "min": 0.154,
+     "max": 0.79
     }
    }
   },
@@ -1596,25 +2349,53 @@
     "UFK_SPRING"
    ],
    "component_priors": {
-    "ARMATURE_SPRING": 0.0,
-    "NOZZLE_SPRING": 0.0,
-    "VALVE_SPRING": 0.0,
+    "ARMATURE_SPRING": 4.0,
+    "NOZZLE_SPRING": 2.5,
+    "VALVE_SPRING": 0.909,
     "DFK_SPRING": 0.0,
     "UFK_SPRING": 0.0
+   },
+   "element_bands": {
+    "Al": {
+     "min": 0.0,
+     "max": 0.613
+    },
+    "Cr": {
+     "min": 0.142,
+     "max": 0.908
+    },
+    "Mn": {
+     "min": 0.0,
+     "max": 0.884
+    }
    }
   },
   "F1b": {
    "components": [
+    "NOZZLE_BODY",
+    "MAGNET_NUT",
+    "NR_NUT",
+    "MAGNET_CORE",
+    "EDGE_FILTER",
     "GUIDE_BUSH"
    ],
    "low_prior_components": [
     "M_M_HPP_COMPONENT"
    ],
    "component_priors": {
+    "NOZZLE_BODY": 13.0,
+    "MAGNET_NUT": 12.33,
+    "NR_NUT": 6.205,
+    "MAGNET_CORE": 4.0,
+    "EDGE_FILTER": 3.08,
     "GUIDE_BUSH": 0.0,
     "M_M_HPP_COMPONENT": 0.0
    },
    "element_bands": {
+    "Fe": {
+     "min": 92.612,
+     "max": 99.63
+    },
     "S": {
      "min": 0.0,
      "max": 0.15
@@ -1623,11 +2404,12 @@
   },
   "F1a": {
    "components": [
-    "MAGNET_CORE",
     "CRI_INJECTOR_BODY",
     "IC_STUD",
-    "ARMATURE_SHIM",
+    "MAGNET_CORE",
+    "VSS",
     "CRI_SHIM",
+    "ARMATURE_SHIM",
     "DFK_SHIM",
     "DFK_SPRING",
     "DOWEL_PIN",
@@ -1641,11 +2423,12 @@
    ],
    "low_prior_components": [],
    "component_priors": {
-    "MAGNET_CORE": 45.0,
-    "CRI_INJECTOR_BODY": 10.0,
-    "IC_STUD": 6.625,
+    "CRI_INJECTOR_BODY": 121.75,
+    "IC_STUD": 91.693,
+    "MAGNET_CORE": 54.071,
+    "VSS": 19.773,
+    "CRI_SHIM": 1.0,
     "ARMATURE_SHIM": 0.0,
-    "CRI_SHIM": 0.0,
     "DFK_SHIM": 0.0,
     "DFK_SPRING": 0.0,
     "DOWEL_PIN": 0.0,
@@ -1656,9 +2439,15 @@
     "UFK_SPRING": 0.0,
     "VFK_SHIM": 0.0,
     "VALVE_NUT": 0.0
+   },
+   "element_bands": {
+    "Fe": {
+     "min": 78.894,
+     "max": 101.2
+    }
    }
   }
  },
- "n_particles": 338,
- "n_flagged_particles": 1
+ "n_particles": 982,
+ "n_flagged_particles": 4
 }

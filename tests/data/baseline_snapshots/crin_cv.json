@@ -1,7 +1,7 @@
 {
- "comp_first@1": 0.8462,
- "comp_hit@1": 0.8796,
- "comp_hit@3": 0.9231,
+ "comp_first@1": 0.8662,
+ "comp_hit@1": 0.9064,
+ "comp_hit@3": 0.9398,
  "family_acc": 0.896,
  "particles_component_labelled": 299,
  "particles_family_labelled": 423

@@ -357,7 +357,7 @@ def test_pooled_caveats_are_not_duplicated():
 
 
 # ---------------------------------------------------------------------------
-# Unsupervised novelty detection - needs no labels (P3, EDS_AUDIT.md §12)
+# Unsupervised novelty detection - needs no labels
 # ---------------------------------------------------------------------------
 
 

@@ -1,4 +1,4 @@
-# Spectral Lab - MaterialID Full-Stack Application Dependencies
+# DHATU BODH EDAX - Python dependencies
 # Python >= 3.10
 
 # --- Web Framework (Full-Stack Django Architecture) ---

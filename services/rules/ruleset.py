@@ -1,7 +1,7 @@
 """
 services/rules/ruleset.py
 =========================
-Rule-set service (design.md C.3 - C.6): resolve the active rule set of a
+Rule-set service: resolve the active rule set of a
 workspace, turn its sparse overrides into in-memory engine inputs, and save /
 reset / activate immutable versions.
 
@@ -30,11 +30,13 @@ from typing import Any, Dict, List, Optional, Tuple
 
 ROOT = Path(__file__).resolve().parents[2]
 WORKSPACE_DB = {"cri": "default", "crin": "crin"}
-SHIPPED_ENGINE = {"cri": "rule_engine", "crin": "combined"}
+# CRI default switched to the historic particle model with rule-engine fallback after the grouped-CV
+# comparison on the full CRI report set (docs/cri_engine_comparison.md): family acc 0.57 -> 0.78, hit@3 0.39 -> 0.81.
+SHIPPED_ENGINE = {"cri": "historic_model", "crin": "combined"}
 ENGINE_LABELS = {
     "cri": {
         "rule_engine": "Rule engine (material family bands + component fingerprints)",
-        "historic_model": "Historic CRI particle model (analyst reports)",
+        "historic_model": "Historic CRI particle model (analyst reports), rule engine when it abstains",
         "combined": "Rule-engine family with historic re-ranking of components",
     },
     "crin": {

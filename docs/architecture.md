@@ -1,89 +1,81 @@
-# DHATU BODH — System Architecture
+# DHATU BODH EDAX - Architecture
 
-## 1. Overview
-**DHATU BODH** is an enterprise-grade Energy-Dispersive X-ray Spectroscopy (EDS) microanalysis and material identification application. It deterministically classifies unknown microscopic debris, particles, and alloy specimens into standardized material families (e.g. Bearing Steels, Austenitic Stainless Steels, Tool Steels, Bronzes) and performs empirical component-level matching against statistical fingerprints.
-
-The application follows the **ASTM E1508** (Standard Guide for Quantitative Analysis by Energy-Dispersive Spectroscopy) and **ISO 22309** (Quantitative analysis using energy dispersive spectrometry) specifications.
-
----
-
-## 2. High-Level Architecture
+## Request flow
 
 ```
-+-----------------------------------------------------------------------------------+
-|                                DHATU BODH Web UI                                  |
-|   (Django Server-Rendered Templates + Tailwind CSS + Vanilla JS Controller Core)  |
-|                                                                                   |
-|  [ Dashboard ]   [ Analyze EDS ]   [ Knowledge Base ]   [ History ]  [ Settings ] |
-+-----------------------------------------------------------------------------------+
-                                         |
-                                         | JSON API & Form POST
-                                         v
-+-----------------------------------------------------------------------------------+
-|                               Django Web Application                              |
-|                                                                                   |
-|   apps/analyzer/    apps/knowledge/    apps/history/    apps/users/   apps/feedback |
-|     views.py          views.py           views.py         views.py      views.py  |
-+-----------------------------------------------------------------------------------+
-         |                        |                          |
-         v                        v                          v
-+------------------+    +-------------------+    +----------------------------------+
-| Ingestion Layer  |    | Prediction Engine |    | Persistence Layer                |
-| (services/eds/)  |    | (services/        |    | (SQLite / spectral_lab.db)       |
-|                  |    |  prediction/)     |    |                                  |
-|  - PyMuPDF PDF   |    |                   |    |  - AnalysisHistory               |
-|    geometry      |    |  - Pooled Particle|    |  - PredictionFeedback            |
-|  - CSV/JSON/TXT  |    |  - Decision Logic |    |  - AuditLog                      |
-|    parsers       |    |  - History Logger |    |  - RatioGate                     |
-+------------------+    +-------------------+    |  - AlloyPreset                   |
-                                  |              |  - UserAccount                   |
-                                  v              +----------------------------------+
-+-----------------------------------------------------------------------------------+
-|                         Core Deterministic Rule Engine                            |
-|                                (rule_engine/)                                     |
-|                                                                                   |
-|  1. normalize.py          : Metal-basis renormalization (excluding C, O, N, etc.) |
-|  2. scoring.py            : Specification bands & deterministic ratio gates       |
-|  3. component_scoring.py  : Standardized distance z = |x - median| / IQR           |
-|  4. conflict_detector.py  : Declared material metadata vs measured chemistry      |
-|  5. knowledge/            : Empirical fingerprints (48 components, 171 spectra)   |
-+-----------------------------------------------------------------------------------+
+Browser (templates/ + static/js)
+   |  upload report / JSON spectra
+   v
+apps/analyzer (CRI)              apps/crin (CRIN)
+/api/extract, /api/analyze       /api/crin/extract, /api/crin/analyze
+   |                                  |
+   +--> services/eds  ----------------+   extract spectra, group them by analyst particle
+   |                                  |
+   v                                  v
+services/prediction/engine.py    services/crin/engine.py
+ run_prediction()                 run_crin_prediction()
+   |  rule set: services/rules       |  rule set: services/rules
+   v                                  v
+rule_engine/ (CRI)               crin_engine/ (CRIN)
+ scoring.py  family score         scoring.py  per-spectrum family score
+ component_scoring.py             particle.py historic particle model
+ historic_particle.py historic particle model
+   |                                  |
+   +--> indirect_engine/  (cleaning-area indirect source, both workspaces)
+   +--> isp/              (internal-source prediction, CRI)
+   v                                  v
+spectral_lab.db                  crin_lab.db          (config/db_router.py routes the crin app)
 ```
 
----
+## Packages
 
-## 3. Django App Topology
-
-The codebase is organized into focused, single-responsibility Django apps:
-
-| App Directory | Responsibilities | Key Endpoints |
+| Package | Owns | Used by |
 |---|---|---|
-| `apps/analyzer/` | Particle ingestion, manual wt% input, multi-spectrum pooling, execution of prediction pipeline. | `GET /`, `GET /analyzer/`, `POST /api/analyze`, `GET /api/components` |
-| `apps/knowledge/` | Specification taxonomy, nominal elemental bands, stoichiometric ratio gate calibration. | `GET /knowledge/`, `GET /gates/<fid>/`, `GET /api/families`, `PUT /api/gates/<fid>` |
-| `apps/history/` | Traceability audit trail, past analysis session records, export handlers. | `GET /history/`, `GET /api/history`, `GET/POST /api/audit-logs` |
-| `apps/feedback/` | Analyst verification feedback loop, confirmation/correction capture. | `GET /api/feedback`, `POST /api/feedback` |
-| `apps/users/` | Laboratory personnel registry, access permissions, system calibration settings. | `GET /settings/`, `GET/POST /api/users` |
-| `apps/reports/` | ISO/IEC 17025 certificate generation and printable summaries. | `GET /reports/`, `GET/POST /api/reports` |
+| `config/` | Settings, root URLs, WSGI/ASGI, `CRINDatabaseRouter` | Django |
+| `apps/analyzer/` | CRI pages, extract/analyze/predict APIs, `init_db` and `run_historic_batch` commands | browser, API |
+| `apps/crin/` | CRIN pages and API, CRIN history and audit models (migrations `0001`-`0002`) | browser, API |
+| `apps/rules/` | Versioned rule sets (`CRIRuleSet`, migration `0001`), schema validator, settings pages | browser, API |
+| `apps/history`, `knowledge`, `reports`, `users`, `feedback` | CRI pages and APIs over the tables created by `database.init_db()` | browser, API |
+| `services/eds/` | Report ingestion: `extractor.py` (entry point), PDF table extraction (`eds_extractor`, `eds_geometry`, `eds_pipeline`), Word conversion (`docx_to_pdf`), analyst-report parsers, `report_sites.py` particle grouping | views, `training/` |
+| `services/prediction/` | CRI orchestration: rule engine, historic model, per-particle results, history row | `apps/analyzer` |
+| `services/crin/` | CRIN orchestration: per-spectrum rule engine, per-particle historic model | `apps/crin` |
+| `services/rules/` | Resolves the active rule set and turns it into engine parameters | both engines |
+| `rule_engine/` | CRI family scoring, component fingerprints, CRI historic particle model, label vocabulary; `knowledge/` data files | `services/prediction` |
+| `crin_engine/` | CRIN family scoring, historic particle model, label vocabulary; `knowledge/` data files | `services/crin` |
+| `indirect_engine/` | Indirect source prediction from `data/Cleaning area.xlsx` (cached as `knowledge/cleaning_area_reference.json`) | both workspaces |
+| `isp/` | Internal-source prediction; reads `data_prep/out/` | `/api/v2/predict`, CRI analysis |
+| `database.py` | Raw SQLite access to the unmanaged CRI tables; follows `settings.DATABASES['default']` | CRI apps |
+| `training/` | Offline: dataset builders, model training, cross-validation, rule validation, batch workbook | developers; `run_historic_batch` command |
+| `data_prep/`, `validation/` | Offline data preparation and leave-one-out validation; their result files are read at runtime | developers, `isp`, `/api/validate` |
 
----
+## Databases
 
-## 4. Service and Computation Layer
+- `spectral_lab.db` (alias `default`): CRI. Its analysis, audit, user, gate and preset tables
+  are unmanaged and created by `database.init_db()`; Django manages `cri_rule_sets` and the
+  framework tables.
+- `crin_lab.db` (alias `crin`): CRIN history, audit log and `crin_rule_sets`
+  (`python manage.py migrate --database=crin`).
 
-### `services/eds/extractor.py`
-Ingests diverse spectrometer file outputs. For PDF documents (e.g. Oxford Instruments AZtec or Thermo Phenom), it uses `backend/ingestion/eds_geometry.py` and PyMuPDF bounding-box geometry extraction to parse tabular element wt% results without OCR errors. It also provides clean parsers for CSV, TXT, JSON, and Excel data files.
+## Prediction engines
 
-### `services/prediction/engine.py`
-Orchestrates prediction:
-1. Validates and aggregates multiple spectra for a single particle if pooling is enabled.
-2. Invokes `rule_engine.scoring.predict_particle` or `predict_spectrum`.
-3. Runs `rule_engine.component_scoring.rank_components` to identify the best component fit.
-4. Detects conflicts with any declared metadata via `rule_engine.conflict_detector`.
-5. Persists the analysis session into `AnalysisHistory` in `spectral_lab.db`.
+Both workspaces default to the historic particle model with the rule engine as fallback.
+The particle model is fitted on analyst-labelled particles from historic EDS reports
+(one prototype per particle, kernel density per material class, location prior, historic
+component priors re-ranked by composition). When it abstains, the rule-engine result is
+the headline; the rule-engine answer is always returned under `ruleEngine`. The engine
+and its thresholds can be changed per workspace in the rule settings (`rule_engine`,
+`historic_model`, `combined`); rule sets are applied in memory and never edit the
+knowledge files.
 
----
+Uploaded Word reports are grouped by the analyst's particle sites
+(`services/eds/report_sites.py`); each particle is predicted separately and the particle
+with the most spectra is the headline result.
 
-## 5. Security & Isolation
+## Security
 
-1. **No External Cloud Dependency**: All prediction calculations, fingerprint distances, and PDF extractions execute strictly on-premise inside the local Python runtime.
-2. **CSRF Protection**: All mutating endpoints (`POST`, `PUT`, `DELETE`) require Django CSRF verification or standard token headers.
-3. **Auditability**: Every modification to ratio gates or user roles writes an immutable audit record to `AuditLog`.
+- All computation runs locally; no external services are called.
+- Only the rule settings API (`apps/rules`) enforces the Django CSRF token. The other JSON
+  APIs (analyze, extract, history, knowledge, gates, users, feedback, reports) are
+  `csrf_exempt`, and the application has no login on `main`. Run it only on a trusted
+  network; the `security/bosch-sso` branch adds single sign-on and access control.
+- Ratio-gate, rule-set and knowledge edits write an audit record.

@@ -1,7 +1,7 @@
 """
 apps/rules/models.py
 ====================
-Versioned, immutable prediction rule sets (design.md C.1).
+Versioned, immutable prediction rule sets.
 
 ``AbstractPredictionRuleSet`` holds the columns; each workspace has its own
 concrete table in its own database:

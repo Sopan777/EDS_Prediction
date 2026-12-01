@@ -33,8 +33,8 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 try:
-    from backend.ingestion.eds_geometry import available as geometry_available  # noqa: E402
-    from backend.ingestion.eds_geometry import extract_tables  # noqa: E402
+    from services.eds.eds_geometry import available as geometry_available  # noqa: E402
+    from services.eds.eds_geometry import extract_tables  # noqa: E402
 except ImportError:
     from eds_geometry import available as geometry_available  # noqa: E402
     from eds_geometry import extract_tables  # noqa: E402

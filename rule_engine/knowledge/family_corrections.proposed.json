@@ -1,13 +1,7 @@
 {
  "workspace": "cri",
- "generated_at": "2026-11-20 15:27:42",
- "status": "APPROVED (tiers, ordering, priors only; element_bands excluded) - not applied; run --apply",
- "approved": {
-  "scope": "tiers_ordering_priors",
-  "element_bands": false,
-  "approved_by": "user",
-  "task": "8.5"
- },
+ "generated_at": "2026-12-01 23:14:48",
+ "status": "PROPOSED - not applied; review, then run --apply",
  "families": {
   "F7": {
    "components": [
@@ -19,6 +13,95 @@
    "component_priors": {
     "MAGNET_COIL": 0.0,
     "BLADE_TERMINAL": 0.0
+   }
+  },
+  "F6a": {
+   "components": [
+    "CRI_SEALING_RING",
+    "BLADE_TERMINAL"
+   ],
+   "low_prior_components": [],
+   "component_priors": {
+    "CRI_SEALING_RING": 10.0,
+    "BLADE_TERMINAL": 0.0
+   },
+   "element_bands": {
+    "Cr": {
+     "min": 0.0,
+     "max": 2.545
+    },
+    "Fe": {
+     "min": 0.0,
+     "max": 47.255
+    },
+    "Si": {
+     "min": 0.0,
+     "max": 0.265
+    },
+    "Sn": {
+     "min": 0.0,
+     "max": 12.058
+    }
+   }
+  },
+  "F4": {
+   "components": [
+    "BACK_FLOW_TUBE",
+    "LOCKING_SLEEVE",
+    "MAGNET_HOUSING"
+   ],
+   "low_prior_components": [],
+   "component_priors": {
+    "BACK_FLOW_TUBE": 1.0,
+    "LOCKING_SLEEVE": 0.0,
+    "MAGNET_HOUSING": 0.0
+   },
+   "element_bands": {
+    "Cr": {
+     "min": 8.658,
+     "max": 21.341
+    },
+    "Fe": {
+     "min": 40.298,
+     "max": 83.78
+    },
+    "Mo": {
+     "min": 0.0,
+     "max": 0.721
+    },
+    "Ni": {
+     "min": 0.0,
+     "max": 46.094
+    },
+    "S": {
+     "min": 0.0,
+     "max": 0.457
+    }
+   }
+  },
+  "F3": {
+   "components": [
+    "NOZZLE_NEEDLE",
+    "VALVE_PISTON"
+   ],
+   "low_prior_components": [],
+   "component_priors": {
+    "NOZZLE_NEEDLE": 17.125,
+    "VALVE_PISTON": 13.125
+   },
+   "element_bands": {
+    "Fe": {
+     "min": 76.191,
+     "max": 92.304
+    },
+    "Mn": {
+     "min": 0.0,
+     "max": 0.631
+    },
+    "Ni": {
+     "min": 0.0,
+     "max": 0.508
+    }
    }
   },
   "F8a": {
@@ -35,27 +118,60 @@
    "element_bands": {
     "Cr": {
      "min": 0.0,
-     "max": 0.15
+     "max": 1.23
     },
     "Fe": {
      "min": 0.0,
-     "max": 46.005
+     "max": 49.117
     },
     "Mn": {
      "min": 0.0,
-     "max": 0.15
+     "max": 0.578
     }
    }
   },
   "F8b": {
-   "components": [],
+   "components": [
+    "CRI_INJECTOR_BODY"
+   ],
    "low_prior_components": [
     "IC_STUD",
     "NR_NUT"
    ],
    "component_priors": {
-    "IC_STUD": 0.0,
-    "NR_NUT": 0.0
+    "CRI_INJECTOR_BODY": 3.0,
+    "IC_STUD": 1.25,
+    "NR_NUT": 1.339
+   },
+   "element_bands": {
+    "Al": {
+     "min": 0.0,
+     "max": 0.974
+    },
+    "Cr": {
+     "min": 0.0,
+     "max": 1.036
+    },
+    "Fe": {
+     "min": 0.0,
+     "max": 94.021
+    },
+    "Mn": {
+     "min": 0.0,
+     "max": 3.481
+    },
+    "S": {
+     "min": 0.0,
+     "max": 0.15
+    },
+    "Si": {
+     "min": 0.0,
+     "max": 0.57
+    },
+    "Zn": {
+     "min": 1.266,
+     "max": 100.206
+    }
    }
   },
   "F2": {
@@ -82,6 +198,10 @@
     "Ni": {
      "min": 0.0,
      "max": 0.3
+    },
+    "Si": {
+     "min": 0.154,
+     "max": 0.79
     }
    }
   },
@@ -96,25 +216,53 @@
     "UFK_SPRING"
    ],
    "component_priors": {
-    "ARMATURE_SPRING": 0.0,
-    "NOZZLE_SPRING": 0.0,
-    "VALVE_SPRING": 0.0,
+    "ARMATURE_SPRING": 4.0,
+    "NOZZLE_SPRING": 2.5,
+    "VALVE_SPRING": 0.909,
     "DFK_SPRING": 0.0,
     "UFK_SPRING": 0.0
+   },
+   "element_bands": {
+    "Al": {
+     "min": 0.0,
+     "max": 0.613
+    },
+    "Cr": {
+     "min": 0.142,
+     "max": 0.908
+    },
+    "Mn": {
+     "min": 0.0,
+     "max": 0.884
+    }
    }
   },
   "F1b": {
    "components": [
+    "NOZZLE_BODY",
+    "MAGNET_NUT",
+    "NR_NUT",
+    "MAGNET_CORE",
+    "EDGE_FILTER",
     "GUIDE_BUSH"
    ],
    "low_prior_components": [
     "M_M_HPP_COMPONENT"
    ],
    "component_priors": {
+    "NOZZLE_BODY": 13.0,
+    "MAGNET_NUT": 12.33,
+    "NR_NUT": 6.205,
+    "MAGNET_CORE": 4.0,
+    "EDGE_FILTER": 3.08,
     "GUIDE_BUSH": 0.0,
     "M_M_HPP_COMPONENT": 0.0
    },
    "element_bands": {
+    "Fe": {
+     "min": 92.612,
+     "max": 99.63
+    },
     "S": {
      "min": 0.0,
      "max": 0.15
@@ -123,11 +271,12 @@
   },
   "F1a": {
    "components": [
-    "MAGNET_CORE",
     "CRI_INJECTOR_BODY",
     "IC_STUD",
-    "ARMATURE_SHIM",
+    "MAGNET_CORE",
+    "VSS",
     "CRI_SHIM",
+    "ARMATURE_SHIM",
     "DFK_SHIM",
     "DFK_SPRING",
     "DOWEL_PIN",
@@ -141,11 +290,12 @@
    ],
    "low_prior_components": [],
    "component_priors": {
-    "MAGNET_CORE": 45.0,
-    "CRI_INJECTOR_BODY": 10.0,
-    "IC_STUD": 6.625,
+    "CRI_INJECTOR_BODY": 121.75,
+    "IC_STUD": 91.693,
+    "MAGNET_CORE": 54.071,
+    "VSS": 19.773,
+    "CRI_SHIM": 1.0,
     "ARMATURE_SHIM": 0.0,
-    "CRI_SHIM": 0.0,
     "DFK_SHIM": 0.0,
     "DFK_SPRING": 0.0,
     "DOWEL_PIN": 0.0,
@@ -156,6 +306,12 @@
     "UFK_SPRING": 0.0,
     "VFK_SHIM": 0.0,
     "VALVE_NUT": 0.0
+   },
+   "element_bands": {
+    "Fe": {
+     "min": 78.894,
+     "max": 101.2
+    }
    }
   }
  }

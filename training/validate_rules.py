@@ -2,12 +2,12 @@
 training/validate_rules.py
 ==========================
 Validate the family and family x component rules against the analysts'
-historic labels (design.md area E, requirements 2.10 - 2.13).
+historic labels.
 
     python training/validate_rules.py --workspace both
     python training/validate_rules.py --workspace crin --extra-labels data/primary/CRIN_Spectra_Consolidation.csv
     python training/validate_rules.py --workspace crin --write-proposal
-    python training/validate_rules.py --workspace crin --apply          # only after review (task 8.5)
+    python training/validate_rules.py --workspace crin --apply          # only after review
 
 Per family (E.2): support, precision, recall (complaint-grouped CV
 predictions), hit_rate (share of particles inside every required band),
@@ -430,7 +430,7 @@ def merge_proposal(doc: Dict[str, Any], proposal: Dict[str, Any], names: Optiona
     """Merge one approved proposal into a knowledge document (pure; returns a new doc and the families touched).
 
     Applies tiers, order and priors. ``element_bands`` are applied only when the
-    proposal's ``approved.element_bands`` is true (task 8.5: they are not).
+    proposal's ``approved.element_bands`` is true.
     ``names`` maps component ids to the names the document lists (CRI uses
     display names; CRIN uses ids). Components are never deleted: ``components``
     is the supported tier in order followed by the low-prior tier.

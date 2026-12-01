@@ -34,7 +34,7 @@ urlpatterns = [
     path('components/<str:cid>', CRINComponentsAPIView.as_view(), name='api_crin_components_detail'),
     path('feedback', CRINFeedbackAPIView.as_view(), name='api_crin_feedback'),
     path('health', crin_health_api, name='api_crin_health'),
-    # Rule settings (design C.7); CSRF enforced
+    # Rule settings; CSRF enforced
     path('batch-report/latest', batch_report_latest, name='api_crin_batch_report_latest'),
     path('rules/settings', _rules('settings'), name='api_crin_rules_settings'),
     path('rules/settings/validate', _rules('validate'), name='api_crin_rules_settings_validate'),

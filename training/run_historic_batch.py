@@ -2,22 +2,23 @@
 training/run_historic_batch.py
 ==============================
 Batch-test the historic analyst reports and export the results to Excel
-(design.md area F, requirement 2.14).
+.
 
     python training/run_historic_batch.py --workspace both --folds 5
     python manage.py run_historic_batch
 
 Every labelled particle is predicted by a model that has not seen its
 complaint (complaint-grouped k-fold, ``training.historic_metrics.fold_of``).
-FTIR reports are excluded by the dataset builders and re-checked here.
+Only EDS reports are used: the dataset builders skip other report types and this is re-checked here.
 Writes ``outputs/historic_batch_<YYYYmmdd_HHMM>.xlsx`` and a copy named
 ``outputs/historic_batch_latest.xlsx`` with the sheets Summary, Particles,
 Family_Metrics, Component_Metrics, Rule_Validation, Confusion,
 Excluded_Flagged.
 
 --ruleset FILE applies a CRIN rule set (sparse overrides JSON) to the CRIN
-particle predictions; CRI always reports the shipped rule engine (the engine
-comparison lives in data/historic/cri_validation.json).
+particle predictions. CRI reports the shipped default engine (historic particle
+model with rule-engine fallback, fitted per fold); the full engine comparison
+lives in data/historic/cri_validation.json.
 """
 from __future__ import annotations
 
@@ -40,7 +41,7 @@ from training.historic_metrics import fold_of, score_records  # noqa: E402
 OUT = ROOT / "outputs"
 HIST = ROOT / "data" / "historic"
 SHEETS = ["Summary", "Particles", "Family_Metrics", "Component_Metrics", "Rule_Validation", "Confusion", "Excluded_Flagged"]
-_FTIR = re.compile(r"FTIR|FT-IR", re.I)
+from training.cri_row_cleaner import NON_EDS_REPORT as _NON_EDS  # noqa: E402
 PARTICLE_COLS = ["workspace", "complaint_id", "fold", "site_key", "source_file", "location", "n_spectra", "analyst_chemistry",
                  "analyst_family", "analyst_components", "predicted_decision", "predicted_family", "predicted_confidence",
                  "predicted_top1", "predicted_top2", "predicted_top3", "family_correct", "hit@1", "hit@3", "first@1", "flag"]
@@ -90,21 +91,43 @@ def crin_records(folds: int, params=None) -> List[dict]:
     return recs
 
 
-def cri_records(folds: int) -> List[dict]:
+CRI_ENGINE_LABEL = {
+    "rule_engine": "rule_engine",
+    "historic_model": "historic_model (historic particle model + rule-engine fallback)",
+}
+
+
+def cri_records(folds: int, engine: str = "historic_model") -> List[dict]:
+    """CRI particle predictions under complaint-grouped CV.
+
+    ``historic_model`` (the shipped default) fits the CRI particle model on the other folds and
+    uses the rule-engine result when the model abstains; ``rule_engine`` needs no training.
+    """
+    from training.cri_engine_compare import _fit, _historic_pred
     from training.evaluate_cri_historic import load, rule_engine_particle
 
     sites, spectra = load(include_holdout=False)
+    models = {}
+    if engine == "historic_model":
+        for fold in range(folds):
+            models[fold] = _fit(sites, spectra, [k for k, s in sites.items() if fold_of(s["report_id"], folds) != fold])
     recs = []
     for k, s in sites.items():
         sp = spectra.get(k)
         if not sp:
             continue
+        fold = fold_of(s["report_id"], folds)
         p = rule_engine_particle(sp, s.get("location", ""))
+        fam, comps, decision, conf = p["family"], p["components"], p["decision"], p["compatibility"]
+        if engine == "historic_model":
+            h_fam, h_comps, res = _historic_pred(models[fold], sp, s)
+            if not (h_fam in ("ABSTAIN", "") and p["family"] != "ABSTAIN"):
+                fam, comps, decision, conf = h_fam, h_comps, res["decision"], res["confidence"]
         tf, tc = _truth(s)
         recs.append({
-            "workspace": "cri", "site": s, "key": k, "fold": fold_of(s["report_id"], folds), "truth_family": tf,
-            "truth_components": tc, "pred_family": p["family"], "pred_components": p["components"],
-            "decision": p["decision"], "confidence": p["compatibility"],
+            "workspace": "cri", "site": s, "key": k, "fold": fold, "truth_family": tf,
+            "truth_components": tc, "pred_family": fam, "pred_components": comps,
+            "decision": decision, "confidence": conf,
         })
     return recs
 
@@ -118,7 +141,7 @@ def _particle_row(r: dict, flagged: Dict[str, str]) -> List[Any]:
     f1 = (pc[0] == tcs[0]) if (tcs and pc) else (False if tcs else None)
     flag = flagged.get(r["key"], "")
     if re.search(r"CRI\s*\.\s*I", s.get("file", "")) and r["workspace"] == "crin" and not re.search(r"CRIN", s.get("file", ""), re.I):
-        flag = (flag + "; " if flag else "") + "R-4: CRI report filed in the CRIN corpus"
+        flag = (flag + "; " if flag else "") + "CRI report filed in the CRIN corpus"
     return [r["workspace"], s["report_id"], r["fold"], r["key"], s.get("file", ""), s.get("location", ""), int(s.get("n_spectra") or 0),
             s.get("chemistry_raw", ""), truth, "|".join(tcs), r["decision"], r["pred_family"], round(float(r["confidence"] or 0), 4),
             *(pc[i] if len(pc) > i else "" for i in range(3)), ok, h1, h3, f1, flag]
@@ -134,10 +157,10 @@ def build_workbook(workspaces: List[str], folds: int, out_dir: Path, params=None
         all_recs["crin"] = crin_records(folds, params)
     if "cri" in workspaces:
         all_recs["cri"] = cri_records(folds)
-    for ws_name, recs in all_recs.items():  # FTIR re-check (Property 12)
-        bad = [r for r in recs if _FTIR.search(r["site"].get("file", ""))]
+    for ws_name, recs in all_recs.items():  # only EDS reports
+        bad = [r for r in recs if _NON_EDS.search(r["site"].get("file", ""))]
         if bad:
-            raise RuntimeError(f"FTIR report(s) reached the batch input: {[r['site']['file'] for r in bad][:3]}")
+            raise RuntimeError(f"non-EDS report(s) reached the batch input: {[r['site']['file'] for r in bad][:3]}")
 
     rv = {}
     for ws_name in workspaces:
@@ -182,7 +205,7 @@ def build_workbook(workspaces: List[str], folds: int, out_dir: Path, params=None
             status = cri_val.get("status", "partial")
             missing = f"{len((cri_val.get('missing_inputs') or {}).get('raw_reports', []))} complaints without raw CRI report"
         summary_rows.append([
-            ws_name, now, "combined (historic particle model + rule-engine fallback)" if ws_name == "crin" else "rule_engine",
+            ws_name, now, "combined (historic particle model + rule-engine fallback)" if ws_name == "crin" else CRI_ENGINE_LABEL["historic_model"],
             "version 0 (shipped defaults)" if params is None else "custom rule set", folds, len(recs), n_ft,
             res["particles_component_labelled"], res["family_acc"], res["family_abstain_rate"], res["comp_hit@1"],
             res["comp_hit@3"], res["comp_first@1"],
@@ -219,8 +242,8 @@ def build_workbook(workspaces: List[str], folds: int, out_dir: Path, params=None
         log_path = HIST / ("build_log.json" if ws_name == "crin" else "cri_build_log.json")
         if log_path.exists():
             log = json.loads(log_path.read_text(encoding="utf-8"))
-            for f in log.get("ftir_skipped", []):
-                ex_rows.append([ws_name, f, f, "excluded:ftir", "FTIR report (never evaluated)", ""])
+            for f in log.get("non_eds_skipped", []):
+                ex_rows.append([ws_name, f, f, "excluded:non_eds_report", "not an EDS report (never evaluated)", ""])
             for key in ("no_spectra", "errors"):
                 for item in log.get(key, []):
                     ex_rows.append([ws_name, item if isinstance(item, str) else item[0], item if isinstance(item, str) else item[0],
@@ -235,7 +258,7 @@ def build_workbook(workspaces: List[str], folds: int, out_dir: Path, params=None
                             f"p={f['probability']}"])
         for r in recs:
             if r["site"].get("file") and re.search(r"CRI\s*\.\s*I", r["site"]["file"]) and ws_name == "crin" and not re.search(r"CRIN", r["site"]["file"], re.I):
-                ex_rows.append([ws_name, r["site"]["file"], r["key"], "flag:R-4", "CRI complaint filed under a CRIN.I.* id in the CRIN corpus", ""])
+                ex_rows.append([ws_name, r["site"]["file"], r["key"], "flag:cri_report_in_crin_corpus", "CRI complaint filed under a CRIN.I.* id in the CRIN corpus", ""])
     # rule validation sheet
     rule_rows = []
     for ws_name in workspaces:

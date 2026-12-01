@@ -1,7 +1,7 @@
 /**
  * static/js/rules_settings.js
  * ===========================
- * Prediction rule settings page (templates/rules/settings.html, design C.8).
+ * Prediction rule settings page (templates/rules/settings.html).
  *
  * The page edits a full copy of the effective settings and sends only the
  * differences from the shipped defaults (a sparse override document) to the

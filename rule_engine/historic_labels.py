@@ -64,12 +64,30 @@ COMPONENT_PATTERNS: List[Tuple[str, str, bool]] = [
     (r"valve\s*piston", "VALVE_PISTON", False),
     (r"valve\s*spring", "VALVE_SPRING", False),
     (r"blade\s*terminal", "BLADE_TERMINAL", False),
-    (r"seal\w*\s*ring", "SEALING_RING", False),
+    (r"seal\w*\s*ring", "CRI_SEALING_RING", False),
     (r"inj\w*\.?\s*body|injector\b(?!\s*(no|number))", "CRI_INJECTOR_BODY", False),
     (r"\bnhb\b|nozzle\s*holder\s*body", "CRI_INJECTOR_BODY", True),
     (r"^\s*body\s*$", "CRI_INJECTOR_BODY", True),
     (r"\bshim\b", "CRI_SHIM", False),
+    # Historic-only component ids: analysts name these parts but the CRI
+    # reference workbook has no fingerprint for them, so only the historic
+    # model can suggest them (they are in HISTORIC_ONLY_COMPONENTS).
+    (r"inlet\s*connector", "IC_STUD", False),
+    (r"nozzle\s*body", "NOZZLE_BODY", False),
+    (r"nozzle\s*needle|^\s*needle\s*$", "NOZZLE_NEEDLE", False),
+    (r"nozzle\s*nut", "NOZZLE_NUT", False),
+    (r"magnet\s*nut", "MAGNET_NUT", False),
+    (r"dgv\s*bush\w*|^\s*bush\w*\s*$", "DGV_BUSHING", False),
+    (r"valve\s*ball", "VALVE_BALL", False),
+    (r"\bvss\b", "VSS", False),
+    (r"retaining\s*screw|straining\s*screw", "RETAINING_SCREW", False),
+    (r"bar\s*filter(\s*core)?|edge\s*filter|filter\s*rod|^\s*filter\s*$", "EDGE_FILTER", False),
+    (r"fixing\s*pin", "FIXING_PIN", False),
+    (r"copper\s*(washer|shim)", "CRI_SEALING_RING", False),
 ]
+HISTORIC_ONLY_COMPONENTS = {"NOZZLE_BODY", "NOZZLE_NEEDLE", "NOZZLE_NUT", "MAGNET_NUT", "DGV_BUSHING", "VALVE_BALL",
+                            "VSS", "RETAINING_SCREW", "EDGE_FILTER", "FIXING_PIN"}
+NO_INJECTOR_SOURCE = "NO_INJECTOR_SOURCE"
 _COMPILED = [(re.compile(p, re.I), cid, unc) for p, cid, unc in COMPONENT_PATTERNS]
 
 _SPLIT = re.compile(r"[,;/&+\n]|\band\b|\s-\s|\.\s", re.I)
@@ -119,14 +137,17 @@ def parse_cri_component_sources(text: Optional[str]) -> Dict[str, List[str]]:
 # ---------------------------------------------------------------------------
 CHEMISTRY_RULES: List[Tuple[str, str]] = [
     # non-injector / non-metallic material first
-    (r"non\s*-?\s*metal|polymer|rubber|plastic|fibre|fiber|organic|carbon\s*base\s*non", "EXTERNAL"),
+    (r"non\s*-?\s*metal|polymer|rubber|plastic|fibre|fiber|organic|carbon\s*base\s*non|dirt|dust|deposit|calcium|oxides?\b|nickel\s*plat|metal\s*matrix", "EXTERNAL"),
+    # "Carbon base" (threads, flakes, filter-paper lint) is an organic carbon particle, not carbon
+    # steel; the CRIN mapping already reads it this way and the spectra are C/O with no metal.
+    (r"car?b?on\s*base(?![^,;]*steel)", "EXTERNAL"),
     (r"refractor|silica|alumina|al\s*oxide|oxide\s*of\s*al|ceramic|hexaferrite|sm\s*-?\s*co", "EXTERNAL"),
     (r"alumin|\bal\s*-?\s*si\b|\bal\s*alloy|\bal\s*base", "EXTERNAL"),
     # coatings
     (r"zn\s*-?\s*p\b|znp|zinc\s*phosph|zinc\s*-\s*mn|zn\s*-\s*mn", "F8b"),
     (r"\bzn\b|zinc", "F8a"),
     # Cu, Ni, Au
-    (r"cu\s*-?\s*sn|bronze|copper|\bcu\b", "F6a"),
+    (r"cu\s*-?\s*sn|bronze|brass|copper|\bcu\b", "F6a"),
     (r"\bni\s*base|nickel\s*base", "F5"),
     (r"\bau\b|gold", "F7"),
     # steels
@@ -135,11 +156,15 @@ CHEMISTRY_RULES: List[Tuple[str, str]] = [
     (r"100\s*cr\s*6|bearing\s*steel|sl\s*2\s*b\s*1\b", "F2"),
     (r"spring\s*steel|si\s*-?\s*cr|cr\s*-?\s*si|vd\s*si\s*cr", "F1c"),
     (r"1\.[1-9]\s*mn|etg\s*-?\s*100|resulph", "F1b"),
-    (r"leaded|plain\s*c|plain\s*carbon|palin\s*carbon|carbon\s*base|carbon\s*steel|iron|\bfe\b", "F1a"),
+    (r"cr\W*mn|cr\W*si\W*mn|20\s*mn\s*cr|low\s*alloy", "CRMN"),
+    (r"sl\s*48", "F1b"),
+    (r"leaded|plain\s*c|plain\s*carbon|palin\s*carbon|carbon\s*(base\s*)?steel|iron|\bfe\b", "F1a"),
 ]
 _CHEM = [(re.compile(p, re.I), fam) for p, fam in CHEMISTRY_RULES]
 #: Text that names a steel with no CRI family (kept unlabelled, not forced).
-_NO_CRI_FAMILY = re.compile(r"cr\s*-?\s*mn|cr\s*-?\s*ni|sl\s*48|brass|low\s*alloy", re.I)
+_NO_CRI_FAMILY = re.compile(r"cr\W*ni\b|ni\W*cr\b", re.I)
+#: Historic-only material classes (Cr-Mn low-alloy steel): analysts report them, the CRI rule families do not describe them.
+EXTRA_CLASSES = {"CRMN": {"label": "Cr-Mn low-alloy steel (case-hardening / structural)", "grade": "16MnCr5 / 20MnCr5 class"}}
 
 
 def normalize_cri_chemistry(text: Optional[str]) -> str:

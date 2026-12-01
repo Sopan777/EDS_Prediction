@@ -19,6 +19,7 @@ from services.crin.engine import (
     predict_single_crin_spectrum_full,
 )
 from services.eds.extractor import extract_all_spectra_from_file
+from services.eds.report_sites import apply_report_sites
 from crin_engine.reference_loader import (
     load_crin_components,
     load_crin_nap_stations,
@@ -45,6 +46,11 @@ class CRINAnalyzeAPIView(View):
                 )
                 if not spectra:
                     return JsonResponse({'error': 'No spectra found in uploaded file'}, status=400)
+                # group spectra by the analyst's particle sites (same grouping the model was trained on)
+                metadata = metadata or {}
+                sites = apply_report_sites(file_bytes, spectra, metadata)
+                if sites:
+                    metadata['particleGrouping'] = sites
 
                 result = run_crin_prediction(
                     spectra=spectra,
@@ -83,12 +89,19 @@ class CRINAnalyzeAPIView(View):
             filename = body.get('filename') or 'Manual CRIN Entry'
             declared_mat = body.get('declared_material') or declared_material
 
+            # per-spectrum site names keep the particle grouping of an extracted report
+            # (results "Re-Predict All", analyzer after extraction); without them all
+            # spectra form one particle
+            details = body.get('spectra_details')
+            file_metadata = {'spectra_details': details if isinstance(details, list) else []}
+
             result = run_crin_prediction(
                 spectra=spectra,
                 declared_material=declared_mat,
                 case_info=case_info,
                 filename=filename,
                 source_type=body.get('source_type', 'manual'),
+                file_metadata=file_metadata,
             )
             return JsonResponse(result)
 
@@ -111,6 +124,10 @@ class CRINExtractAPIView(View):
             spectra, elements, metadata = extract_all_spectra_from_file(
                 file_bytes, uploaded_file.name
             )
+            metadata = metadata or {}
+            sites = apply_report_sites(file_bytes, spectra, metadata)
+            if sites:
+                metadata['particleGrouping'] = sites
             return JsonResponse({
                 'status': 'ok',
                 'filename': uploaded_file.name,

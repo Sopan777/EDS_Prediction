@@ -94,7 +94,7 @@ urlpatterns = [
     path('api/batch-report/latest', batch_report_latest, name='api_batch_report_latest'),
     path('api/batch-report/run', batch_report_run, name='api_batch_report_run'),
 
-    # Rule settings (design C.7); CSRF enforced
+    # Rule settings; CSRF enforced
     path('api/rules/settings', RuleSettingsAPIView.as_view(workspace='cri', action='settings'), name='api_rules_settings'),
     path('api/rules/settings/validate', RuleSettingsAPIView.as_view(workspace='cri', action='validate'), name='api_rules_settings_validate'),
     path('api/rules/settings/reset', RuleSettingsAPIView.as_view(workspace='cri', action='reset'), name='api_rules_settings_reset'),

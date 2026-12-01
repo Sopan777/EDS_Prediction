@@ -4,7 +4,7 @@ training/evaluate_cri_historic.py
 Evaluate the CRI engines against the analysts' historic labels
 (data/historic/cri_sites.csv + cri_spectra.jsonl, built by
 training/build_cri_historic_dataset.py) under complaint-grouped k-fold CV
-(design.md A.4, B.3).
+.
 
 Engines
 -------
@@ -223,7 +223,7 @@ def evaluate(k: int = 5, compare: bool = False, ruleset_file: Optional[str] = No
         "records": {"rule_engine": base_cv + base_ho},
     }
     if compare:
-        from training.cri_engine_compare import compare_engines  # task 5.4
+        from training.cri_engine_compare import compare_engines  
         report.update(compare_engines(cv_sites, ho_sites, spectra, k, base_cv, base_ho, ruleset_file))
     return report
 

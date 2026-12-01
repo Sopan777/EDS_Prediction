@@ -1,4 +1,4 @@
-/** Property 6: the particle panel never throws and shows "not available" for missing values. */
+/** the particle panel never throws and shows "not available" for missing values. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
@@ -67,7 +67,7 @@ test('non-array candidateComponents is treated as empty', () => {
   assert.ok(renderParticlePanelHtml(p).includes('not available'));
 });
 
-test('Property 6: random partial / wrong-type payloads never throw, missing leaves say "not available"', () => {
+test('random partial / wrong-type payloads never throw, missing leaves say "not available"', () => {
   const r = rng(7);
   for (let i = 0; i < 500; i += 1) {
     const p = mutate(full(), r);

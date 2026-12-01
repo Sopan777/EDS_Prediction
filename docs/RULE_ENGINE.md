@@ -4,7 +4,7 @@ This document describes the **current** prediction engine
 (`rule_engine/scoring.py`), which replaced the conjunctive rule engine
 originally documented here. The old engine (`rule_engine/engine.py` +
 `rule_engine/rules/rules.json`) is retired as a decision authority; see
-[EDS_AUDIT.md](EDS_AUDIT.md) for the full history and why. It is kept in the
+the 2026 pipeline audit (development_archive/notes/EDS_AUDIT.md on the archive/development branch) for the full history and why. It is kept in the
 repo only so the quarantined legacy test suite has something to exercise
 (`pytest --run-legacy`).
 
@@ -24,7 +24,7 @@ first-class answer.
 - Absence is never treated as evidence for or against anything by default —
   see "Three-state missingness" below
 - 6/6 correct on the real analyst-labelled particles; 99.3% family accuracy
-  under leave-one-component-out (see [EDS_AUDIT.md](EDS_AUDIT.md) §15)
+  under leave-one-component-out (see the 2026 pipeline audit (development_archive/notes/EDS_AUDIT.md on the archive/development branch), section 15)
 
 ## Architecture
 
@@ -49,8 +49,8 @@ rule_engine/
   validator.py         - validate_knowledge_base(); called at KnowledgeBase.load()
 ```
 
-`eds_pipeline.py` and `app_rule.py` are the two entry points; both call
-`rule_engine.scoring` directly.
+`services/eds/eds_pipeline.py` (command line) and `services/prediction/engine.py`
+(web application) call `rule_engine.scoring` directly.
 
 ## Why family, not component
 
@@ -249,7 +249,7 @@ python training/evaluate_rules.py
 python training/analyze_dataset.py
 ```
 
-These operate on `data/synthetic_eds_data.csv` — the old reference table plus
+These need `data/synthetic_eds_data.csv` (not in the repository) — the old reference table plus
 multiplicative jitter, with no independent measurement information — and
 feed the retired conjunctive engine. Kept for the quarantined legacy test
 suite only; do not build new functionality on this path.

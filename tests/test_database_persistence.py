@@ -30,7 +30,7 @@ import database
 from rule_engine.scoring import Decision, predict_spectrum, get_knowledge_base
 from rule_engine.normalize import normalize_spectrum, State
 from rule_engine.real_data import load_spectra
-from backend.ingestion.eds_geometry import extract_tables as extract_pdf_tables
+from services.eds.eds_geometry import extract_tables as extract_pdf_tables
 
 
 def test_kb_loaded():

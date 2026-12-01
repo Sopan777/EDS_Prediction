@@ -1,4 +1,4 @@
-"""training/validate_rules.py decisions (E.2-E.4), plus small review-item tests (R-2, R-6, R-9)."""
+"""training/validate_rules.py decisions (E.2-E.4), plus small review-item tests."""
 import json
 from pathlib import Path
 
@@ -26,8 +26,12 @@ def test_report_has_every_family_and_required_columns():
 def test_crin_injector_body_is_added_to_the_cr_mn_family():
     rows = {(r["family"], r["component"]): r for r in _rep("crin")["components"]}
     ib = rows[("CRIN-F4", "INJECTOR_BODY")]
-    assert ib["action"] == "added" and ib["support"] >= V.MIN_SUPPORT and ib["co_listing_share"] >= V.MIN_SHARE
-    assert not ib["listed_in_family"]
+    assert ib["support"] >= V.MIN_SUPPORT and ib["co_listing_share"] >= V.MIN_SHARE
+    # before `--apply` the validator proposes adding it; once the correction is applied it is listed and kept
+    if ib["listed_in_family"]:
+        assert ib["action"] == "kept"
+    else:
+        assert ib["action"] == "added"
 
 
 def test_spec_confirmed_components_are_kept_even_without_support():
@@ -102,7 +106,7 @@ def test_caps_helpers():
     assert_no_certainty(p) is None and p["confidence"] == 0.95 and p["x"][0]["alloyTotalPct"] == 100
 
 
-# ---- task 8.6: --apply merge and guard ------------------------------------
+# ---- --apply merge and guard ------------------------------------
 _DOC = {"families": {"X": {"label": "x", "components": ["A", "B", "C"],
                            "element_bands": {"Fe": {"min": 1, "max": 2}}}}}
 

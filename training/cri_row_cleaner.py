@@ -1,7 +1,7 @@
 """
 training/cri_row_cleaner.py
 ===========================
-Cleaning rules for CRI historic source rows (design.md A.2).
+Cleaning rules for CRI historic source rows.
 
 The tabular CRI exports (``EDS_Internal_Report_Particle_Dataset.csv``,
 ``eds_spectra_clean.csv``) were produced by a text extractor that read Word
@@ -65,7 +65,9 @@ ZERO_SUM = 1.0              # a spectrum summing below 1 wt% carries no signal
 GARBAGE_SHARE = 0.15        # >15 % non-printable characters -> garbage
 GARBAGE_RUN = 6             # >=6 consecutive Word-binary characters -> garbage
 
-_FTIR = re.compile(r"\bFTIR\b|FT-IR|infra[- ]?red", re.I)
+# Reports of other analysis methods (infrared spectroscopy) carry no EDS spectra; they are
+# recognised by the method name in the file name, header or label.
+NON_EDS_REPORT = re.compile(r"\bFTIR\b|FT-IR|infra[- ]?red", re.I)
 _CONTROL = re.compile(r"[\x00-\x08\x0e-\x1f]")
 _PIC = re.compile(r"\[pic\]", re.I)
 _BINARY_CHARS = "\u201e\u00a4\u00a6\u00bc\u00be\u00c0\u00e6\u00e8\u00ea\u00ec\u00fe\u00f1\u00e3\u00d1\u00c9\u00c5\u00c1\u00bd\u00b6\u00ac\u017d}"
@@ -96,9 +98,9 @@ def _num(v: Any) -> Optional[float]:
     return f
 
 
-def is_ftir(*texts: Any) -> bool:
-    """True when any of the texts names an FTIR report (file name, header, label)."""
-    return any(_FTIR.search(str(t)) for t in texts if t)
+def is_non_eds_report(*texts: Any) -> bool:
+    """True when any of the texts names a non-EDS analysis report (file name, header, label)."""
+    return any(NON_EDS_REPORT.search(str(t)) for t in texts if t)
 
 
 def spectrum_signature(values: Dict[str, float]) -> str:
@@ -238,8 +240,8 @@ def clean_row(
     is updated in place for duplicate detection across a dataset.
     """
     texts = [row.get("source_file"), row.get("report_title"), row.get("chemistry"), row.get("header")]
-    if is_ftir(*texts):
-        return None, "excluded:ftir", ["FTIR report (file name, header or label names FTIR)"]
+    if is_non_eds_report(*texts):
+        return None, "excluded:non_eds_report", ["not an EDS report (file name, header or label names another method)"]
 
     clean: Dict[str, Any] = {k: v for k, v in row.items() if k not in TEXT_FIELDS}
     reasons: List[str] = []

@@ -19,7 +19,7 @@ path. That path cannot run: no trained model artifacts exist anywhere on disk
 (saved_models/ is absent), so every call raised FileNotFoundError before a
 single prediction was made. It has been replaced with the deterministic
 compatibility engine in rule_engine/scoring.py, which is described in
-docs/EDS_AUDIT.md and is the only functioning predictor in this project.
+the 2026 pipeline audit (development_archive/notes/EDS_AUDIT.md on the archive/development branch) and is the only functioning predictor in this project.
 
 Two answers are produced per table, and they read differently on purpose:
   - a POOLED answer, treating every spectrum in the table as repeat
@@ -50,14 +50,14 @@ if str(_REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(_REPO_ROOT))
 
 try:
-    from backend.ingestion.docx_to_pdf import DOC_EXTENSIONS, _pick_method, convert_file
+    from services.eds.docx_to_pdf import DOC_EXTENSIONS, _pick_method, convert_file
 except ImportError:
     from docx_to_pdf import DOC_EXTENSIONS, _pick_method, convert_file
 
 from rule_engine.scoring import Decision, Prediction, predict_particle, predict_spectrum
 
 try:
-    from backend.ingestion import eds_geometry
+    from services.eds import eds_geometry
 except ImportError:
     try:
         import eds_geometry
@@ -65,7 +65,7 @@ except ImportError:
         eds_geometry = None
 
 try:
-    from backend.ingestion.eds_extractor import extract_eds_tables as _extract_eds_tables_text
+    from services.eds.eds_extractor import extract_eds_tables as _extract_eds_tables_text
 except ImportError:
     from eds_extractor import extract_eds_tables as _extract_eds_tables_text
 

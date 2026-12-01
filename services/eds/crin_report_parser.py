@@ -1,5 +1,5 @@
 """
-training/crin_report_parser.py
+services/eds/crin_report_parser.py
 ==============================
 Document-order parser for historic CRIN EDS reports (.docx).
 

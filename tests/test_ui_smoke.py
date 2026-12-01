@@ -1,4 +1,4 @@
-"""Page-load smoke tests for every CRI and CRIN route (design D / task 7.7)."""
+"""Page-load smoke tests for every CRI and CRIN route."""
 import json
 import re
 
@@ -105,7 +105,7 @@ def test_rule_settings_api_roundtrip_and_csrf():
     assert c.post("/api/rules/settings/validate", data="{}", content_type="application/json").status_code == 403
     c = Client()
     g = c.get("/api/rules/settings").json()
-    assert g["active"]["version"] == 0 and g["shippedEngine"] == "rule_engine" and "F1a" in g["defaults"]["families"]
+    assert g["active"]["version"] == 0 and g["shippedEngine"] == "historic_model" and "F1a" in g["defaults"]["families"]
     bad = c.post("/api/crin/rules/settings", data=json.dumps({"families": {"CRIN-F4": {"element_bands": {"Cr": {"min": 2.2, "max": 0.6}}}}}),
                  content_type="application/json")
     assert bad.status_code == 400 and bad.json()["errors"][0]["code"] == "min_gt_max"
