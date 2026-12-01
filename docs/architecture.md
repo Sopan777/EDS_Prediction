@@ -70,7 +70,7 @@ The codebase is organized into focused, single-responsibility Django apps:
 ## 4. Service and Computation Layer
 
 ### `services/eds/extractor.py`
-Ingests diverse spectrometer file outputs. For PDF documents (e.g. Oxford Instruments AZtec or Thermo Phenom), it uses `backend/ingestion/eds_geometry.py` and PyMuPDF bounding-box geometry extraction to parse tabular element wt% results without OCR errors. It also provides clean parsers for CSV, TXT, JSON, and Excel data files.
+Ingests diverse spectrometer file outputs. For PDF documents (e.g. Oxford Instruments AZtec or Thermo Phenom), it uses `services/eds/eds_geometry.py` and PyMuPDF bounding-box geometry extraction to parse tabular element wt% results without OCR errors. It also provides clean parsers for CSV, TXT, JSON, and Excel data files.
 
 ### `services/prediction/engine.py`
 Orchestrates prediction:

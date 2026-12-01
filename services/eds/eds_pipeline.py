@@ -50,14 +50,14 @@ if str(_REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(_REPO_ROOT))
 
 try:
-    from backend.ingestion.docx_to_pdf import DOC_EXTENSIONS, _pick_method, convert_file
+    from services.eds.docx_to_pdf import DOC_EXTENSIONS, _pick_method, convert_file
 except ImportError:
     from docx_to_pdf import DOC_EXTENSIONS, _pick_method, convert_file
 
 from rule_engine.scoring import Decision, Prediction, predict_particle, predict_spectrum
 
 try:
-    from backend.ingestion import eds_geometry
+    from services.eds import eds_geometry
 except ImportError:
     try:
         import eds_geometry
@@ -65,7 +65,7 @@ except ImportError:
         eds_geometry = None
 
 try:
-    from backend.ingestion.eds_extractor import extract_eds_tables as _extract_eds_tables_text
+    from services.eds.eds_extractor import extract_eds_tables as _extract_eds_tables_text
 except ImportError:
     from eds_extractor import extract_eds_tables as _extract_eds_tables_text
 

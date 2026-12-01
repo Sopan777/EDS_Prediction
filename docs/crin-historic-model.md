@@ -23,7 +23,7 @@ material source"). The particle model learns those decisions.
 | 4. Fit + cross-validate | `training/build_crin_historic_model.py` | `crin_engine/knowledge/crin_historic_model.json`, `data/historic/crin_validation.json` |
 | 5. (optional) hyperparameter grid | `training/tune_crin_particle_model.py` | console |
 
-`training/crin_report_parser.py` reads every table in document order,
+`services/eds/crin_report_parser.py` reads every table in document order,
 including tables inside text boxes, and groups spectrum tables with the
 "Particle Details" table of the same AZtec "Site of Interest N" page.
 `crin_engine/historic_labels.py` normalises the free-text labels (chemistry

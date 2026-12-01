@@ -115,7 +115,7 @@ def discover_raw(extra: List[Path]) -> List[Dict[str, Any]]:
 
 
 def load_raw(entry: Dict[str, Any], log: Dict[str, Any], seen: set) -> List[Dict[str, Any]]:
-    from training.cri_report_parser import parse_cri_report
+    from services.eds.cri_report_parser import parse_cri_report
 
     path: Path = entry["path"]
     rel = str(path.relative_to(ROOT)) if path.is_relative_to(ROOT) else str(path)

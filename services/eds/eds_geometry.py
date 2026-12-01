@@ -54,7 +54,7 @@ if str(_REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(_REPO_ROOT))
 
 try:
-    from backend.ingestion.eds_extractor import (
+    from services.eds.eds_extractor import (
         IN_STATS_HEADER_ALIASES,
         STAT_LABEL_ALIASES,
         TOTAL_HEADER_ALIASES,

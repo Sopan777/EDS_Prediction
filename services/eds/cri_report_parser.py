@@ -1,8 +1,8 @@
 """
-training/cri_report_parser.py
+services/eds/cri_report_parser.py
 =============================
 Adapter that reads one raw CRI analyst report into the same shape as
-``training/crin_report_parser.parse_report``::
+``services/eds/crin_report_parser.parse_report``::
 
     {"meta": {header, location, customer, injector_no, report_no, complaint_no, report_date},
      "particles": [{"index", "site_name", "spectra": [{"spectrum_id", "values"}], "labels": {...}}],
@@ -83,7 +83,7 @@ def parse_cri_report(path: Path) -> Dict[str, Any]:
     path = Path(path)
     suffix = path.suffix.lower()
     if suffix == ".docx":
-        from training.crin_report_parser import parse_report
+        from services.eds.crin_report_parser import parse_report
 
         rep = parse_report(path)
         particles = [p for p in rep["particles"]]

@@ -35,7 +35,7 @@ warnings.filterwarnings("ignore")
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from training.crin_report_parser import parse_report  # noqa: E402
+from services.eds.crin_report_parser import parse_report  # noqa: E402
 from crin_engine.historic_labels import (  # noqa: E402
     looks_like_component_list,
     normalize_chemistry,

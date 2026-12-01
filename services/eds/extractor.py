@@ -24,7 +24,7 @@ if str(PROJECT_ROOT) not in sys.path:
 from rule_engine.elements import ELEMENT_SYMBOLS, canonical_element_symbol
 
 try:
-    from backend.ingestion.eds_geometry import extract_tables
+    from services.eds.eds_geometry import extract_tables
     HAVE_PDF = True
 except Exception:
     try:
@@ -258,7 +258,7 @@ def _extract_spectra_from_excel_bytes(
 
         # Case B: Standard Element Columns (Template, EDS_Spectra, EDS Consolidation)
         if len(direct_el_cols) >= 1:
-            from backend.ingestion.eds_extractor import STAT_LABEL_ALIASES
+            from services.eds.eds_extractor import STAT_LABEL_ALIASES
             extracted_meta["tables_count"] += 1
             for _, row in df.iterrows():
                 # Skip Mean, Std. deviation, Max, Min summary rows if present
@@ -781,8 +781,8 @@ def extract_all_spectra_from_file(
         raise ValueError(f"No EDS spectra tables found in Word report '{filename}'. Please verify the report contains EDS/EDAX composition tables.")
 
     if fname_lower.endswith((".pdf", ".doc")):
-        from backend.ingestion.eds_pipeline import resolve_to_pdf, extract_tables as pipeline_extract_tables
-        from backend.ingestion.eds_extractor import STAT_LABEL_ALIASES
+        from services.eds.eds_pipeline import resolve_to_pdf, extract_tables as pipeline_extract_tables
+        from services.eds.eds_extractor import STAT_LABEL_ALIASES
 
         with tempfile.TemporaryDirectory() as tmp_dir_str:
             tmp_dir = Path(tmp_dir_str)
@@ -911,7 +911,7 @@ def extract_all_spectra_from_file(
         analysed_elements = sorted(list(elements_set))
 
     elif fname_lower.endswith(".csv"):
-        from backend.ingestion.eds_extractor import STAT_LABEL_ALIASES
+        from services.eds.eds_extractor import STAT_LABEL_ALIASES
         content_str = file_bytes.decode("utf-8", errors="replace")
         lines = [l.strip() for l in content_str.splitlines() if l.strip()]
         if lines:

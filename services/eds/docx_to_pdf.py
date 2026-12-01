@@ -368,7 +368,7 @@ def main():
 
 def _run_extraction(pdf_paths: List[Path], out_dir: Path):
     try:
-        from backend.ingestion.eds_extractor import extract_eds_tables
+        from services.eds.eds_extractor import extract_eds_tables
     except ImportError:
         try:
             from eds_extractor import extract_eds_tables

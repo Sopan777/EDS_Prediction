@@ -433,7 +433,7 @@ def extract_eds_tables(file_path: str) -> dict:
 
     # If it is a PDF and PyMuPDF geometry extractor is available, try it first
     try:
-        from backend.ingestion import eds_geometry
+        from services.eds import eds_geometry
         if eds_geometry is not None and eds_geometry.available():
             geom_res = eds_geometry.extract_tables(str(path))
             if geom_res and geom_res.get("eds_tables"):
