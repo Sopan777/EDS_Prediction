@@ -76,6 +76,13 @@ python -m venv .venv
 node --test tests/js
 ```
 
-Some exploration tests need the historic CRIN/CRI report folders (`data/crin_reports_docx`,
-`data/primary`), which are customer data and are not in the repository; those tests skip
-when the folders are absent.
+Two exploration tests need files that are not in Git and fail without them:
+
+- `test_hss_valve_piece_rows_are_flagged` reads `data/primary/CRIN_Spectra_Consolidation.csv`
+  (customer workbook export, kept out of the repository);
+- `test_historic_batch_workbook_exists_with_required_sheets` reads
+  `outputs/historic_batch_latest.xlsx`; create it first with
+  `python training/run_historic_batch.py --workspace both`.
+
+Result on a clean checkout of this branch (2026-12-01): 12 passed, 2 failed for the two
+reasons above; `node --test tests/js`: 11 passed. With those files present all 14 pass.
