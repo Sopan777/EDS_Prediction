@@ -247,7 +247,7 @@ def component_shares(model: Dict, cls: str, location: str) -> Dict[str, Dict[str
     if loc_pri:
         lt = sum(loc_pri.values())
         w = lt / (lt + 5.0)
-        for c in set(scores) | set(loc_pri):
+        for c in list(scores) + [c for c in loc_pri if c not in scores]:  # fixed order: ties keep it
             scores[c] = (1 - w) * scores.get(c, 0.0) + w * loc_pri.get(c, 0.0) / lt
     return {c: {"share": s, "support": round(pri.get(c, 0.0), 3)} for c, s in scores.items()}
 
