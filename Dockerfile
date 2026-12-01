@@ -7,7 +7,8 @@ ENV PYTHONUNBUFFERED=1 \
 RUN apt-get update \
     && apt-get install -y --no-install-recommends libreoffice-writer fonts-liberation \
     && rm -rf /var/lib/apt/lists/* \
-    && useradd --create-home --uid 10001 app
+    && useradd --create-home --uid 10001 app \
+    && install -d -o app -g app /app
 
 WORKDIR /app
 COPY requirements.txt deploy/requirements-render.txt ./
