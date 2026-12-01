@@ -21,3 +21,7 @@ pytest>=8.0.0
 pytest-django>=4.8
 # Property-based tests (tests/test_preservation.py and the rule/cleaner tests)
 hypothesis>=6.100
+
+# Bosch deployment profile
+Authlib>=1.9,<2
+requests>=2.32,<3

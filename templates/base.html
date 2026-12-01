@@ -239,6 +239,13 @@
             <span class="material-symbols-outlined text-[19px]">settings</span>
           </a>
 
+          {% if request.session.bosch_oidc_roles %}
+          <form action="{% url 'bosch_logout' %}" method="post">
+            {% csrf_token %}
+            <button type="submit" class="px-2 py-1 text-xs font-semibold">Sign out</button>
+          </form>
+          {% endif %}
+
           <div class="w-8 h-8 rounded-full bg-slate-100 border border-slate-300 flex items-center justify-center text-slate-700 ml-1">
             <span class="material-symbols-outlined text-[20px]">person</span>
           </div>
