@@ -49,8 +49,8 @@ rule_engine/
   validator.py         - validate_knowledge_base(); called at KnowledgeBase.load()
 ```
 
-`eds_pipeline.py` and `app_rule.py` are the two entry points; both call
-`rule_engine.scoring` directly.
+`services/eds/eds_pipeline.py` (command line) and `services/prediction/engine.py`
+(web application) call `rule_engine.scoring` directly.
 
 ## Why family, not component
 
@@ -249,7 +249,7 @@ python training/evaluate_rules.py
 python training/analyze_dataset.py
 ```
 
-These operate on `data/synthetic_eds_data.csv` — the old reference table plus
+These need `data/synthetic_eds_data.csv` (not in the repository) — the old reference table plus
 multiplicative jitter, with no independent measurement information — and
 feed the retired conjunctive engine. Kept for the quarantined legacy test
 suite only; do not build new functionality on this path.
