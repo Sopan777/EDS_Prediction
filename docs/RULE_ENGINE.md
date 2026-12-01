@@ -4,7 +4,7 @@ This document describes the **current** prediction engine
 (`rule_engine/scoring.py`), which replaced the conjunctive rule engine
 originally documented here. The old engine (`rule_engine/engine.py` +
 `rule_engine/rules/rules.json`) is retired as a decision authority; see
-[EDS_AUDIT.md](EDS_AUDIT.md) for the full history and why. It is kept in the
+the 2026 pipeline audit (development_archive/notes/EDS_AUDIT.md on the archive/development branch) for the full history and why. It is kept in the
 repo only so the quarantined legacy test suite has something to exercise
 (`pytest --run-legacy`).
 
@@ -24,7 +24,7 @@ first-class answer.
 - Absence is never treated as evidence for or against anything by default —
   see "Three-state missingness" below
 - 6/6 correct on the real analyst-labelled particles; 99.3% family accuracy
-  under leave-one-component-out (see [EDS_AUDIT.md](EDS_AUDIT.md) §15)
+  under leave-one-component-out (see the 2026 pipeline audit (development_archive/notes/EDS_AUDIT.md on the archive/development branch), section 15)
 
 ## Architecture
 

@@ -1,7 +1,7 @@
 """
 apps/rules/views.py
 ===================
-Rule settings API (design.md C.7) and settings pages (C.8), one view class
+Rule settings API and settings pages (C.8), one view class
 parameterised by workspace. Routes: config/urls.py (CRI) and
 apps/crin/api_urls.py + apps/crin/urls.py (CRIN).
 
@@ -112,7 +112,7 @@ def rule_settings_page(request: HttpRequest, workspace: str = "cri"):
 
 
 # ---------------------------------------------------------------------------
-# Historic batch workbook (design F.3)
+# Historic batch workbook
 # ---------------------------------------------------------------------------
 def _batch_paths():
     from pathlib import Path

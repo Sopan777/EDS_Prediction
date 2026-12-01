@@ -62,7 +62,7 @@
   "tests/test_django_app.py::test_health_api",
   "tests/test_django_app.py::test_predict_single_spectrum_edit_api",
   "tests/test_docx_extraction.py::test_api_extract_endpoints_with_docx",
-  "tests/test_docx_extraction.py::test_backend_ingestion_extractors_with_docx",
+  "tests/test_docx_extraction.py::test_ingestion_extractors_with_docx",
   "tests/test_docx_extraction.py::test_docx_extraction_ic_stud",
   "tests/test_docx_extraction.py::test_docx_extraction_nb_seat",
   "tests/test_indirect_engine.py::test_all_24_cleaning_area_parts_two_stage_self_consistency",

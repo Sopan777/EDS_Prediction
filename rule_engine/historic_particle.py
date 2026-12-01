@@ -2,7 +2,7 @@
 rule_engine/historic_particle.py
 ================================
 CRI particle model learned from the analysts' historic CRI reports
-(design.md B.1). It is the CRIN particle model (crin_engine/particle.py)
+. It is the CRIN particle model (crin_engine/particle.py)
 applied to the CRI vocabulary:
 
 * classes are CRI family ids (``F1a`` ... ``F8b``) plus ``EXTERNAL``;

@@ -1,4 +1,4 @@
-"""Batch workbook (training/run_historic_batch.py) and its download endpoints (design F)."""
+"""Batch workbook (training/run_historic_batch.py) and its download endpoints."""
 import json
 from pathlib import Path
 
@@ -18,7 +18,7 @@ def _fake_recs(ws):
              "decision": "identified", "confidence": 0.8} for i in range(1, 6)]
 
 
-def test_workbook_sheets_types_and_no_ftir(tmp_path, monkeypatch):
+def test_workbook_sheets_types_and_only_eds_reports(tmp_path, monkeypatch):
     from openpyxl import load_workbook
 
     monkeypatch.setattr(B, "crin_records", lambda folds, params=None: _fake_recs("crin"))
@@ -39,11 +39,11 @@ def test_workbook_sheets_types_and_no_ftir(tmp_path, monkeypatch):
     assert any(r[0].value == "cri" and r[summ["data_status"]].value in ("partial", "complete") for r in wb["Summary"].iter_rows(min_row=2))
 
 
-def test_ftir_input_is_rejected(tmp_path, monkeypatch):
+def test_non_eds_report_input_is_rejected(tmp_path, monkeypatch):
     recs = _fake_recs("crin")
     recs[0]["site"]["file"] = "CRIN/FTIR report.docx"
     monkeypatch.setattr(B, "crin_records", lambda folds, params=None: recs)
-    with pytest.raises(RuntimeError, match="FTIR"):
+    with pytest.raises(RuntimeError, match="non-EDS"):
         B.build_workbook(["crin"], 2, tmp_path)
 
 

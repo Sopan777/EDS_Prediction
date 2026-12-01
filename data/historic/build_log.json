@@ -1,5 +1,5 @@
 {
-  "ftir_skipped": [
+  "non_eds_skipped": [
     "CRIN\\0 Km\\0 km CRIN I.24-160 Particle in Z hole ...27.fromdoc.docx",
     "CRIN\\0 Km\\0 km CRIN I.24-161 Particle  on body ...14.fromdoc.docx",
     "CRIN\\0 Km\\0 km CRIN-1-24-37 (TCL)_Particle in Z Hole.............17.fromdoc.docx",
@@ -552,7 +552,7 @@
   "summary": {
     "files": 382,
     "kept_reports": 199,
-    "ftir_skipped": 142,
+    "non_eds_skipped": 142,
     "no_spectra": 26,
     "duplicates": 35,
     "errors": 0,

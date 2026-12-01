@@ -1,4 +1,4 @@
-"""Rule-set schema validator (apps/rules/schema.py, design C.2, Property 3)."""
+"""Rule-set schema validator (apps/rules/schema.py)."""
 import copy
 
 import pytest
@@ -69,7 +69,7 @@ def test_not_an_object():
 
 
 # ---------------------------------------------------------------------------
-# Property 3: accepts exactly the valid documents; every mutation is reported at its path
+# accepts exactly the valid documents; every mutation is reported at its path
 # ---------------------------------------------------------------------------
 @st.composite
 def valid_documents(draw, ws):

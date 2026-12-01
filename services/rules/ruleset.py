@@ -1,7 +1,7 @@
 """
 services/rules/ruleset.py
 =========================
-Rule-set service (design.md C.3 - C.6): resolve the active rule set of a
+Rule-set service: resolve the active rule set of a
 workspace, turn its sparse overrides into in-memory engine inputs, and save /
 reset / activate immutable versions.
 

@@ -53,7 +53,7 @@ def history_view(request: HttpRequest) -> HttpResponse:
             payload['timestamp'] = rec.timestamp
             payload['sourceFilename'] = rec.filename or rec.source_type or 'Saved Analysis Run'
             history_payloads.append(payload)
-        except Exception as err:  # R-5: log and keep the record listed
+        except Exception as err:  # log and keep the record listed
             logger.warning("CRI history record %s could not be reconstructed: %s", rec.id, err)
             history_payloads.append({
                 'analysisId': rec.id, 'timestamp': rec.timestamp,

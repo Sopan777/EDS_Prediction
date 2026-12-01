@@ -19,7 +19,7 @@ path. That path cannot run: no trained model artifacts exist anywhere on disk
 (saved_models/ is absent), so every call raised FileNotFoundError before a
 single prediction was made. It has been replaced with the deterministic
 compatibility engine in rule_engine/scoring.py, which is described in
-docs/EDS_AUDIT.md and is the only functioning predictor in this project.
+the 2026 pipeline audit (development_archive/notes/EDS_AUDIT.md on the archive/development branch) and is the only functioning predictor in this project.
 
 Two answers are produced per table, and they read differently on purpose:
   - a POOLED answer, treating every spectrum in the table as repeat

@@ -1,4 +1,4 @@
-"""Tests for `data_prep/phase1_prepare.py --repair-shift` (R-8)."""
+"""Tests for `data_prep/phase1_prepare.py --repair-shift`."""
 from __future__ import annotations
 
 import json

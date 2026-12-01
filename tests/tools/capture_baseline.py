@@ -2,7 +2,7 @@
 tests/tools/capture_baseline.py
 ===============================
 Capture the behaviour of the UNFIXED code into tests/data/baseline_snapshots/
-(task 2, Property 2 "Preservation"). Run once before any engine change:
+. Run once before any engine change:
 
     python tests/tools/capture_baseline.py            # everything except the test list
     python tests/tools/capture_baseline.py --passing  # also record passing pytest node ids

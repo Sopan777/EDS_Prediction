@@ -1,4 +1,4 @@
-# CRI engine comparison (design B.3)
+# CRI engine comparison
 
 Reproduce:
 
@@ -15,7 +15,7 @@ The raw CRI analyst reports supplied in `C:\Users\A\Downloads\DATA\Data\CRI`
 (`0 Km`, `0 Km/Direct`, `Field`, `Indirect`, `Other`) were converted with Word
 COM into `data/cri_reports_docx/CRI/...` (527 .docx); the 13 PDF reports were
 copied into the same tree. The folder is gitignored. A raw report supersedes
-the tabular export rows of the same particle. FTIR reports are excluded.
+the tabular export rows of the same particle. Only EDS reports are used.
 
 CRI validation stays `"status": "partial"`: 7 of 257 complaints still come
 only from the tabular exports because no raw report was found for them:
@@ -29,7 +29,7 @@ Inlet (FML) ....14.pdf`).
 | CRI particles after cleaning | 1020 (987 with spectra) |
 | Spectra | 2696 |
 | Complaints | 257 |
-| Excluded rows | 66 FTIR, 57 duplicates, 20 CRIN reports in the CRI folder, 723 tabular rows superseded by a raw report |
+| Excluded rows | 66 non-EDS reports, 57 duplicates, 20 CRIN reports in the CRI folder, 723 tabular rows superseded by a raw report |
 | Particles with a family label and spectra (CV set) | 713 |
 | Particles with a component label and spectra (CV set) | 281 |
 | Raw-report hold-out | 4 particles from 2 complaints (CRI.I.26-108, 26-189) |
@@ -169,7 +169,7 @@ overall family accuracy and hit@3 are not below the grouped baseline.
 The 95 % hit@3 figure came from leave-one-spectrum-out on the component
 reference workbook and is not claimed on the complaint-grouped historic data.
 
-## Decision recorded (task 5.5)
+## Decision recorded
 
 The user asked to "fix the CRI predictions like the CRIN" with the raw CRI
 reports. With the full data the B.3 rule passes, so:
@@ -185,7 +185,6 @@ reports. With the full data the B.3 rule passes, so:
   its fields.
 * `rule_engine` and `combined` remain selectable in the rule settings.
 * The preservation tests pin `{"engine": "rule_engine"}`, so the rule-engine
-  behaviour is still checked against its snapshot (requirement 3.5 exemption
-  for the default change).
+  behaviour is still checked against its snapshot (the release checks pin that engine).
 * Components without labelled data (Armature Plate, Armature Guide, VFK Shim)
   are reported as "insufficient data".

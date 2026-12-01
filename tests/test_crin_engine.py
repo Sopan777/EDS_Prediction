@@ -88,7 +88,7 @@ def test_crin_o_ring_non_metallic_detection():
     assert result["decision_code"].lower() == "non_metallic"
 
 def test_crin_magnet_sleeve_identification_and_ambiguity():
-    """16MnCrS5 composition must identify Injector Body (approved CRIN-F4 reordering, task 8.6) and flag ambiguity."""
+    """16MnCrS5 composition must identify Injector Body (approved CRIN-F4 reordering) and flag ambiguity."""
     case_hardening_spec = {
         "Fe": 93.5,
         "Cr": 1.08,

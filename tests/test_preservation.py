@@ -1,12 +1,17 @@
 """
 tests/test_preservation.py
 ==========================
-Property 2 (Preservation) for the "eds-prediction-accuracy-and-rules-fix"
-spec: the default path must behave exactly as the UNFIXED code did. The
-reference behaviour was captured by tests/tools/capture_baseline.py into
-tests/data/baseline_snapshots/ before any engine change.
+Release checks: behaviour that every change must preserve.
 
-Requirements 3.1 - 3.9 (design.md "Preservation Requirements").
+- CRIN cross-validation stays at or above the recorded floor;
+- API responses keep every field of the recorded contract;
+- no result reports certainty, abstention is kept;
+- only EDS reports reach the historic datasets;
+- pinned rule-engine predictions equal the recorded snapshots;
+- report extraction and the database tables are unchanged.
+
+The reference behaviour is recorded by tests/tools/capture_baseline.py in
+tests/data/baseline_snapshots/; re-record it only for a reviewed change.
 """
 from __future__ import annotations
 
@@ -73,7 +78,7 @@ def certainty_violations(obj, path="$"):
 
 
 # ---------------------------------------------------------------------------
-# 3.1 / Property 10: CRIN CV floor
+# CRIN CV floor
 # ---------------------------------------------------------------------------
 @pytest.mark.slow
 def test_crin_cv_floor_with_defaults():
@@ -90,7 +95,7 @@ def test_crin_cv_floor_with_defaults():
 
 
 # ---------------------------------------------------------------------------
-# 3.2 / Property 11: API contract superset
+# API contract superset
 # ---------------------------------------------------------------------------
 def _copy_ratio_gates_from_production():
     """The contract was captured on a copy of the production DB, which holds a
@@ -151,7 +156,7 @@ def test_api_responses_are_supersets_of_the_contract():
 
 
 # ---------------------------------------------------------------------------
-# 3.3 / Property 8: no certainty values, abstention kept
+# no certainty values, abstention kept
 # ---------------------------------------------------------------------------
 ELEMENTS = ["Fe", "C", "O", "Mn", "Si", "Cr", "Ni", "Mo", "Cu", "Sn", "Zn", "P", "S", "Al", "W", "V", "F"]
 compositions = st.one_of(
@@ -224,24 +229,24 @@ def test_service_payloads_have_no_certainty_values():
 
 
 # ---------------------------------------------------------------------------
-# 3.4 / Property 12: FTIR excluded
+# only EDS reports
 # ---------------------------------------------------------------------------
 @settings(max_examples=80, deadline=None)
 @given(st.text(alphabet=st.characters(min_codepoint=32, max_codepoint=126), max_size=20),
        st.sampled_from(["FTIR", "ftir", "FT-IR", "FTIR ANALYSIS REPORT"]),
        st.text(alphabet=st.characters(min_codepoint=32, max_codepoint=126), max_size=20),
        st.sampled_from(["source_file", "header", "chemistry"]))
-def test_ftir_markers_are_always_excluded(prefix, marker, suffix, field):
-    from training.cri_row_cleaner import clean_row, is_ftir
+def test_non_eds_report_markers_are_always_excluded(prefix, marker, suffix, field):
+    from training.cri_row_cleaner import clean_row, is_non_eds_report
 
     text = f"{prefix} {marker} {suffix}"
-    assert is_ftir(text)
+    assert is_non_eds_report(text)
     row = {"source_file": "CRI/report.doc", field: text}
     clean, outcome, reasons = clean_row(row, [{"Fe": 98.0, "Mn": 1.0, "Si": 1.0}])
-    assert clean is None and outcome == "excluded:ftir" and reasons
+    assert clean is None and outcome == "excluded:non_eds_report" and reasons
 
 
-def test_no_ftir_reports_in_historic_datasets():
+def test_no_non_eds_reports_in_historic_datasets():
     import csv
 
     for name in ("crin_sites.csv", "cri_sites.csv"):
@@ -253,7 +258,7 @@ def test_no_ftir_reports_in_historic_datasets():
 
 
 # ---------------------------------------------------------------------------
-# 3.5 / Property 13: default predictions equal the snapshot
+# default predictions equal the snapshot
 # ---------------------------------------------------------------------------
 def test_crin_default_particle_predictions_equal_snapshot():
     import csv

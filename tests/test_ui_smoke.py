@@ -1,4 +1,4 @@
-"""Page-load smoke tests for every CRI and CRIN route (design D / task 7.7)."""
+"""Page-load smoke tests for every CRI and CRIN route."""
 import json
 import re
 

@@ -82,7 +82,7 @@ def _prior_location(location: str) -> str:
 
 @dataclass(frozen=True)
 class CrinParticleParams:
-    """Rule-set overrides for the particle model (design C.4).
+    """Rule-set overrides for the particle model.
 
     ``predict_crin_particle(params=None)`` keeps the shipped code path
     exactly; a params object only changes the fields it carries.
@@ -492,7 +492,7 @@ def _rank_components(model: Dict, cls: str, location: str, top_k: int = 6,
         {
             "component_id": c,
             "display_name": NO_SOURCE_NAME if c == NO_INJECTOR_SOURCE else names.get(c, c.replace("_", " ").title()),
-            # capped: a share is a within-class distribution, never a certainty (Property 8)
+            # capped: a share is a within-class distribution, never a certainty
             "share": min(MAX_SHARE, round(v / s_tot, 3)),
             "historic_support": round(support.get(c, 0.0), 2),
             "basis": "historic analyst reports" if support.get(c, 0.0) > 0 else "material family membership (no historic cases)",

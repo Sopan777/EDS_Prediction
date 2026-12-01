@@ -1,4 +1,4 @@
-"""Rule-set overrides reach the engines in memory and are recorded (design C.4-C.6, Property 4)."""
+"""Rule-set overrides reach the engines in memory and are recorded."""
 import json
 from pathlib import Path
 
@@ -103,7 +103,7 @@ def test_crin_rule_engine_choice_keeps_spectrum_headline(knowledge_hashes):
 
 
 # ---------------------------------------------------------------------------
-# Property 4 (random valid rule sets x compositions around family prototypes)
+# Random valid rule sets x compositions around family prototypes)
 # ---------------------------------------------------------------------------
 CRI_FAMS = ["F1a", "F1b", "F2", "F3", "F4"]
 COMPS = [PLAIN_CARBON, {"Fe": 97.6, "Mn": 1.5, "Si": 0.3, "C": 0.6},

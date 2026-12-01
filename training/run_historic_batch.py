@@ -2,14 +2,14 @@
 training/run_historic_batch.py
 ==============================
 Batch-test the historic analyst reports and export the results to Excel
-(design.md area F, requirement 2.14).
+.
 
     python training/run_historic_batch.py --workspace both --folds 5
     python manage.py run_historic_batch
 
 Every labelled particle is predicted by a model that has not seen its
 complaint (complaint-grouped k-fold, ``training.historic_metrics.fold_of``).
-FTIR reports are excluded by the dataset builders and re-checked here.
+Only EDS reports are used: the dataset builders skip other report types and this is re-checked here.
 Writes ``outputs/historic_batch_<YYYYmmdd_HHMM>.xlsx`` and a copy named
 ``outputs/historic_batch_latest.xlsx`` with the sheets Summary, Particles,
 Family_Metrics, Component_Metrics, Rule_Validation, Confusion,
@@ -41,7 +41,7 @@ from training.historic_metrics import fold_of, score_records  # noqa: E402
 OUT = ROOT / "outputs"
 HIST = ROOT / "data" / "historic"
 SHEETS = ["Summary", "Particles", "Family_Metrics", "Component_Metrics", "Rule_Validation", "Confusion", "Excluded_Flagged"]
-_FTIR = re.compile(r"FTIR|FT-IR", re.I)
+from training.cri_row_cleaner import NON_EDS_REPORT as _NON_EDS  # noqa: E402
 PARTICLE_COLS = ["workspace", "complaint_id", "fold", "site_key", "source_file", "location", "n_spectra", "analyst_chemistry",
                  "analyst_family", "analyst_components", "predicted_decision", "predicted_family", "predicted_confidence",
                  "predicted_top1", "predicted_top2", "predicted_top3", "family_correct", "hit@1", "hit@3", "first@1", "flag"]
@@ -141,7 +141,7 @@ def _particle_row(r: dict, flagged: Dict[str, str]) -> List[Any]:
     f1 = (pc[0] == tcs[0]) if (tcs and pc) else (False if tcs else None)
     flag = flagged.get(r["key"], "")
     if re.search(r"CRI\s*\.\s*I", s.get("file", "")) and r["workspace"] == "crin" and not re.search(r"CRIN", s.get("file", ""), re.I):
-        flag = (flag + "; " if flag else "") + "R-4: CRI report filed in the CRIN corpus"
+        flag = (flag + "; " if flag else "") + "CRI report filed in the CRIN corpus"
     return [r["workspace"], s["report_id"], r["fold"], r["key"], s.get("file", ""), s.get("location", ""), int(s.get("n_spectra") or 0),
             s.get("chemistry_raw", ""), truth, "|".join(tcs), r["decision"], r["pred_family"], round(float(r["confidence"] or 0), 4),
             *(pc[i] if len(pc) > i else "" for i in range(3)), ok, h1, h3, f1, flag]
@@ -157,10 +157,10 @@ def build_workbook(workspaces: List[str], folds: int, out_dir: Path, params=None
         all_recs["crin"] = crin_records(folds, params)
     if "cri" in workspaces:
         all_recs["cri"] = cri_records(folds)
-    for ws_name, recs in all_recs.items():  # FTIR re-check (Property 12)
-        bad = [r for r in recs if _FTIR.search(r["site"].get("file", ""))]
+    for ws_name, recs in all_recs.items():  # only EDS reports
+        bad = [r for r in recs if _NON_EDS.search(r["site"].get("file", ""))]
         if bad:
-            raise RuntimeError(f"FTIR report(s) reached the batch input: {[r['site']['file'] for r in bad][:3]}")
+            raise RuntimeError(f"non-EDS report(s) reached the batch input: {[r['site']['file'] for r in bad][:3]}")
 
     rv = {}
     for ws_name in workspaces:
@@ -242,8 +242,8 @@ def build_workbook(workspaces: List[str], folds: int, out_dir: Path, params=None
         log_path = HIST / ("build_log.json" if ws_name == "crin" else "cri_build_log.json")
         if log_path.exists():
             log = json.loads(log_path.read_text(encoding="utf-8"))
-            for f in log.get("ftir_skipped", []):
-                ex_rows.append([ws_name, f, f, "excluded:ftir", "FTIR report (never evaluated)", ""])
+            for f in log.get("non_eds_skipped", []):
+                ex_rows.append([ws_name, f, f, "excluded:non_eds_report", "not an EDS report (never evaluated)", ""])
             for key in ("no_spectra", "errors"):
                 for item in log.get(key, []):
                     ex_rows.append([ws_name, item if isinstance(item, str) else item[0], item if isinstance(item, str) else item[0],
@@ -258,7 +258,7 @@ def build_workbook(workspaces: List[str], folds: int, out_dir: Path, params=None
                             f"p={f['probability']}"])
         for r in recs:
             if r["site"].get("file") and re.search(r"CRI\s*\.\s*I", r["site"]["file"]) and ws_name == "crin" and not re.search(r"CRIN", r["site"]["file"], re.I):
-                ex_rows.append([ws_name, r["site"]["file"], r["key"], "flag:R-4", "CRI complaint filed under a CRIN.I.* id in the CRIN corpus", ""])
+                ex_rows.append([ws_name, r["site"]["file"], r["key"], "flag:cri_report_in_crin_corpus", "CRI complaint filed under a CRIN.I.* id in the CRIN corpus", ""])
     # rule validation sheet
     rule_rows = []
     for ws_name in workspaces:

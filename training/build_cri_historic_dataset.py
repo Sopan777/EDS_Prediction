@@ -1,7 +1,7 @@
 """
 training/build_cri_historic_dataset.py
 ======================================
-Build the labelled CRI historic dataset (design.md A.1-A.3).
+Build the labelled CRI historic dataset.
 
 Inputs, checked in this order (each outcome is recorded in the build log):
 
@@ -18,7 +18,7 @@ Inputs, checked in this order (each outcome is recorded in the build log):
    * any --table <file>
 
 A raw report always wins over tabular rows of the same complaint. Every row
-goes through training/cri_row_cleaner.py; FTIR reports are excluded.
+goes through training/cri_row_cleaner.py; only EDS reports are used.
 
 Outputs: data/historic/cri_sites.csv, cri_spectra.jsonl, cri_build_log.json.
 When raw reports are missing for complaints that only exist as tabular rows,
@@ -43,7 +43,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from training.cri_row_cleaner import (  # noqa: E402
-    ELEMENT_ORDER, clean_row, is_ftir,
+    ELEMENT_ORDER, clean_row, is_non_eds_report,
 )
 from rule_engine.historic_labels import (  # noqa: E402
     cri_complaint_id, normalize_cri_chemistry, normalize_cri_location, parse_cri_component_sources,
@@ -126,8 +126,8 @@ def load_raw(entry: Dict[str, Any], log: Dict[str, Any], seen: set) -> List[Dict
         return []
     meta = rep["meta"]
     header = meta.get("header", "")
-    if is_ftir(path.name, header[:400]):
-        log["excluded"].append({"source": rel, "row_ref": rel, "outcome": "excluded:ftir", "reason": "FTIR report"})
+    if is_non_eds_report(path.name, header[:400]):
+        log["excluded"].append({"source": rel, "row_ref": rel, "outcome": "excluded:non_eds_report", "reason": "not an EDS report"})
         return []
     cno = meta.get("complaint_no") or ""
     if re.search(r"CRIN", cno, re.I) or re.search(r"CC-CRIN", meta.get("report_no") or "", re.I):
