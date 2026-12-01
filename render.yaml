@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: dhatu-bodh-edax
+    runtime: docker
+    plan: free
+    branch: deploy/render
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    envVars:
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
