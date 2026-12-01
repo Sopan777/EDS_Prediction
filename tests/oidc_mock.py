@@ -25,12 +25,12 @@ from joserfc import jwk, jwt
 
 
 class MockOIDCProvider:
-    def __init__(self, client_id="edax-test-client", client_secret="test-secret"):
+    def __init__(self, client_id="edax-test-client", client_secret="test-secret", port=0):
         self.client_id, self.client_secret = client_id, client_secret
         self.key = jwk.RSAKey.generate_key(2048, parameters={"kid": "edax-test-1"})
         self.other_key = jwk.RSAKey.generate_key(2048, parameters={"kid": "edax-test-1"})
         self.codes = {}
-        self.server = ThreadingHTTPServer(("127.0.0.1", 0), self._handler())
+        self.server = ThreadingHTTPServer(("127.0.0.1", port), self._handler())
         self.issuer = f"http://127.0.0.1:{self.server.server_address[1]}/tenant"
         self.thread = threading.Thread(target=self.server.serve_forever, daemon=True)
 
