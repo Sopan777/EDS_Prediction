@@ -7,6 +7,8 @@ All persistence operations are routed exclusively to crin_lab.db.
 """
 
 import json
+import uuid
+from datetime import datetime
 from pathlib import Path
 from django.http import JsonResponse, HttpRequest
 from django.views import View
@@ -20,6 +22,7 @@ from services.crin.engine import (
 )
 from services.eds.extractor import extract_all_spectra_from_file
 from services.eds.report_sites import apply_report_sites
+from services.audit.identity import actor_from_request, verified_name
 from crin_engine.reference_loader import (
     load_crin_components,
     load_crin_nap_stations,
@@ -272,9 +275,9 @@ class CRINFeedbackAPIView(View):
             CRINAuditLog.objects.using('crin').create(
                 id=f"audit_{uuid.uuid4().hex[:12]}",
                 timestamp=datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
-                user_id="lead_metallurgist",
-                user_name=body.get('analyst_name', 'Lead Metallurgist'),
-                user_role="Metallurgist",
+                user_id=actor_from_request(request).id[:64] if actor_from_request(request).verified else "lead_metallurgist",
+                user_name=verified_name(request, body.get('analyst_name'), 'Lead Metallurgist'),
+                user_role=actor_from_request(request).role or "Metallurgist",
                 action=f"Correction logged: {body.get('confirmed_component')}",
                 action_type="feedback_correction",
                 entity_id=body.get('analysis_id'),
@@ -287,5 +290,8 @@ class CRINFeedbackAPIView(View):
 
 
 def crin_health_api(request: HttpRequest) -> JsonResponse:
-    """GET /api/crin/health."""
-    return JsonResponse({'status': 'ok', 'module': 'CRIN', 'version': '1.0.0'})
+    """GET /api/crin/health: CRIN readiness (database, model, storage); 503 when degraded."""
+    from services.health import readiness
+
+    result = readiness("crin") | {'module': 'CRIN', 'version': '1.0.0'}
+    return JsonResponse(result, status=200 if result['status'] == 'ok' else 503)

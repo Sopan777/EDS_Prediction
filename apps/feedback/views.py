@@ -7,6 +7,7 @@ from django.utils.decorators import method_decorator
 from apps.feedback.models import PredictionFeedback
 from database import save_feedback, get_all_feedback
 from services.audit.logger import log_event
+from services.audit.identity import verified_name
 
 
 @method_decorator(csrf_exempt, name='dispatch')
@@ -28,7 +29,7 @@ class FeedbackAPIView(View):
         predicted_component = body.get('predicted_component')
         analysis_id = body.get('analysis_id')
         status = body.get('status', 'confirmed')
-        analyst_name = body.get('analyst_name', 'Lead Metallurgist')
+        analyst_name = verified_name(request, body.get('analyst_name'), 'Lead Metallurgist')
         notes = body.get('notes', '')
 
         if not confirmed_family or not confirmed_component:

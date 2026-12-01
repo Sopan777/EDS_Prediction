@@ -9,6 +9,7 @@ from django.utils.decorators import method_decorator
 
 from apps.reports.models import Report
 from services.audit.logger import log_event
+from services.audit.identity import verified_name
 
 
 def reports_view(request: HttpRequest) -> HttpResponse:
@@ -51,7 +52,7 @@ class ReportsAPIView(View):
             lot_number=data.get('lot_number', 'N/A'),
             customer=data.get('customer', 'Internal Lab'),
             analyst_id=data.get('analyst_id', 'usr-admin'),
-            analyst_name=data.get('analyst_name', 'Lead Metallurgist'),
+            analyst_name=verified_name(request, data.get('analyst_name'), 'Lead Metallurgist'),
             created_at=now_str,
             source_type=data.get('source_type', 'Manual Entry'),
             source_filename=data.get('source_filename'),

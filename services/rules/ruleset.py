@@ -353,8 +353,40 @@ def _now() -> str:
     return datetime.now().strftime("%Y-%m-%d %H:%M:%S")
 
 
+def _event_model(workspace: str):
+    if workspace == "cri":
+        from apps.rules.models import CRIRuleChangeEvent
+        return CRIRuleChangeEvent
+    from apps.crin.models import CRINRuleChangeEvent
+    return CRINRuleChangeEvent
+
+
+def _actor(actor, user: str):
+    from services.audit.identity import Actor
+
+    if actor is not None:
+        return actor
+    return Actor(id=(user or "system")[:128], name=(user or "system")[:128], role="", verified=False)
+
+
+def _record_change(workspace: str, action: str, row, previous_version, actor) -> None:
+    """Append one rule change event (called inside the rule-set transaction)."""
+    _event_model(workspace).objects.using(WORKSPACE_DB[workspace]).create(
+        occurred_at=_now(), workspace=workspace, action=action, version=row.version,
+        previous_version=previous_version, checksum=row.checksum, actor_id=actor.id[:128],
+        actor_name=actor.name[:128], actor_role=actor.role[:128], actor_verified=bool(actor.verified),
+    )
+
+
+def list_changes(workspace: str, limit: int = 200) -> List[Dict[str, Any]]:
+    """Rule change events of a workspace, newest first."""
+    return [e.as_dict() for e in _event_model(workspace).objects.using(WORKSPACE_DB[workspace]).all()[:limit]]
+
+
 def save_ruleset(workspace: str, payload: Dict[str, Any], user: str = "", name: str = "", notes: str = "",
-                 is_reset: bool = False) -> Dict[str, Any]:
+                 is_reset: bool = False, actor=None) -> Dict[str, Any]:
+    """Store a new active version. ``actor`` (services.audit.identity.Actor) is recorded in
+    the change log; without it ``user`` is recorded as an unverified name."""
     from django.db import transaction
     from django.db.models import Max
     from apps.rules.schema import validate_overrides
@@ -373,18 +405,22 @@ def save_ruleset(workspace: str, payload: Dict[str, Any], user: str = "", name: 
             version=nxt, name=name[:128], engine=engine, overrides_json=_canonical(overrides),
             checksum=ruleset_checksum(workspace, overrides, engine), defaults_checksum=defaults_checksum(workspace),
             is_active=True, is_reset=is_reset, parent_version=prev.version if prev else 0,
-            created_at=_now(), created_by=user[:128], notes=notes,
+            created_at=_now(), created_by=(actor.name if actor is not None and actor.verified else user)[:128],
+            notes=notes,
         )
+        _record_change(workspace, "reset" if is_reset else "save", row, prev.version if prev else 0, _actor(actor, user))
     clear_caches()
     return _from_row(workspace, row).meta() | {"engine": engine}
 
 
-def reset_ruleset(workspace: str, user: str = "") -> Dict[str, Any]:
+def reset_ruleset(workspace: str, user: str = "", actor=None) -> Dict[str, Any]:
     return save_ruleset(workspace, {"engine": SHIPPED_ENGINE[workspace]}, user=user,
-                        name="Reset to shipped defaults", is_reset=True)
+                        name="Reset to shipped defaults", is_reset=True, actor=actor)
 
 
-def activate(workspace: str, version: int) -> Dict[str, Any]:
+def activate(workspace: str, version: int, user: str = "", actor=None) -> Dict[str, Any]:
+    """Make an existing version active. Activating an older version than the active one is
+    recorded as a rollback."""
     from django.db import transaction
 
     Model, db = _model(workspace), WORKSPACE_DB[workspace]
@@ -392,10 +428,13 @@ def activate(workspace: str, version: int) -> Dict[str, Any]:
         row = Model.objects.using(db).filter(version=version).first()
         if row is None:
             raise LookupError(f"{workspace} rule set version {version} does not exist")
+        prev = Model.objects.using(db).filter(is_active=True).first()
         Model.objects.using(db).filter(is_active=True).exclude(pk=row.pk).update(is_active=False)
         if not row.is_active:
             row.is_active = True
             row.save(using=db, update_fields=["is_active"])
+        prev_v = prev.version if prev else 0
+        _record_change(workspace, "rollback" if row.version < prev_v else "activate", row, prev_v, _actor(actor, user))
     clear_caches()
     return _from_row(workspace, row).meta() | {"engine": row.engine}
 

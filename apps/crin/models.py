@@ -100,7 +100,7 @@ class CRINAuditLog(models.Model):
             return {}
 
 
-from apps.rules.models import AbstractPredictionRuleSet  # noqa: E402
+from apps.rules.models import AbstractPredictionRuleSet, AbstractRuleChangeEvent  # noqa: E402
 
 
 class CRINRuleSet(AbstractPredictionRuleSet):
@@ -114,3 +114,11 @@ class CRINRuleSet(AbstractPredictionRuleSet):
             models.UniqueConstraint(fields=["is_active"], condition=models.Q(is_active=True),
                                     name="crin_rule_sets_one_active"),
         ]
+
+
+class CRINRuleChangeEvent(AbstractRuleChangeEvent):
+    """Append-only CRIN rule-set change record, stored in crin_lab.db."""
+
+    class Meta(AbstractRuleChangeEvent.Meta):
+        app_label = "crin"
+        db_table = "crin_rule_change_events"

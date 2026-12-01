@@ -21,6 +21,7 @@ from django.views import View
 
 from apps.rules.schema import ENGINES, RULESET_SCHEMA, known_components, validate_overrides
 from services.rules import ruleset as R
+from services.audit.identity import actor_from_request
 
 logger = logging.getLogger("dhatu_bodh")
 MAX_BODY = 256 * 1024
@@ -38,10 +39,12 @@ def _body(request: HttpRequest):
 
 
 def _user(request: HttpRequest) -> str:
-    u = getattr(request, "user", None)
-    if u is not None and getattr(u, "is_authenticated", False):
-        return str(u)
-    return request.headers.get("X-Analyst-Name", "Lab Metallurgist")[:128]
+    return actor_from_request(request).name
+
+
+def _actor(request: HttpRequest):
+    """Signed-in (SSO) actor, or the unverified page-supplied name in local use."""
+    return actor_from_request(request)
 
 
 class RuleSettingsAPIView(View):
@@ -51,7 +54,7 @@ class RuleSettingsAPIView(View):
     def get(self, request: HttpRequest, version: int = None) -> JsonResponse:
         ws = self.workspace
         if self.action == "versions":
-            return JsonResponse({"workspace": ws, "versions": R.list_versions(ws)})
+            return JsonResponse({"workspace": ws, "versions": R.list_versions(ws), "changes": R.list_changes(ws)})
         if self.action != "settings":
             return JsonResponse({"error": "use POST"}, status=405)
         rules = R.get_active_ruleset(ws)
@@ -71,11 +74,11 @@ class RuleSettingsAPIView(View):
         ws = self.workspace
         if self.action == "activate":
             try:
-                return JsonResponse(R.activate(ws, int(version)))
+                return JsonResponse(R.activate(ws, int(version), user=_user(request), actor=_actor(request)))
             except LookupError as e:
                 return JsonResponse({"error": str(e)}, status=404)
         if self.action == "reset":
-            return JsonResponse(R.reset_ruleset(ws, user=_user(request)), status=201)
+            return JsonResponse(R.reset_ruleset(ws, user=_user(request), actor=_actor(request)), status=201)
         data, err = _body(request)
         if err:
             return err
@@ -87,7 +90,8 @@ class RuleSettingsAPIView(View):
             name = (data.get("name") or "") if isinstance(data, dict) else ""
             notes = (data.get("notes") or "") if isinstance(data, dict) else ""
             try:
-                meta = R.save_ruleset(ws, payload, user=_user(request), name=str(name), notes=str(notes))
+                meta = R.save_ruleset(ws, payload, user=_user(request), name=str(name), notes=str(notes),
+                                      actor=_actor(request))
             except R.RuleSetValidationError as e:
                 return JsonResponse({"valid": False, "errors": e.errors}, status=400)
             logger.info("rule set saved: %s v%s (%s)", ws, meta.get("version"), meta.get("engine"))
@@ -117,7 +121,9 @@ def rule_settings_page(request: HttpRequest, workspace: str = "cri"):
 def _batch_paths():
     from pathlib import Path
 
-    root = Path(__file__).resolve().parents[2] / "outputs"
+    from django.conf import settings
+
+    root = Path(settings.EDAX_OUTPUT_DIR)
     return root, root / "historic_batch_latest.xlsx", root / ".batch.lock"
 
 
@@ -141,7 +147,7 @@ def batch_report_run(request: HttpRequest):
     if request.method != "POST":
         return JsonResponse({"error": "use POST"}, status=405)
     out, _, lock = _batch_paths()
-    out.mkdir(exist_ok=True)
+    out.mkdir(parents=True, exist_ok=True)
     try:
         fd = os.open(str(lock), os.O_CREAT | os.O_EXCL | os.O_WRONLY)
     except FileExistsError:

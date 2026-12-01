@@ -18,6 +18,7 @@ from services.eds.extractor import (
 from services.eds.report_sites import apply_report_sites
 from services.prediction.engine import run_prediction
 from services.knowledge.kb import get_all_families_mapped, get_kb
+from services.audit.identity import verified_name
 
 
 def dashboard_view(request: HttpRequest) -> HttpResponse:
@@ -201,16 +202,25 @@ class ExtractEDSFileAPIView(View):
 
 
 def health_api(request: HttpRequest) -> JsonResponse:
-    kb = get_kb()
-    return JsonResponse({
-        'status': 'ok',
+    """Readiness for monitoring: 200 when the databases, models and storage work, else 503.
+    Contains no report data, paths or settings (services/health.py)."""
+    from services.health import readiness
+
+    try:
+        kb = get_kb()
+    except Exception:  # noqa: BLE001 - reported as a failed check
+        kb = None
+    result = readiness("all")
+    result["checks"]["knowledge_base_loaded"] = kb is not None
+    ok = all(result["checks"].values())
+    result.update({
+        'status': 'ok' if ok else 'degraded',
         'version': '2.4.0',
-        'rule_engine': 'deterministic_compatibility_scoring',
         'knowledge_base_loaded': kb is not None,
         'families_count': len(kb.families) if kb else 0,
         'pdf_ingest_available': HAVE_PDF,
-        'framework': 'Django 6.1',
     })
+    return JsonResponse(result, status=200 if ok else 503)
 
 
 @method_decorator(csrf_exempt, name='dispatch')
@@ -635,7 +645,7 @@ class PresetsAPIView(View):
             category=data.get('category', 'Custom'),
             description=data.get('description', ''),
             composition_json=json.dumps(data.get('composition', {})),
-            created_by=data.get('created_by', 'Lead Metallurgist'),
+            created_by=verified_name(request, data.get('created_by'), 'Lead Metallurgist'),
             created_at=now_str,
         )
         return JsonResponse({'status': 'created', 'preset': preset.to_dict()})

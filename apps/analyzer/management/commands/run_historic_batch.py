@@ -5,7 +5,7 @@ from django.core.management.base import BaseCommand
 
 
 class Command(BaseCommand):
-    help = "Run the complaint-grouped historic batch test and write outputs/historic_batch_latest.xlsx"
+    help = "Run the complaint-grouped historic batch test and write historic_batch_latest.xlsx to EDAX_OUTPUT_DIR"
 
     def add_arguments(self, parser):
         parser.add_argument("--workspace", default="both", choices=["cri", "crin", "both"])
@@ -14,7 +14,10 @@ class Command(BaseCommand):
         parser.add_argument("--out", default=None)
 
     def handle(self, *args, **opts):
-        from training.run_historic_batch import OUT, main
+        from django.conf import settings
+        from training.run_historic_batch import main
+
+        OUT = settings.EDAX_OUTPUT_DIR
 
         argv = ["--workspace", opts["workspace"], "--folds", str(opts["folds"]), "--out", opts["out"] or str(OUT)]
         if opts["ruleset"]:

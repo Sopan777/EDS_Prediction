@@ -23,6 +23,7 @@ from indirect_engine.reference_loader import (
     save_indirect_family_customization,
 )
 from services.audit.logger import log_event
+from services.audit.identity import verified_name
 
 
 def knowledge_view(request: HttpRequest) -> HttpResponse:
@@ -342,7 +343,7 @@ class GatesAPIView(View):
                 rationale=g.get('rationale', ''),
                 enabled=1 if g.get('enabled', True) else 0,
                 updated_at=now_str,
-                updated_by='Dr. Marcus Vance',
+                updated_by=verified_name(request, None, 'Dr. Marcus Vance'),
             )
 
         log_event(

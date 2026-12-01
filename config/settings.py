@@ -137,6 +137,11 @@ STATIC_ROOT = BASE_DIR / 'staticfiles'
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
 
+# Writable application data. EDAX_DATA_DIR is set by deployment profiles that keep
+# databases and generated files on persistent storage (config/settings_bosch.py).
+EDAX_DATA_DIR = None
+EDAX_OUTPUT_DIR = BASE_DIR / 'outputs'   # historic batch workbook
+
 # Default primary key field type
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
