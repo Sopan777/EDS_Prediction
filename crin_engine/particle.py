@@ -66,6 +66,18 @@ IDENTIFIED_MIN_P = 0.70
 IDENTIFIED_MIN_MARGIN = 0.35
 AMBIGUOUS_MIN_P = 0.45
 MAX_SHARE = 0.95             # a within-class component share is never reported as certain
+# Within-class component re-ranking by composition (component_prototypes); chosen by
+# complaint-grouped 5-fold CV in training/tune_crin_particle_model.py. 0 = priors only.
+COMPONENT_COMPOSITION_WEIGHT = 1.0
+# Locations whose own class/component counts are not used as a prior: they fall back to the
+# pooled "OTHER" bucket. Until the location-code fix in historic_labels.normalize_location these
+# codes were turned into OTHER at prediction time, and the complaint-grouped CV is better that way
+# (family 0.896 vs 0.884 with their own buckets). Live uploads now get the same behaviour.
+POOLED_PRIOR_LOCATIONS = frozenset({"NB_SEAT", "Z_HOLE", "O_RING_AREA", "UNKNOWN"})
+
+
+def _prior_location(location: str) -> str:
+    return "OTHER" if location in POOLED_PRIOR_LOCATIONS else location
 
 
 @dataclass(frozen=True)
@@ -283,8 +295,20 @@ def fit_model(spectra_rows: Iterable[Dict], site_rows: Iterable[Dict]) -> Dict:
             comp_cls[cls][c] += w
             comp_cls_loc[f"{cls}|{r.get('location') or 'UNKNOWN'}"][c] += w
 
+    # Per (class, component) particle prototypes for the within-class composition re-rank
+    comp_protos: Dict[str, Dict[str, List[Dict]]] = defaultdict(lambda: defaultdict(list))
+    proto_of = {p["site_key"]: p["x"] for ps in prototypes.values() for p in ps}
+    for r in site_rows:
+        x = proto_of.get(r["site_key"])
+        comps = [c for c in (r.get("components") or "").split("|") if c and c != NO_INJECTOR_SOURCE]
+        if x is None or not comps or r.get("chemistry_class") not in CLASS_INFO:
+            continue
+        for rank, c in enumerate(comps):
+            comp_protos[r["chemistry_class"]][c].append({"x": x, "w": round(1.0 / (1.0 + 0.6 * rank), 4)})
+
     return {
-        "version": 2,
+        "version": 3,
+        "component_prototypes": {k: dict(v) for k, v in comp_protos.items()},
         "features": FEATURES,
         "bandwidth": bandwidth,
         "classes": classes,
@@ -374,7 +398,7 @@ def _location_prior(model: Dict, cls: str, location: str, weight: Optional[float
     total = sum(counts.values()) or 1
     k = max(1, len(CLASS_INFO))
     p_global = (counts.get(cls, 0) + 1.0) / (total + k)
-    loc_counts = model.get("location_class_counts", {}).get(location, {})
+    loc_counts = model.get("location_class_counts", {}).get(_prior_location(location), {})
     n_loc = sum(loc_counts.values())
     p = (loc_counts.get(cls, 0) + LOCATION_ALPHA * p_global) / (n_loc + LOCATION_ALPHA)
     # Flattened and floored: a material never reported at this location so far
@@ -382,8 +406,65 @@ def _location_prior(model: Dict, cls: str, location: str, weight: Optional[float
     return weight * max(math.log(p), math.log(p_global) - 1.5)
 
 
+def _component_prior_scores(model: Dict, cls: str, location: str) -> Dict[str, float]:
+    """Historic analyst prior per component for a class, blended with the (class, location) prior."""
+    pri = model.get("component_priors", {}).get(cls, {})
+    loc_pri = model.get("component_priors_by_location", {}).get(f"{cls}|{_prior_location(location)}", {})
+    total = sum(pri.values())
+    scores = {c: v / max(1e-9, total) for c, v in pri.items()}
+    if loc_pri:
+        lt = sum(loc_pri.values())
+        w = lt / (lt + 5.0)
+        for c in set(scores) | set(loc_pri):
+            scores[c] = (1 - w) * scores.get(c, 0.0) + w * loc_pri.get(c, 0.0) / lt
+    return scores
+
+
+def no_direct_source_share(model: Dict, cls: Optional[str], location: str) -> float:
+    """Share of historic particles of this class (and location) whose analyst named no injector source."""
+    if not cls:
+        return 0.0
+    s = _component_prior_scores(model, cls, location)
+    tot = sum(s.values())
+    return round(min(MAX_SHARE, s.get(NO_INJECTOR_SOURCE, 0.0) / tot), 3) if tot else 0.0
+
+
+def _composition_rerank(model: Dict, cls: str, scores: Dict[str, float],
+                        xs: Optional[List[Dict[str, float]]], weight: Optional[float] = None) -> Dict[str, float]:
+    """Re-weight the component priors by how close the particle is to the historic
+    particles of each component within the class (component_prototypes).
+
+    score = prior * exp(COMPONENT_COMPOSITION_WEIGHT * log-kernel-density); components
+    without prototypes get the lowest density seen minus a margin. Returns scores
+    renormalised to the input total, so shares stay a within-class distribution.
+    """
+    protos = (model.get("component_prototypes") or {}).get(cls) or {}
+    weight = COMPONENT_COMPOSITION_WEIGHT if weight is None else weight
+    if not xs or not protos or weight <= 0 or not scores:
+        return scores
+    bw = model.get("bandwidth") or {el: SCALE_FLOOR[el] * BANDWIDTH_INFLATE for el in FEATURES}
+    ll = {}
+    for c in scores:
+        ps = protos.get(c)
+        if not ps:
+            continue
+        ds = [(p["w"], _mean_term(xs, p["x"], bw)) for p in ps]
+        mn = min(d for _, d in ds)
+        dens = sum(w * math.exp(-0.5 * (d - mn)) for w, d in ds) / sum(w for w, _ in ds)
+        ll[c] = -0.5 * mn + math.log(dens)
+    if not ll:
+        return scores
+    floor = min(ll.values()) - 2.0
+    top = max(ll.values())
+    raw = {c: max(1e-6, v) * math.exp(weight * (ll.get(c, floor) - top))
+           for c, v in scores.items()}
+    k = sum(scores.values()) / (sum(raw.values()) or 1.0)
+    return {c: v * k for c, v in raw.items()}
+
+
 def _rank_components(model: Dict, cls: str, location: str, top_k: int = 6,
-                     tiers: Optional[Tuple[Tuple[str, ...], Tuple[str, ...]]] = None) -> List[Dict]:
+                     tiers: Optional[Tuple[Tuple[str, ...], Tuple[str, ...]]] = None,
+                     xs: Optional[List[Dict[str, float]]] = None) -> List[Dict]:
     """Components for a material class, ordered by historic analyst priors.
 
     ``tiers`` (from a rule set) = (supported ids, low-prior ids): only those
@@ -391,26 +472,21 @@ def _rank_components(model: Dict, cls: str, location: str, top_k: int = 6,
     "low prior (no historic support)". ``None`` is the shipped behaviour.
     """
     if tiers is not None:
-        return _rank_components_tiered(model, cls, location, top_k, tiers)
+        return _rank_components_tiered(model, cls, location, top_k, tiers, xs=xs)
     names = _component_names()
-    pri = Counter(model.get("component_priors", {}).get(cls, {}))
-    loc_pri = model.get("component_priors_by_location", {}).get(f"{cls}|{location}", {})
-    total = sum(pri.values())
-    support = {c: v for c, v in pri.items()}
-    scores = Counter()
-    for c, v in pri.items():
-        scores[c] += v / max(1e-9, total)
-    if loc_pri:
-        lt = sum(loc_pri.values())
-        w = lt / (lt + 5.0)
-        for c, v in loc_pri.items():
-            scores[c] = (1 - w) * scores.get(c, 0.0) + w * v / lt
+    scores = _component_prior_scores(model, cls, location)
+    support = dict(model.get("component_priors", {}).get(cls, {}))
     if not scores:
         fam = CLASS_INFO.get(cls, {}).get("family_code", "")
         for i, c in enumerate(_family_components().get(fam, [])):
             scores[c] = 1.0 / (2.0 + i)
             support[c] = 0.0
-    ranked = scores.most_common(top_k)
+    # "No direct injector source" (the analyst wrote Nil) is reported separately
+    # (no_direct_source_share), not ranked as a part: ranked, it took a top-3 slot
+    # in 49 of 299 labelled CV particles where the analyst did name a part.
+    scores.pop(NO_INJECTOR_SOURCE, None)
+    scores = _composition_rerank(model, cls, scores, xs)
+    ranked = sorted(scores.items(), key=lambda kv: -kv[1])[:top_k]
     s_tot = sum(v for _, v in ranked) or 1.0
     return [
         {
@@ -426,18 +502,15 @@ def _rank_components(model: Dict, cls: str, location: str, top_k: int = 6,
 
 
 def _rank_components_tiered(model: Dict, cls: str, location: str, top_k: int,
-                            tiers: Tuple[Tuple[str, ...], Tuple[str, ...]]) -> List[Dict]:
+                            tiers: Tuple[Tuple[str, ...], Tuple[str, ...]],
+                            xs: Optional[List[Dict[str, float]]] = None) -> List[Dict]:
+    """Rule-set tiers: the listed components only (a rule set may list NO_INJECTOR_SOURCE explicitly)."""
     supported, low_prior = list(tiers[0]), [c for c in tiers[1] if c not in tiers[0]]
     names = _component_names()
     pri = model.get("component_priors", {}).get(cls, {})
-    loc_pri = model.get("component_priors_by_location", {}).get(f"{cls}|{location}", {})
-    total = sum(pri.values())
-    scores = {c: (v / total if total else 0.0) for c, v in pri.items()}
-    if loc_pri:
-        lt = sum(loc_pri.values())
-        w = lt / (lt + 5.0)
-        for c in set(scores) | set(loc_pri):
-            scores[c] = (1 - w) * scores.get(c, 0.0) + w * loc_pri.get(c, 0.0) / lt
+    scores = _component_prior_scores(model, cls, location)
+    sup_scores = _composition_rerank(model, cls, {c: scores[c] for c in supported if c in scores}, xs)
+    scores = {**scores, **sup_scores}
     # supported tier: by historic prior, ties keep the rule set's order
     sup_sorted = sorted(supported, key=lambda c: (-scores.get(c, 0.0), supported.index(c)))
     ordered = [(c, scores.get(c, 0.0), False) for c in sup_sorted] + [(c, 0.0, True) for c in low_prior]
@@ -505,6 +578,7 @@ def predict_crin_particle(
                 "label": info["label"], "grade": info["grade"], "confidence": conf,
                 "is_external": bool(info.get("external")),
                 "components": _rank_components(model, cls, location, tiers=tiers_of(cls)) if not info.get("external") else [],
+                "no_direct_source_share": no_direct_source_share(model, cls, location),
                 "alternatives": [],
                 "reason": ("Spectra are dominated by C/O with little metal: non-metallic particle."
                            if cls == "ORGANIC" else
@@ -583,10 +657,10 @@ def predict_crin_particle(
          "probability": round(v, 3)}
         for k, v in post[1:4] if v >= 0.02
     ]
-    components = [] if info.get("external") else _rank_components(model, top_cls, location, tiers=tiers_of(top_cls))
+    components = [] if info.get("external") else _rank_components(model, top_cls, location, tiers=tiers_of(top_cls), xs=xs)
     if decision == "ambiguous" and len(post) > 1 and not CLASS_INFO[post[1][0]].get("external"):
         seen = {c["component_id"] for c in components}
-        for c in _rank_components(model, post[1][0], location, top_k=3, tiers=tiers_of(post[1][0])):
+        for c in _rank_components(model, post[1][0], location, top_k=3, tiers=tiers_of(post[1][0]), xs=xs):
             if c["component_id"] not in seen:
                 c = dict(c, share=round(c["share"] * second_p, 3), basis=c["basis"] + " (alternative material)")
                 components.append(c)
@@ -609,6 +683,7 @@ def predict_crin_particle(
         "historic_particles": candidates[top_cls].get("n_particles", 0),
         "alternatives": alternatives,
         "components": components,
+        "no_direct_source_share": 0.0 if info.get("external") else no_direct_source_share(model, top_cls, location),
         "median_metal_basis": {k: round(v, 2) for k, v in med.items() if v >= 0.05},
         "reason": reason + coating_note,
     }

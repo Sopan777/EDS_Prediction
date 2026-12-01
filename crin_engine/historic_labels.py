@@ -190,9 +190,17 @@ LOCATION_RULES = [
 _LOC_COMPILED = [(re.compile(p, re.I), v) for p, v in LOCATION_RULES]
 
 
+LOCATION_CODES = {v for _, v in LOCATION_RULES} | {"OTHER", "UNKNOWN"}
+
+
 def normalize_location(text: str) -> str:
     if not text:
         return "UNKNOWN"
+    # already a location code (dataset rows, UI selections): keep it. Without this,
+    # "NB_SEAT" / "Z_HOLE" / "O_RING_AREA" fall through the regexes (the underscore
+    # is not whitespace) and become "OTHER", which drops the location prior.
+    if text.strip().upper() in LOCATION_CODES:
+        return text.strip().upper()
     for rx, v in _LOC_COMPILED:
         if rx.search(text):
             return v

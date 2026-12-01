@@ -1,19 +1,22 @@
 {
  "crin_artifacts": {
-  "crin_engine/knowledge/crin_historic_model.json": "cb1bd40dbc3428ce78122963d7db2f1ab4089614fc8e66b1204c1432073bfff2",
+  "crin_engine/knowledge/crin_historic_model.json": "9e692a2a71e93a4b901cd5f26efa4a86ccc1368478f5963cdfa24268840a1b91",
   "data/historic/crin_sites.csv": "1af778709ada83ef49bfe7eae7d68279ce06ccab4a4a151f182e04749475c98f",
   "data/historic/crin_spectra.jsonl": "310e0ad896093a1b6a7b0b0cee5cf48c24bb5e4f681535474921600a9af81d72",
-  "data/historic/crin_validation.json": "df478559a6adfc63ecfa77e111924477a8b23455035c3cd1e2fc8d46407cddf3"
+  "data/historic/crin_validation.json": "a5c9356799d95313c900236e8ff099c82f7cff984881299774147b32a0d8bcd0"
  },
  "knowledge_files": {
   "crin_engine/knowledge/component_aliases.json": "0511e1a7ced6782bf24b7d6f694ff8e63a96cb460a20a0731fc325d343f0c304",
-  "crin_engine/knowledge/crin_historic_model.json": "cb1bd40dbc3428ce78122963d7db2f1ab4089614fc8e66b1204c1432073bfff2",
+  "crin_engine/knowledge/crin_historic_model.json": "9e692a2a71e93a4b901cd5f26efa4a86ccc1368478f5963cdfa24268840a1b91",
+  "crin_engine/knowledge/family_corrections.proposed.json": "d33358ee2f8b11f59610f1eede1ab1495acb5fadc16eac6a760060ec74a0cf74",
   "crin_engine/knowledge/injector_components.json": "d2f5ec9a832ca73e7bdf4be650dcbac4c37440583f36f45a86bcc9d7d1867163",
-  "crin_engine/knowledge/material_families.json": "455a099cc48af195e66cb81b54cf5c2fda924dfe5298c0e943da416e49cdae02",
+  "crin_engine/knowledge/material_families.json": "cddb1f48b802957fc2e7f66902b3dda6b1b010911a4b18e7dcd493745add5452",
   "crin_engine/knowledge/nap_stations.json": "4bbeff701e3be7ba085310aaa47970f184d07e31cab577f425aac74396037b82",
   "rule_engine/knowledge/component_aliases.json": "3662b0dfad47247a5259909a664abdefa3dbe313248e101be47fd99820d70cf5",
   "rule_engine/knowledge/component_fingerprints.json": "d69b9f123a9fd90bfdec53817fe7c7fd3b8bcee592526f6d17c3901736bbd554",
-  "rule_engine/knowledge/materials.json": "2f6e5041997aaa8af3dc2cfde38887ce02650068635ec30cacc7925f0c710e22",
+  "rule_engine/knowledge/cri_historic_model.json": "7d7cee5283fa93ae5f089939fa77c83f8891094904f62b2d9ec0d89ff15ff7ba",
+  "rule_engine/knowledge/family_corrections.proposed.json": "05804192997db58982ff9d074dab1629fb0622d47e35570ad5a99893b3f65498",
+  "rule_engine/knowledge/materials.json": "a160a47581de01bd10af5fe30a1c63f24a84f5d04ff258103b5b7e9ff046a9eb",
   "rule_engine/knowledge/sigma_model.json": "898815cc10764c6ccbcca7ae2e2a749e55767f6019223e5e294b06cf3906c5a7",
   "rule_engine/knowledge/trusted_isp_store.json": "77a039d0579db9c1806079dc57b9c9bf3dd3f119a6757b05623569335e9f4464",
   "rule_engine/rules/rules.json": "8115124b6dac4225a70dc9b32ce21ff8b7bc710834212b11868635cf6e23b978"

@@ -1,4 +1,4 @@
-﻿"""
+"""
 tests/test_bug_exploration.py
 =============================
 Property 1 (Bug Condition) exploration tests for the
@@ -78,12 +78,12 @@ def test_cri_validation_report_is_complaint_grouped():
 # ---------------------------------------------------------------------------
 def test_cri_weak_components_beat_grouped_baseline():
     """Confirmed target (task 5.5, docs/cri_engine_comparison.md): the CRI default
-    stays rule_engine; for each weak component the best selectable engine must
+    is the historic model with rule fallback; for each weak component the best selectable engine must
     beat the grouped rule_engine hit@3 baseline, or the component is
     "insufficient data (n=...)". The 95 % overall figure is not required."""
     from services.rules.ruleset import SHIPPED_ENGINE
 
-    assert SHIPPED_ENGINE["cri"] == "rule_engine"
+    assert SHIPPED_ENGINE["cri"] == "historic_model"  # switched after the full CRI data set (docs/cri_engine_comparison.md)
     path = HISTORIC / "cri_validation.json"
     assert path.exists(), "no CRI grouped validation report"
     rep = json.loads(path.read_text(encoding="utf-8"))

@@ -12,7 +12,7 @@ import math
 import secrets
 import time
 from datetime import datetime
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple
 
 logger = logging.getLogger("dhatu_bodh")
 
@@ -311,19 +311,27 @@ def _cri_historic_particle(spectra_list: List[Dict[str, float]], location: Optio
         return None
 
 
+def _class_label(code: Optional[str]) -> str:
+    from rule_engine.historic_particle import class_label
+
+    return class_label(code) if code else "not available"
+
+
 def _historic_block(res: Dict[str, Any]) -> Dict[str, Any]:
     names = res.get("components") or []
     return {
         "model": "cri_historic_particle_model",
         "decision": res.get("decision"),
         "familyCode": res.get("family_code"),
-        "materialFamily": (get_kb().families.get(res.get("family_code"), {}) or {}).get("label", res.get("family_code")),
+        "materialFamily": ("Non-injector material (external source)" if res.get("is_external")
+                           else _class_label(res.get("family_code"))),
         "confidence": res.get("confidence", 0.0),
         "confidencePct": round(100 * (res.get("confidence") or 0.0)),
         "isExternal": bool(res.get("is_external")),
         "location": res.get("location"),
         "reason": res.get("reason", ""),
         "historicParticles": res.get("historic_particles", 0),
+        "noDirectSourceShare": res.get("no_direct_source_share", 0.0),
         "alternatives": res.get("alternatives", []),
         "medianMetalBasis": res.get("median_metal_basis", {}),
         "candidateComponents": [{
@@ -334,8 +342,23 @@ def _historic_block(res: Dict[str, Any]) -> Dict[str, Any]:
     }
 
 
-def _apply_cri_engine(payload: Dict[str, Any], rules, spectra_list, location, top_score, decision_val) -> None:
-    """Record the rule set / engine and apply the engine choice of C.6 (in place)."""
+def _particle_groups(n: int, spectra_details: Optional[List[Dict[str, Any]]]) -> "List[Tuple[str, List[int]]]":
+    """Spectrum indices per particle (site). Reports describe one particle per site; without
+    site information all spectra form one particle (the previous behaviour)."""
+    groups: Dict[str, List[int]] = {}
+    for i in range(n):
+        det = (spectra_details[i] if spectra_details and i < len(spectra_details) else None) or {}
+        groups.setdefault(str(det.get("site_name") or det.get("siteName") or "Particle 1"), []).append(i)
+    return list(groups.items())
+
+
+def _apply_cri_engine(payload: Dict[str, Any], rules, spectra_list, location, top_score, decision_val,
+                      spectra_details: Optional[List[Dict[str, Any]]] = None) -> None:
+    """Record the rule set / engine and apply the engine choice of C.6 (in place).
+
+    The historic model is trained on analyst particles, so a report with several particles
+    (sites) is predicted per particle; the particle with the most spectra is the headline and
+    every particle is listed under ``particles``."""
     from services.rules.ruleset import cri_component_prior_weight
     from rule_engine.scoring import MIN_COMPATIBILITY
 
@@ -343,12 +366,32 @@ def _apply_cri_engine(payload: Dict[str, Any], rules, spectra_list, location, to
     payload["predictionEngine"] = rules.engine_meta()
     if rules.engine == "rule_engine":
         return
-    hp = _cri_historic_particle(spectra_list, location, rules)
-    if not hp:
+    groups = _particle_groups(len(spectra_list), spectra_details)
+    particle_results = []
+    for site, idxs in groups:
+        r = _cri_historic_particle([spectra_list[i] for i in idxs], location, rules)
+        if not r:
+            break
+        particle_results.append((site, idxs, r))
+    if not particle_results:
         payload["predictionEngine"]["note"] = "historic CRI model not built; rule engine used"
         return
+    site, head_idxs, hp = max(particle_results, key=lambda t: len(t[1]))
     model = hp.pop("model")
+    for _, _, r in particle_results:
+        r.pop("model", None)
     payload["historicParticle"] = _historic_block(hp)
+    spectrum_particle = {}
+    if len(particle_results) > 1:
+        payload["particles"] = []
+        for p_idx, (s, idxs, r) in enumerate(particle_results, start=1):
+            blk = _historic_block(r)
+            payload["particles"].append({**blk, "particleIndex": p_idx, "siteName": s,
+                                         "spectrumIndices": [i + 1 for i in idxs],
+                                         "isHeadline": idxs is head_idxs})
+            for i in idxs:
+                spectrum_particle[i] = (p_idx, blk)
+        payload["particleCount"] = len(particle_results)
 
     if rules.engine == "combined":
         from rule_engine import historic_particle as HP
@@ -381,9 +424,13 @@ def _apply_cri_engine(payload: Dict[str, Any], rules, spectra_list, location, to
         return
 
     # historic_model: the particle model's answer is the headline unless it abstains
-    if hp.get("decision") in ("identified", "ambiguous") and not hp.get("is_external"):
+    if hp.get("decision") in ("identified", "ambiguous"):
         block = payload["historicParticle"]
+        rule_by_id = {c.get("component_id"): c for c in payload.get("candidateComponents", [])}
         comps = [{
+            # fingerprint fields of the rule-engine candidate (when the part has a fingerprint) keep the
+            # API contract of candidateComponents; the historic fields below overlay them
+            **{k: v for k, v in rule_by_id.get(c["component_id"], {}).items() if k not in ("isTopMatch",)},
             "id": f"cand-{str(c['component_id']).lower().replace('_', '-')}",
             "name": c["name"], "component_id": c["component_id"], "partNumber": c["component_id"],
             "category": "Historic analyst reports", "nominalAlloy": block["familyCode"],
@@ -392,10 +439,22 @@ def _apply_cri_engine(payload: Dict[str, Any], rules, spectra_list, location, to
             "compatibility": round(min(0.95, block["confidence"] * (c["share"] or 0.0) /
                                        max(1e-9, (block["candidateComponents"][0]["share"] or 1.0))), 4),
             "sampleCount": c["historicSupport"], "fingerprintQuality": "HISTORIC",
-            "decision": block["decision"], "matchedElements": [], "missingElements": [],
-            "evidenceSufficiency": 1.0, "elementDistances": {}, "notes": c["notes"], "basis": c["basis"],
+            "decision": block["decision"],
+            # fingerprint evidence comes from the rule-engine candidate when there is one
+            "matchedElements": rule_by_id.get(c["component_id"], {}).get("matchedElements", []),
+            "missingElements": rule_by_id.get(c["component_id"], {}).get("missingElements", []),
+            "evidenceSufficiency": rule_by_id.get(c["component_id"], {}).get("evidenceSufficiency", 1.0),
+            "elementDistances": rule_by_id.get(c["component_id"], {}).get("elementDistances", {}),
+            "notes": c["notes"], "basis": c["basis"],
             "share": c["share"], "historicSupport": c["historicSupport"], "isTopMatch": i == 0,
         } for i, c in enumerate(block["candidateComponents"])]
+        # fingerprint-only candidates the historic model did not list stay visible (low rank, share 0)
+        listed = {c["component_id"] for c in comps}
+        for rc in payload.get("candidateComponents", []):
+            if rc.get("component_id") in listed or len(comps) >= len(block["candidateComponents"]) + 3:
+                continue
+            comps.append({**rc, "isTopMatch": False, "share": 0.0, "historicSupport": 0.0,
+                          "basis": "fingerprint only (not in historic model ranking)"})
         payload["ruleEngine"] = {
             "decision": payload["decision"], "materialFamily": payload["materialFamily"],
             "familyCode": payload["familyCode"], "compatibility": payload["compatibility"],
@@ -411,6 +470,10 @@ def _apply_cri_engine(payload: Dict[str, Any], rules, spectra_list, location, to
             "candidateComponents": comps, "candidates": comps,
             "topCandidate": comps[0] if comps else None,
         })
+        for i, sp in enumerate(payload.get("perSpectrum", [])):
+            p_idx, blk = spectrum_particle.get(i, (1, block))
+            sp["particlePrediction"] = {"decision": blk["decision"], "materialFamily": blk["materialFamily"],
+                                        "familyCode": blk["familyCode"], "particleIndex": p_idx}
 
 
 def run_prediction(
@@ -711,7 +774,7 @@ def run_prediction(
         "reportMetadata": report_metadata or {},
     }
 
-    _apply_cri_engine(full_payload, rules, spectra_list, location, top_score, decision_val)
+    _apply_cri_engine(full_payload, rules, spectra_list, location, top_score, decision_val, spectra_details)
     candidates_list = full_payload["candidateComponents"]
     top_candidate = full_payload["topCandidate"]
 

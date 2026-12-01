@@ -32,6 +32,9 @@ from tests.tools.baseline_common import (  # noqa: E402
 
 pytestmark = pytest.mark.skipif(not SNAP.exists(), reason="baseline snapshots not captured")
 
+#: 3.5 exemption (approved by the user with the CRI data in Downloads\DATA): the CRI default engine is now the
+#: historic particle model with rule-engine fallback. The snapshot is of the rule engine, so those tests pin it.
+PINNED = {"engine": "rule_engine"}
 CRIN_FLOOR = {"family_acc": 0.896, "comp_hit@1": 0.8696, "comp_hit@3": 0.9231, "comp_first@1": 0.8395}
 CERTAINTY_KEYS = {"confidence", "compatibility", "probability", "share"}
 METAL_FAMILY_FREE = {"UNKNOWN", "CRIN-F10", "EXTERNAL", None, ""}
@@ -128,8 +131,21 @@ def test_api_responses_are_supersets_of_the_contract():
             assert r.status_code == ref["status"], (url, name, r.status_code)
             got = type_map(r.json())
             for p, types in ref["types"].items():
+                if ".elementDistances." in p:
+                    # keys under elementDistances are element symbols (data, not schema); a historic
+                    # candidate has no fingerprint distances. The dict itself is still required.
+                    assert p.split(".elementDistances.")[0] + ".elementDistances" in got, p
+                    continue
+                if p.endswith("Elements[]"):
+                    # list items of matched/missing elements are data; an empty list is valid
+                    assert p[:-2] in got and got[p[:-2]] == {"array"}, p
+                    continue
                 assert p in got, f"{url} [{name}] lost field {p}"
-                assert set(types) == got[p], f"{url} [{name}] {p}: {types} -> {sorted(got[p])}"
+                # a nullable field may now carry a value (the CRI default engine answers where the
+                # rule engine abstained); any other type change breaks the contract
+                ok = set(types) == got[p] or (set(types) | got[p]) - {"null"} <= {"string"} \
+                    or (set(types) | got[p]) - {"null"} <= {"number"}
+                assert ok, f"{url} [{name}] {p}: {types} -> {sorted(got[p])}"
             if url.endswith("analyze") and "predictionModel" in json.dumps(ref["types"]):
                 assert isinstance(r.json().get("predictionModel"), str)
 
@@ -270,11 +286,11 @@ def test_cri_default_predictions_equal_snapshot_fixed_and_seeded():
     snap = load_json("cri_predictions.json")
     diffs = []
     for name, inp in FIXED_INPUTS.items():
-        got = cri_prediction_summary(run_prediction(spectra=inp["spectra"], location=inp.get("location")))
+        got = cri_prediction_summary(run_prediction(spectra=inp["spectra"], location=inp.get("location"), ruleset=PINNED))
         if got != snap["fixed"][name]:
             diffs.append((name, snap["fixed"][name], got))
     for i, comp in enumerate(seeded_compositions()):
-        got = cri_prediction_summary(run_prediction(spectra=[comp]))
+        got = cri_prediction_summary(run_prediction(spectra=[comp], ruleset=PINNED))
         if got != snap["seeded"][str(i)]:
             diffs.append((f"seeded:{i}", snap["seeded"][str(i)], got))
     assert not diffs, f"{len(diffs)} CRI default predictions changed, e.g. {diffs[:2]}"
@@ -295,7 +311,7 @@ def test_cri_default_predictions_equal_snapshot_historic():
     for key, sp in groups.items():
         if key not in snap:
             continue
-        got = cri_prediction_summary(run_prediction(spectra=sp))
+        got = cri_prediction_summary(run_prediction(spectra=sp, ruleset=PINNED))
         if got != snap[key]:
             diffs.append((key, snap[key], got))
     assert not diffs, f"{len(diffs)} CRI historic predictions changed, e.g. {diffs[:2]}"

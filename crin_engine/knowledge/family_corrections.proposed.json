@@ -1,13 +1,7 @@
 {
  "workspace": "crin",
- "generated_at": "2026-11-20 15:27:46",
- "status": "APPROVED (tiers, ordering, priors only; element_bands excluded) - not applied; run --apply",
- "approved": {
-  "scope": "tiers_ordering_priors",
-  "element_bands": false,
-  "approved_by": "user",
-  "task": "8.5"
- },
+ "generated_at": "2026-12-01 23:15:02",
+ "status": "PROPOSED - not applied; review, then run --apply",
  "families": {
   "CRIN-F1a": {
    "components": [
@@ -98,27 +92,6 @@
     }
    }
   },
-  "CRIN-F4": {
-   "components": [
-    "INJECTOR_BODY",
-    "MAGNET_SLEEVE",
-    "MAGNET_CORE",
-    "ARMATURE_PLATE",
-    "ADJUSTING_DISC",
-    "MAGNET_HOUSING",
-    "SETTING_RING_GAUGE"
-   ],
-   "low_prior_components": [],
-   "component_priors": {
-    "INJECTOR_BODY": 186.874,
-    "MAGNET_SLEEVE": 97.882,
-    "MAGNET_CORE": 85.894,
-    "ARMATURE_PLATE": 52.67,
-    "ADJUSTING_DISC": 38.529,
-    "MAGNET_HOUSING": 9.838,
-    "SETTING_RING_GAUGE": 8.267
-   }
-  },
   "CRIN-F6": {
    "components": [
     "NOZZLE_SPRING",
@@ -140,17 +113,6 @@
     }
    }
   },
-  "CRIN-F7": {
-   "components": [
-    "OVERLIFT_SETTING_RING_GAUGE",
-    "NOZZLE_BODY"
-   ],
-   "low_prior_components": [],
-   "component_priors": {
-    "OVERLIFT_SETTING_RING_GAUGE": 4.0,
-    "NOZZLE_BODY": 0.0
-   }
-  },
   "CRIN-F8": {
    "components": [
     "TERMINAL",
@@ -170,19 +132,6 @@
      "min": 0.56,
      "max": 22.598
     }
-   }
-  },
-  "CRIN-F10": {
-   "components": [
-    "MAGNET_GROUP_PLASTIC",
-    "O_RING",
-    "PIN_O_RING"
-   ],
-   "low_prior_components": [],
-   "component_priors": {
-    "MAGNET_GROUP_PLASTIC": 2.0,
-    "O_RING": 1.0,
-    "PIN_O_RING": 0.0
    }
   }
  }

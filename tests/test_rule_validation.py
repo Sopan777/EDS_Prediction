@@ -26,8 +26,12 @@ def test_report_has_every_family_and_required_columns():
 def test_crin_injector_body_is_added_to_the_cr_mn_family():
     rows = {(r["family"], r["component"]): r for r in _rep("crin")["components"]}
     ib = rows[("CRIN-F4", "INJECTOR_BODY")]
-    assert ib["action"] == "added" and ib["support"] >= V.MIN_SUPPORT and ib["co_listing_share"] >= V.MIN_SHARE
-    assert not ib["listed_in_family"]
+    assert ib["support"] >= V.MIN_SUPPORT and ib["co_listing_share"] >= V.MIN_SHARE
+    # before `--apply` the validator proposes adding it; once the correction is applied it is listed and kept
+    if ib["listed_in_family"]:
+        assert ib["action"] == "kept"
+    else:
+        assert ib["action"] == "added"
 
 
 def test_spec_confirmed_components_are_kept_even_without_support():

@@ -82,7 +82,7 @@ def _eval_alpha(sites, spectra, rule_by_key, keys, k_inner: int = 3) -> float:
 def compare_engines(cv_sites, ho_sites, spectra, k, base_cv, base_ho, ruleset_file=None) -> Dict[str, Any]:
     rule_by_key = {r["site_key"]: r for r in base_cv + base_ho}
     sites_all = {**cv_sites, **ho_sites}
-    hist_recs, comb_recs, alphas = [], [], Counter()
+    hist_recs, comb_recs, fb_recs, alphas = [], [], [], Counter()
     for fold in range(k):
         test = [x for x, s in cv_sites.items() if fold_of(s["report_id"], k) == fold and x in rule_by_key]
         train = [x for x, s in cv_sites.items() if fold_of(s["report_id"], k) != fold]
@@ -97,6 +97,10 @@ def compare_engines(cv_sites, ho_sites, spectra, k, base_cv, base_ho, ruleset_fi
             base = rule_by_key[x]
             hist_recs.append({**base, "pred_family": hist_fam, "pred_components": hist_comps,
                               "pred_decision": res["decision"], "pred_confidence": res["confidence"]})
+            fb = hist_recs[-1]
+            if hist_fam in ("ABSTAIN", "") and base["pred_family"] != "ABSTAIN":  # historic abstains: rule-engine headline
+                fb = {**fb, "pred_family": base["pred_family"], "pred_components": base["pred_components"]}
+            fb_recs.append(fb)
             ranked = combined_components(base, model, _location(site), alpha, hist_fam)
             comb_recs.append({**base, "pred_components": [c for c, _, _ in ranked][:6],
                               "alpha": alpha, "basis": {c: b for c, _, b in ranked[:6]}})
@@ -124,6 +128,7 @@ def compare_engines(cv_sites, ho_sites, spectra, k, base_cv, base_ho, ruleset_fi
         "rule_engine": block(base_cv, "rule_engine"),
         "historic_model": block(hist_recs, "historic_model"),
         "combined": block(comb_recs, "combined") | {"alpha_per_fold": dict(alphas)},
+        "historic_with_fallback": block(fb_recs, "historic_with_fallback"),
     }
     holdout = {
         "rule_engine": block(base_ho, "rule_engine"),
@@ -156,7 +161,25 @@ def b3_decision(comparison: Dict[str, Any], target_hit3: float = 0.95) -> Dict[s
         ok_weak &= passed
         rows[c] = {"baseline": b, "combined": f, "pass": passed}
     overall_ok = comb["comp_hit@3"] >= target_hit3 and comb["comp_hit@3"] >= base["comp_hit@3"]
+    hf = comparison.get("historic_with_fallback")
+    hf_rows, hf_ok = {}, False
+    if hf:
+        hf_ok = hf["family_acc"] > base["family_acc"] and hf["comp_hit@3"] > base["comp_hit@3"]
+        for c in WEAK_COMPONENTS:
+            b = base["per_component_recall"].get(c, "insufficient data (n=0)")
+            f = hf["per_component_recall"].get(c, "insufficient data (n=0)")
+            if isinstance(f, str):
+                hf_rows[c] = {"baseline": b, "historic_with_fallback": f, "pass": True, "note": "insufficient data"}
+                continue
+            passed = f["hit@3"] > (b["hit@3"] if isinstance(b, dict) else 0.0)
+            hf_ok &= passed
+            hf_rows[c] = {"baseline": b, "historic_with_fallback": f, "pass": passed}
     return {
+        "historic_with_fallback": {"weak_components": hf_rows,
+                                   "family_acc": [base["family_acc"], hf["family_acc"]] if hf else None,
+                                   "comp_hit@3": [base["comp_hit@3"], hf["comp_hit@3"]] if hf else None,
+                                   "accept_as_default": bool(hf_ok)},
+        "accept_historic_with_fallback_as_default": bool(hf_ok),
         "weak_components": rows,
         "overall_hit@3": {"baseline": base["comp_hit@3"], "combined": comb["comp_hit@3"], "target": target_hit3},
         "weak_rule_pass": ok_weak,

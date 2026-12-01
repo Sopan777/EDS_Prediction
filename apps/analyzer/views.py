@@ -15,6 +15,7 @@ from services.eds.extractor import (
     generate_excel_template_bytes,
     HAVE_PDF,
 )
+from services.eds.report_sites import apply_report_sites
 from services.prediction.engine import run_prediction
 from services.knowledge.kb import get_all_families_mapped, get_kb
 
@@ -231,6 +232,12 @@ class AnalyzeAPIView(View):
                 spectra_list, analysed_elements, file_meta = extract_all_spectra_from_file(
                     file_bytes, source_filename
                 )
+                file_meta = file_meta or {}
+                # analyst particle grouping + "Location of particle" from Word reports (the
+                # grouping the historic CRI model was trained on)
+                sites = apply_report_sites(file_bytes, spectra_list, file_meta)
+                if sites:
+                    file_meta['particleGrouping'] = sites
             except Exception as err:
                 return JsonResponse({'error': f'Failed to process uploaded file: {str(err)}'}, status=400)
         else:
@@ -288,6 +295,7 @@ class AnalyzeAPIView(View):
             or request.POST.get('location')
             or (body.get('location') if isinstance(body, dict) else None)
             or file_meta.get('location')
+            or (file_meta.get('report_metadata') or {}).get('location')
         )
         spectra_details = (
             file_meta.get('spectra_details')

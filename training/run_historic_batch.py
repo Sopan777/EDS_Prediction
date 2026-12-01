@@ -16,8 +16,9 @@ Family_Metrics, Component_Metrics, Rule_Validation, Confusion,
 Excluded_Flagged.
 
 --ruleset FILE applies a CRIN rule set (sparse overrides JSON) to the CRIN
-particle predictions; CRI always reports the shipped rule engine (the engine
-comparison lives in data/historic/cri_validation.json).
+particle predictions. CRI reports the shipped default engine (historic particle
+model with rule-engine fallback, fitted per fold); the full engine comparison
+lives in data/historic/cri_validation.json.
 """
 from __future__ import annotations
 
@@ -90,21 +91,43 @@ def crin_records(folds: int, params=None) -> List[dict]:
     return recs
 
 
-def cri_records(folds: int) -> List[dict]:
+CRI_ENGINE_LABEL = {
+    "rule_engine": "rule_engine",
+    "historic_model": "historic_model (historic particle model + rule-engine fallback)",
+}
+
+
+def cri_records(folds: int, engine: str = "historic_model") -> List[dict]:
+    """CRI particle predictions under complaint-grouped CV.
+
+    ``historic_model`` (the shipped default) fits the CRI particle model on the other folds and
+    uses the rule-engine result when the model abstains; ``rule_engine`` needs no training.
+    """
+    from training.cri_engine_compare import _fit, _historic_pred
     from training.evaluate_cri_historic import load, rule_engine_particle
 
     sites, spectra = load(include_holdout=False)
+    models = {}
+    if engine == "historic_model":
+        for fold in range(folds):
+            models[fold] = _fit(sites, spectra, [k for k, s in sites.items() if fold_of(s["report_id"], folds) != fold])
     recs = []
     for k, s in sites.items():
         sp = spectra.get(k)
         if not sp:
             continue
+        fold = fold_of(s["report_id"], folds)
         p = rule_engine_particle(sp, s.get("location", ""))
+        fam, comps, decision, conf = p["family"], p["components"], p["decision"], p["compatibility"]
+        if engine == "historic_model":
+            h_fam, h_comps, res = _historic_pred(models[fold], sp, s)
+            if not (h_fam in ("ABSTAIN", "") and p["family"] != "ABSTAIN"):
+                fam, comps, decision, conf = h_fam, h_comps, res["decision"], res["confidence"]
         tf, tc = _truth(s)
         recs.append({
-            "workspace": "cri", "site": s, "key": k, "fold": fold_of(s["report_id"], folds), "truth_family": tf,
-            "truth_components": tc, "pred_family": p["family"], "pred_components": p["components"],
-            "decision": p["decision"], "confidence": p["compatibility"],
+            "workspace": "cri", "site": s, "key": k, "fold": fold, "truth_family": tf,
+            "truth_components": tc, "pred_family": fam, "pred_components": comps,
+            "decision": decision, "confidence": conf,
         })
     return recs
 
@@ -182,7 +205,7 @@ def build_workbook(workspaces: List[str], folds: int, out_dir: Path, params=None
             status = cri_val.get("status", "partial")
             missing = f"{len((cri_val.get('missing_inputs') or {}).get('raw_reports', []))} complaints without raw CRI report"
         summary_rows.append([
-            ws_name, now, "combined (historic particle model + rule-engine fallback)" if ws_name == "crin" else "rule_engine",
+            ws_name, now, "combined (historic particle model + rule-engine fallback)" if ws_name == "crin" else CRI_ENGINE_LABEL["historic_model"],
             "version 0 (shipped defaults)" if params is None else "custom rule set", folds, len(recs), n_ft,
             res["particles_component_labelled"], res["family_acc"], res["family_abstain_rate"], res["comp_hit@1"],
             res["comp_hit@3"], res["comp_first@1"],

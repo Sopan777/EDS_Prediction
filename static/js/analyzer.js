@@ -784,6 +784,13 @@ async function triggerPrediction(openDedicatedPage = true) {
         },
         body: JSON.stringify({
           spectra: spectraPayload,
+          // particle (site) of each spectrum from the extracted report, so the
+          // server groups spectra by particle instead of pooling them all
+          spectra_details: spectraListState.map((spec, i) => ({
+            label: spec.label || `Spectrum ${i + 1}`,
+            site_name: spec.siteName || '',
+            page: spec.page || null,
+          })),
           declared_material: declaredMaterial || undefined,
         }),
       });
