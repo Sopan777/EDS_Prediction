@@ -13,6 +13,12 @@ olefile>=0.47,<1
 pandas>=2.0.0
 numpy>=1.24.0
 openpyxl>=3.1.0
+# pandas uses xlrd to read legacy .xls uploads.
+xlrd>=2.0.2,<3
+
+# --- WSGI Servers ---
+gunicorn>=23,<26; sys_platform != "win32"
+waitress>=3.0.2,<4; sys_platform == "win32"
 
 # --- Testing & Quality Assurance ---
 pytest>=8.0.0
@@ -23,4 +29,5 @@ hypothesis>=6.100
 
 # Bosch deployment profile
 Authlib>=1.9,<2
+joserfc>=1.8,<2
 requests>=2.32,<3
