@@ -15,6 +15,7 @@ from services.eds.extractor import (
     generate_excel_template_bytes,
     HAVE_PDF,
 )
+from services.eds.report_sites import apply_report_sites
 from services.prediction.engine import run_prediction
 from services.knowledge.kb import get_all_families_mapped, get_kb
 
@@ -134,7 +135,7 @@ def prediction_results_view(request: HttpRequest) -> HttpResponse:
             if rec:
                 latest_pred = _reconstruct_full_result_from_history_record(rec)
                 request.session['latest_prediction'] = latest_pred
-        except Exception as err:  # R-5
+        except Exception as err:
             logging.getLogger("dhatu_bodh").warning("results page: history record %s not loaded: %s", history_id, err)
 
     if not latest_pred:
@@ -231,6 +232,12 @@ class AnalyzeAPIView(View):
                 spectra_list, analysed_elements, file_meta = extract_all_spectra_from_file(
                     file_bytes, source_filename
                 )
+                file_meta = file_meta or {}
+                # analyst particle grouping + "Location of particle" from Word reports (the
+                # grouping the historic CRI model was trained on)
+                sites = apply_report_sites(file_bytes, spectra_list, file_meta)
+                if sites:
+                    file_meta['particleGrouping'] = sites
             except Exception as err:
                 return JsonResponse({'error': f'Failed to process uploaded file: {str(err)}'}, status=400)
         else:
@@ -288,6 +295,7 @@ class AnalyzeAPIView(View):
             or request.POST.get('location')
             or (body.get('location') if isinstance(body, dict) else None)
             or file_meta.get('location')
+            or (file_meta.get('report_metadata') or {}).get('location')
         )
         spectra_details = (
             file_meta.get('spectra_details')
@@ -318,7 +326,7 @@ class AnalyzeAPIView(View):
             result['extracted_elements'] = analysed_elements
             try:
                 request.session['latest_prediction'] = result
-            except Exception as err:  # R-5
+            except Exception as err:
                 logging.getLogger("dhatu_bodh").warning("analyze: could not store the result in the session: %s", err)
             return JsonResponse(result)
         except Exception as err:
@@ -377,7 +385,7 @@ class PredictSingleSpectrumAPIView(View):
                         request.session['latest_prediction'] = latest
                         if not analysis_id:
                             analysis_id = latest.get('analysisId')
-            except Exception as err:  # R-5
+            except Exception as err:
                 logging.getLogger("dhatu_bodh").warning("predict-spectrum: session update failed: %s", err)
 
             if analysis_id:
@@ -394,7 +402,7 @@ class PredictSingleSpectrumAPIView(View):
                                     full_db['allSpectra'][idx_0] = clean_spec
                                 rec.full_result_json = json.dumps(full_db)
                                 rec.save(update_fields=['full_result_json'])
-                except Exception as err:  # R-5
+                except Exception as err:
                     logging.getLogger("dhatu_bodh").warning("predict-spectrum: history record %s not updated: %s", analysis_id, err)
 
             return JsonResponse({

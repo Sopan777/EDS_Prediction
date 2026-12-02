@@ -1,8 +1,8 @@
 """
-training/cri_report_parser.py
+services/eds/cri_report_parser.py
 =============================
 Adapter that reads one raw CRI analyst report into the same shape as
-``training/crin_report_parser.parse_report``::
+``services/eds/crin_report_parser.parse_report``::
 
     {"meta": {header, location, customer, injector_no, report_no, complaint_no, report_date},
      "particles": [{"index", "site_name", "spectra": [{"spectrum_id", "values"}], "labels": {...}}],
@@ -15,7 +15,7 @@ Adapter that reads one raw CRI analyst report into the same shape as
   (``services/eds/extractor.py``) is used, grouped by site.
 * ``.pdf``: spectra from ``services/eds/extractor.py`` (PyMuPDF); labels from
   the PDF text with the row names the reports use. Unlabelled when absent.
-* ``.doc``: convert first with ``training/convert_doc_to_docx.ps1``.
+* ``.doc``: read directly with the binary Word reader.
 
 Labels are returned raw; normalisation is ``rule_engine/historic_labels.py``.
 """
@@ -82,8 +82,8 @@ def _pdf_text_labels(path: Path) -> Dict[str, str]:
 def parse_cri_report(path: Path) -> Dict[str, Any]:
     path = Path(path)
     suffix = path.suffix.lower()
-    if suffix == ".docx":
-        from training.crin_report_parser import parse_report
+    if suffix in {".doc", ".docx"}:
+        from services.eds.crin_report_parser import parse_report
 
         rep = parse_report(path)
         particles = [p for p in rep["particles"]]
@@ -116,4 +116,4 @@ def parse_cri_report(path: Path) -> Dict[str, Any]:
             "complaint_no": meta.get("complaint_no") or rm.get("complaint_no", ""),
         }
         return {"meta": header_meta, "particles": particles, "source_kind": "raw_pdf"}
-    raise ValueError(f"unsupported report type {path.suffix} (convert .doc with training/convert_doc_to_docx.ps1)")
+    raise ValueError(f"unsupported report type {path.suffix}")

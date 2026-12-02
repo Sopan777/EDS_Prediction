@@ -1,11 +1,11 @@
-"""Unit and property tests for training/cri_row_cleaner.py (design A.2, Property 5)."""
+"""Unit and property tests for training/cri_row_cleaner.py."""
 from __future__ import annotations
 
 import pytest
 from hypothesis import given, settings, strategies as st
 
 from training.cri_row_cleaner import (
-    ATOMIC_NUMBER, SHIFT_ORDER, clean_row, clean_spectrum, clean_text_field, garbage_reason, is_ftir,
+    ATOMIC_NUMBER, SHIFT_ORDER, clean_row, clean_spectrum, clean_text_field, garbage_reason, is_non_eds_report,
 )
 
 GARBAGE_WORD = (
@@ -59,10 +59,10 @@ def test_clean_text_is_kept(text):
     assert garbage_reason(text) is None
 
 
-def test_ftir_row_excluded():
+def test_non_eds_report_row_excluded():
     clean, outcome, reasons = clean_row({"source_file": "CRI/FTIR report 24-11.doc"}, [{"Fe": 99.0, "Mn": 1.0}])
-    assert clean is None and outcome == "excluded:ftir"
-    assert is_ftir("FTIR ANALYSIS REPORT")
+    assert clean is None and outcome == "excluded:non_eds_report"
+    assert is_non_eds_report("FTIR ANALYSIS REPORT")
 
 
 def test_row_with_garbage_label_is_kept_unlabelled():
@@ -83,7 +83,7 @@ def test_row_without_spectra_is_kept_for_labels():
 
 
 # ---------------------------------------------------------------------------
-# Property 5: cleaning is total and conservative
+# cleaning is total and conservative
 # ---------------------------------------------------------------------------
 ELEMS = [el for el in SHIFT_ORDER if el != "In"][:20]
 

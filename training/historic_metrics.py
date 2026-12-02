@@ -2,7 +2,7 @@
 training/historic_metrics.py
 ============================
 Metric and fold code shared by the CRI and CRIN historic evaluations
-(design.md A.4). ``score()`` and ``family_correct()`` were moved here
+. ``score()`` and ``family_correct()`` were moved here
 unchanged from ``training/evaluate_crin_historic.py``, which re-exports them,
 so the CRIN numbers and imports are unchanged.
 

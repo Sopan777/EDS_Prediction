@@ -134,11 +134,11 @@ def test_api_predict_endpoints_with_docx():
     assert len(cri_res.get("allSpectra", [])) == 19
 
 
-def test_backend_ingestion_extractors_with_docx():
-    """Verify backend/ingestion/eds_extractor, eds_geometry, and eds_pipeline handle DOCX format."""
-    from backend.ingestion.eds_extractor import extract_eds_tables
-    from backend.ingestion.eds_geometry import extract_tables as geometry_extract_tables
-    from backend.ingestion.eds_pipeline import extract_tables as pipeline_extract_tables
+def test_ingestion_extractors_with_docx():
+    """Verify services/eds/eds_extractor, eds_geometry and eds_pipeline handle DOCX format."""
+    from services.eds.eds_extractor import extract_eds_tables
+    from services.eds.eds_geometry import extract_tables as geometry_extract_tables
+    from services.eds.eds_pipeline import extract_tables as pipeline_extract_tables
 
     # 1. Test eds_extractor.py
     res_ext_ic = extract_eds_tables(str(FILE_IC_STUD))

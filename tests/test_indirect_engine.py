@@ -229,17 +229,30 @@ def test_indirect_predict_api_and_analyze_integration():
     assert analysis_id in hist_html
 
 
-def test_knowledge_base_frontend_parity_and_customization():
+def test_knowledge_base_frontend_parity_and_customization(tmp_path, monkeypatch):
     """
     Verify that /knowledge/ exposes the full Direct Material Families (with components & bands),
     the Indirect Material Source Knowledge Base (Cleaning Area families, parts, and tolerances),
     and supports interactive customization via REST APIs while preserving original files.
     """
     import json
+    import shutil
     from django.test import Client
-    from rule_engine.scoring import KNOWLEDGE_PATH
-    from indirect_engine.reference_loader import JSON_CACHE_PATH
+    import rule_engine.scoring as scoring
+    import services.knowledge.kb as kb_mod
+    import indirect_engine.reference_loader as ref_loader
     from services.knowledge.kb import reload_kb
+
+    # The knowledge editor writes the files in place (and a .bak next to them); point it at
+    # temporary copies so the test never edits or litters rule_engine/knowledge.
+    KNOWLEDGE_PATH = tmp_path / "materials.json"
+    JSON_CACHE_PATH = tmp_path / "cleaning_area_reference.json"
+    shutil.copy2(scoring.KNOWLEDGE_PATH, KNOWLEDGE_PATH)
+    shutil.copy2(ref_loader.JSON_CACHE_PATH, JSON_CACHE_PATH)
+    monkeypatch.setattr(scoring, "KNOWLEDGE_PATH", KNOWLEDGE_PATH)
+    monkeypatch.setattr(kb_mod, "KNOWLEDGE_PATH", KNOWLEDGE_PATH)
+    monkeypatch.setattr(ref_loader, "JSON_CACHE_PATH", JSON_CACHE_PATH)
+    reload_kb()
 
     orig_materials = KNOWLEDGE_PATH.read_text(encoding="utf-8")
     orig_indirect = JSON_CACHE_PATH.read_text(encoding="utf-8")

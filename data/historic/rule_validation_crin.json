@@ -1,6 +1,6 @@
 {
  "workspace": "crin",
- "generated_at": "2026-11-20 15:27:46",
+ "generated_at": "2026-12-01 23:15:02",
  "constants": {
   "MIN_SUPPORT": 3,
   "MIN_SHARE": 0.05,
@@ -84,7 +84,7 @@
      "max": 1.282
     }
    },
-   "action": "corrected (band); corrected (components)",
+   "action": "corrected (band)",
    "evidence": {
     "particles": 21,
     "predicted": 15,
@@ -417,7 +417,7 @@
     }
    },
    "suggested_band": {},
-   "action": "corrected (components)",
+   "action": "kept",
    "evidence": {
     "particles": 196,
     "predicted": 244,
@@ -576,7 +576,7 @@
     }
    },
    "suggested_band": {},
-   "action": "corrected (order)",
+   "action": "kept",
    "evidence": {
     "particles": 11,
     "predicted": 10,
@@ -693,7 +693,7 @@
    "hit_rate": 0.0,
    "band_agreement": {},
    "suggested_band": {},
-   "action": "corrected (order)",
+   "action": "kept",
    "evidence": {
     "particles": 64,
     "predicted": 75,
@@ -730,14 +730,14 @@
    "workspace": "crin",
    "family": "CRIN-F1a",
    "component": "RETAINING_SCREW",
-   "listed_in_family": false,
+   "listed_in_family": true,
    "support": 3.25,
    "co_listing_share": 0.4,
    "first_listed_share": 0.2,
    "historic_rank": 1,
-   "current_rank": null,
+   "current_rank": 1,
    "analyst_confirmed_spec": false,
-   "action": "added",
+   "action": "kept",
    "n_family_particles_labelled": 10,
    "evidence": {
     "particles_listing": 4,
@@ -752,14 +752,14 @@
    "workspace": "crin",
    "family": "CRIN-F1a",
    "component": "INJECTOR_BODY",
-   "listed_in_family": false,
+   "listed_in_family": true,
    "support": 3.0,
    "co_listing_share": 0.3,
    "first_listed_share": 0.3,
    "historic_rank": 2,
-   "current_rank": null,
+   "current_rank": 2,
    "analyst_confirmed_spec": false,
-   "action": "added",
+   "action": "kept",
    "n_family_particles_labelled": 10,
    "evidence": {
     "particles_listing": 3,
@@ -779,7 +779,7 @@
    "co_listing_share": 0.4,
    "first_listed_share": 0.1,
    "historic_rank": 3,
-   "current_rank": 6,
+   "current_rank": 3,
    "analyst_confirmed_spec": true,
    "action": "kept",
    "n_family_particles_labelled": 10,
@@ -802,7 +802,7 @@
    "co_listing_share": 0.3,
    "first_listed_share": 0.1,
    "historic_rank": 4,
-   "current_rank": 5,
+   "current_rank": 4,
    "analyst_confirmed_spec": true,
    "action": "kept",
    "n_family_particles_labelled": 10,
@@ -824,7 +824,7 @@
    "co_listing_share": 0.1,
    "first_listed_share": 0.0,
    "historic_rank": 9,
-   "current_rank": 1,
+   "current_rank": 5,
    "analyst_confirmed_spec": true,
    "action": "kept",
    "n_family_particles_labelled": 10,
@@ -845,7 +845,7 @@
    "co_listing_share": 0.0,
    "first_listed_share": 0.0,
    "historic_rank": null,
-   "current_rank": 2,
+   "current_rank": 6,
    "analyst_confirmed_spec": true,
    "action": "kept",
    "n_family_particles_labelled": 10,
@@ -864,7 +864,7 @@
    "co_listing_share": 0.0,
    "first_listed_share": 0.0,
    "historic_rank": null,
-   "current_rank": 3,
+   "current_rank": 7,
    "analyst_confirmed_spec": true,
    "action": "kept",
    "n_family_particles_labelled": 10,
@@ -883,7 +883,7 @@
    "co_listing_share": 0.0,
    "first_listed_share": 0.0,
    "historic_rank": null,
-   "current_rank": 4,
+   "current_rank": 8,
    "analyst_confirmed_spec": true,
    "action": "kept",
    "n_family_particles_labelled": 10,
@@ -1043,7 +1043,7 @@
    "co_listing_share": 1.0,
    "first_listed_share": 0.8,
    "historic_rank": 1,
-   "current_rank": 4,
+   "current_rank": 1,
    "analyst_confirmed_spec": true,
    "action": "kept",
    "n_family_particles_labelled": 10,
@@ -1067,7 +1067,7 @@
    "co_listing_share": 1.0,
    "first_listed_share": 0.2,
    "historic_rank": 2,
-   "current_rank": 1,
+   "current_rank": 2,
    "analyst_confirmed_spec": true,
    "action": "kept",
    "n_family_particles_labelled": 10,
@@ -1091,7 +1091,7 @@
    "co_listing_share": 1.0,
    "first_listed_share": 0.0,
    "historic_rank": 3,
-   "current_rank": 2,
+   "current_rank": 3,
    "analyst_confirmed_spec": true,
    "action": "kept",
    "n_family_particles_labelled": 10,
@@ -1115,7 +1115,7 @@
    "co_listing_share": 1.0,
    "first_listed_share": 0.0,
    "historic_rank": 4,
-   "current_rank": 3,
+   "current_rank": 4,
    "analyst_confirmed_spec": true,
    "action": "kept",
    "n_family_particles_labelled": 10,
@@ -1287,14 +1287,14 @@
    "workspace": "crin",
    "family": "CRIN-F4",
    "component": "INJECTOR_BODY",
-   "listed_in_family": false,
+   "listed_in_family": true,
    "support": 186.874,
    "co_listing_share": 0.969,
    "first_listed_share": 0.934,
    "historic_rank": 1,
-   "current_rank": null,
+   "current_rank": 1,
    "analyst_confirmed_spec": false,
-   "action": "added",
+   "action": "kept",
    "n_family_particles_labelled": 196,
    "evidence": {
     "particles_listing": 190,
@@ -1342,7 +1342,7 @@
    "co_listing_share": 0.888,
    "first_listed_share": 0.005,
    "historic_rank": 3,
-   "current_rank": 1,
+   "current_rank": 3,
    "analyst_confirmed_spec": true,
    "action": "kept",
    "n_family_particles_labelled": 196,
@@ -1387,14 +1387,14 @@
    "workspace": "crin",
    "family": "CRIN-F4",
    "component": "ADJUSTING_DISC",
-   "listed_in_family": false,
+   "listed_in_family": true,
    "support": 38.529,
    "co_listing_share": 0.668,
    "first_listed_share": 0.0,
    "historic_rank": 5,
-   "current_rank": null,
+   "current_rank": 5,
    "analyst_confirmed_spec": false,
-   "action": "added",
+   "action": "kept",
    "n_family_particles_labelled": 196,
    "evidence": {
     "particles_listing": 131,
@@ -1417,7 +1417,7 @@
    "co_listing_share": 0.122,
    "first_listed_share": 0.0,
    "historic_rank": 6,
-   "current_rank": 3,
+   "current_rank": 6,
    "analyst_confirmed_spec": true,
    "action": "kept",
    "n_family_particles_labelled": 196,
@@ -1437,14 +1437,14 @@
    "workspace": "crin",
    "family": "CRIN-F4",
    "component": "SETTING_RING_GAUGE",
-   "listed_in_family": false,
+   "listed_in_family": true,
    "support": 8.267,
    "co_listing_share": 0.082,
    "first_listed_share": 0.0,
    "historic_rank": 7,
-   "current_rank": null,
+   "current_rank": 7,
    "analyst_confirmed_spec": false,
-   "action": "added",
+   "action": "kept",
    "n_family_particles_labelled": 196,
    "evidence": {
     "particles_listing": 16,
@@ -1524,7 +1524,7 @@
    "co_listing_share": 1.0,
    "first_listed_share": 0.5,
    "historic_rank": 1,
-   "current_rank": 2,
+   "current_rank": 1,
    "analyst_confirmed_spec": true,
    "action": "kept",
    "n_family_particles_labelled": 4,
@@ -1547,7 +1547,7 @@
    "co_listing_share": 1.0,
    "first_listed_share": 0.25,
    "historic_rank": 2,
-   "current_rank": 3,
+   "current_rank": 2,
    "analyst_confirmed_spec": true,
    "action": "kept",
    "n_family_particles_labelled": 4,
@@ -1570,7 +1570,7 @@
    "co_listing_share": 0.25,
    "first_listed_share": 0.25,
    "historic_rank": 3,
-   "current_rank": 1,
+   "current_rank": 3,
    "analyst_confirmed_spec": true,
    "action": "kept",
    "n_family_particles_labelled": 4,
@@ -1610,7 +1610,7 @@
    "co_listing_share": 1.0,
    "first_listed_share": 1.0,
    "historic_rank": 1,
-   "current_rank": 2,
+   "current_rank": 1,
    "analyst_confirmed_spec": true,
    "action": "kept",
    "n_family_particles_labelled": 4,
@@ -1632,7 +1632,7 @@
    "co_listing_share": 0.0,
    "first_listed_share": 0.0,
    "historic_rank": null,
-   "current_rank": 1,
+   "current_rank": 2,
    "analyst_confirmed_spec": true,
    "action": "kept",
    "n_family_particles_labelled": 4,
@@ -1651,7 +1651,7 @@
    "co_listing_share": 1.0,
    "first_listed_share": 1.0,
    "historic_rank": 1,
-   "current_rank": 2,
+   "current_rank": 1,
    "analyst_confirmed_spec": true,
    "action": "kept",
    "n_family_particles_labelled": 3,
@@ -1692,7 +1692,7 @@
    "co_listing_share": 0.0,
    "first_listed_share": 0.0,
    "historic_rank": null,
-   "current_rank": 1,
+   "current_rank": 2,
    "analyst_confirmed_spec": true,
    "action": "kept",
    "n_family_particles_labelled": 3,
@@ -1768,7 +1768,7 @@
    "co_listing_share": 0.667,
    "first_listed_share": 0.667,
    "historic_rank": 1,
-   "current_rank": 3,
+   "current_rank": 1,
    "analyst_confirmed_spec": true,
    "action": "kept",
    "n_family_particles_labelled": 3,
@@ -1790,7 +1790,7 @@
    "co_listing_share": 0.333,
    "first_listed_share": 0.333,
    "historic_rank": 2,
-   "current_rank": 1,
+   "current_rank": 2,
    "analyst_confirmed_spec": true,
    "action": "kept",
    "n_family_particles_labelled": 3,
@@ -1811,7 +1811,7 @@
    "co_listing_share": 0.0,
    "first_listed_share": 0.0,
    "historic_rank": null,
-   "current_rank": 2,
+   "current_rank": 3,
    "analyst_confirmed_spec": true,
    "action": "kept",
    "n_family_particles_labelled": 3,
@@ -2391,27 +2391,6 @@
     }
    }
   },
-  "CRIN-F4": {
-   "components": [
-    "INJECTOR_BODY",
-    "MAGNET_SLEEVE",
-    "MAGNET_CORE",
-    "ARMATURE_PLATE",
-    "ADJUSTING_DISC",
-    "MAGNET_HOUSING",
-    "SETTING_RING_GAUGE"
-   ],
-   "low_prior_components": [],
-   "component_priors": {
-    "INJECTOR_BODY": 186.874,
-    "MAGNET_SLEEVE": 97.882,
-    "MAGNET_CORE": 85.894,
-    "ARMATURE_PLATE": 52.67,
-    "ADJUSTING_DISC": 38.529,
-    "MAGNET_HOUSING": 9.838,
-    "SETTING_RING_GAUGE": 8.267
-   }
-  },
   "CRIN-F6": {
    "components": [
     "NOZZLE_SPRING",
@@ -2433,17 +2412,6 @@
     }
    }
   },
-  "CRIN-F7": {
-   "components": [
-    "OVERLIFT_SETTING_RING_GAUGE",
-    "NOZZLE_BODY"
-   ],
-   "low_prior_components": [],
-   "component_priors": {
-    "OVERLIFT_SETTING_RING_GAUGE": 4.0,
-    "NOZZLE_BODY": 0.0
-   }
-  },
   "CRIN-F8": {
    "components": [
     "TERMINAL",
@@ -2463,19 +2431,6 @@
      "min": 0.56,
      "max": 22.598
     }
-   }
-  },
-  "CRIN-F10": {
-   "components": [
-    "MAGNET_GROUP_PLASTIC",
-    "O_RING",
-    "PIN_O_RING"
-   ],
-   "low_prior_components": [],
-   "component_priors": {
-    "MAGNET_GROUP_PLASTIC": 2.0,
-    "O_RING": 1.0,
-    "PIN_O_RING": 0.0
    }
   }
  },

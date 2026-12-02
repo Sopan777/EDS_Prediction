@@ -16,7 +16,7 @@ This guide details the procedure for setting up **DHATU BODH** in both developme
 
 ### Step 1: Clone or Navigate to the Repository
 ```bash
-git clone <repository-url>
+git clone https://github.com/Sopan777/EDS_Prediction.git
 cd EDS_Prediction
 ```
 
@@ -49,10 +49,12 @@ python -c "import django, pymupdf, openpyxl, pytest; print('Environment dependen
 
 ## 3. Database Initialization
 
-DHATU BODH uses SQLite (`spectral_lab.db`) by default. Initialize the schema:
+DHATU BODH uses two SQLite databases: `spectral_lab.db` (CRI) and `crin_lab.db` (CRIN). Create both schemas:
 
 ```bash
 python manage.py migrate
+python manage.py migrate --database=crin
+python manage.py init_db        # CRI history/audit tables (also created on first start)
 ```
 
 Verify that the empirical component fingerprints and reference database are ready:
@@ -80,9 +82,12 @@ Access the application in your browser:
 
 ## 5. Running the Test Suite
 
-Run the full automated test suite using `pytest`:
+Run the full automated test suite (about 3 minutes; tests use their own databases in
+`.pytest_dbs/` and never touch `spectral_lab.db` or `crin_lab.db`):
 ```bash
-pytest tests/ -v
+python -m pytest -q
+python -m pytest -q -m "not slow"   # without the slow release checks
+node --test tests/js                # results-page JavaScript (Node.js 18+)
 ```
 
 To run only the deterministic invariant tests:
@@ -109,7 +114,9 @@ For enterprise production deployments behind reverse proxies (Nginx / IIS):
    ```bash
    python manage.py collectstatic --noinput
    ```
-3. **Environment Variables**:
-   - `DEBUG=False`
-   - `SECRET_KEY=<strong-random-key>`
-   - `ALLOWED_HOSTS=localhost,127.0.0.1,dhatubodh.local`
+3. **Environment Variables** (read by `config/settings.py`):
+   - `DJANGO_DEBUG=False`
+   - `DJANGO_SECRET_KEY=<strong-random-key>`
+   - `ALLOWED_HOSTS` is `["*"]` in `config/settings.py`; restrict it there (or in a
+     deployment settings module such as `config/settings_render.py` on the
+     `deploy/render` branch) before exposing the service.

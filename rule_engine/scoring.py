@@ -98,7 +98,7 @@ MAX_COMPATIBILITY = 0.95
 
 @dataclass(frozen=True)
 class ScoringParams:
-    """Thresholds of the family engine, overridable per rule set (design C.4).
+    """Thresholds of the family engine, overridable per rule set.
 
     The defaults are the module constants above, read when ``current_params()``
     is called, so existing callers (and tests that patch the constants) see no

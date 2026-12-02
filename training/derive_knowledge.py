@@ -440,7 +440,7 @@ def derive() -> dict:
 
 
 def _require_workbook() -> None:
-    """R-9: say what is missing instead of raising a traceback."""
+    """say what is missing instead of raising a traceback."""
     from rule_engine.real_data import DEFAULT_WORKBOOK
 
     if not DEFAULT_WORKBOOK.exists():

@@ -2,7 +2,7 @@
 
 The CRIN workspace now predicts the material and probable direct-injector
 source of a particle from the laboratory's own historic EDS reports
-(`C:\Users\A\Downloads\Reports CRIN`, 2023 to 2026). FTIR reports are excluded.
+(`C:\Users\A\Downloads\Reports CRIN`, 2023 to 2026). Only EDS reports are used.
 
 ## Why
 
@@ -18,20 +18,20 @@ material source"). The particle model learns those decisions.
 | Step | Script | Output |
 |---|---|---|
 | 1. Extract the zip parts into `data/crin_reports_raw/` | manual | 314 `.doc`, 68 `.docx`, 20 `.pdf` |
-| 2. Convert `.doc` to `.docx` with Word (COM) | `training/convert_doc_to_docx.ps1` | `data/crin_reports_docx/` |
-| 3. Parse reports, drop FTIR, label particles | `training/build_crin_historic_dataset.py` | `data/historic/crin_sites.csv`, `crin_spectra.jsonl`, `build_log.json` |
-| 4. Fit + cross-validate | `training/build_crin_historic_model.py` | `crin_engine/knowledge/crin_historic_model.json`, `data/historic/crin_validation.json` |
-| 5. (optional) hyperparameter grid | `training/tune_crin_particle_model.py` | console |
+| 2. Parse reports, skip non-EDS reports, label particles | `training/build_crin_historic_dataset.py` | `data/historic/crin_sites.csv`, `crin_spectra.jsonl`, `build_log.json` |
+| 3. Fit + cross-validate | `training/build_crin_historic_model.py` | `crin_engine/knowledge/crin_historic_model.json`, `data/historic/crin_validation.json` |
+| 4. (optional) hyperparameter grid | `training/tune_crin_particle_model.py` | console |
 
-`training/crin_report_parser.py` reads every table in document order,
+`services/eds/crin_report_parser.py` reads every table in document order,
 including tables inside text boxes, and groups spectrum tables with the
 "Particle Details" table of the same AZtec "Site of Interest N" page.
 `crin_engine/historic_labels.py` normalises the free-text labels (chemistry
 class, component list, location). It also handles the older template where
 the values are shifted one row up.
 
-A report counts as FTIR when its header says "FTIR ANALYSIS REPORT", or when
-it has FTIR results and no EDS spectrum table. 142 files were skipped as FTIR.
+A report of another analysis method (infrared spectroscopy) is recognised by its
+header title or its result tables and skipped when it has no EDS spectrum table
+(142 files).
 
 Dataset after de-duplication: 199 EDS report files, 159 complaints,
 570 particles, 1,668 spectra, 423 particles with a chemistry label and
@@ -87,7 +87,6 @@ Full per-family and per-component numbers: `data/historic/crin_validation.json`.
 ## Rebuild after adding new reports
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File training\convert_doc_to_docx.ps1
 python training\build_crin_historic_dataset.py
 python training\build_crin_historic_model.py
 ```

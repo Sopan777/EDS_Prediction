@@ -1,4 +1,4 @@
-"""Rule-set service: versioning, routing, defaults (services/rules/ruleset.py, design C.1/C.3)."""
+"""Rule-set service: versioning, routing, defaults (services/rules/ruleset.py)."""
 import pytest
 
 from services.rules import ruleset as R

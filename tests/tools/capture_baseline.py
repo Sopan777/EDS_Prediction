@@ -2,7 +2,7 @@
 tests/tools/capture_baseline.py
 ===============================
 Capture the behaviour of the UNFIXED code into tests/data/baseline_snapshots/
-(task 2, Property 2 "Preservation"). Run once before any engine change:
+. Run once before any engine change:
 
     python tests/tools/capture_baseline.py            # everything except the test list
     python tests/tools/capture_baseline.py --passing  # also record passing pytest node ids
@@ -123,9 +123,13 @@ def capture_crin_cv():
 def capture_cri_predictions():
     from services.prediction.engine import run_prediction
 
+    # The CRI snapshots record the rule engine (the shipped CRI default is the historic model since
+    # the raw-report data refresh); the preservation tests pin the same engine.
+    PINNED = {"engine": "rule_engine"}
+
     fixed = {}
     for name, inp in FIXED_INPUTS.items():
-        res = run_prediction(spectra=inp["spectra"], location=inp.get("location"))
+        res = run_prediction(spectra=inp["spectra"], location=inp.get("location"), ruleset=PINNED)
         fixed[name] = cri_prediction_summary(res)
     historic = {}
     path = ROOT / "data/historic/cri_spectra.jsonl"
@@ -137,12 +141,12 @@ def capture_cri_predictions():
         locs[r["site_key"]] = r.get("location")
     t0 = time.time()
     for key, sp in groups.items():
-        res = run_prediction(spectra=sp)
+        res = run_prediction(spectra=sp, ruleset=PINNED)
         historic[key] = cri_prediction_summary(res)
     print(f"CRI historic particles: {len(historic)} in {time.time() - t0:.0f}s")
     seeded = {}
     for i, comp in enumerate(seeded_compositions()):
-        seeded[str(i)] = cri_prediction_summary(run_prediction(spectra=[comp]))
+        seeded[str(i)] = cri_prediction_summary(run_prediction(spectra=[comp], ruleset=PINNED))
     write("cri_predictions.json", {"fixed": fixed, "historic": historic, "seeded": seeded})
 
 
