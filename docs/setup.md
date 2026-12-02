@@ -14,11 +14,9 @@ This guide details the procedure for setting up **DHATU BODH** in both developme
 
 ## 2. Environment Setup
 
-### Step 1: Clone or Navigate to the Repository
-```bash
-git clone https://github.com/Sopan777/EDS_Prediction.git
-cd EDS_Prediction
-```
+### Step 1: Open the Project Folder
+
+Open a terminal in the project folder that contains `manage.py` and `requirements.txt`.
 
 ### Step 2: Create and Activate a Python Virtual Environment
 **On Windows (PowerShell):**
