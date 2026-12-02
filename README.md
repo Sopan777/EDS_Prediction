@@ -79,8 +79,7 @@ packages.
 
 ## Setup
 
-Requirements: Python 3.10-3.12 (64-bit). Optional: Microsoft Word or LibreOffice, to read
-legacy `.doc` reports.
+Requirements: Python 3.10–3.12 (64-bit). Legacy Word 97–2003 `.doc` reports are read directly in Python. Encrypted reports and older Word formats should be saved as unencrypted `.docx` files before upload.
 
 ```powershell
 python -m venv .venv
@@ -131,8 +130,7 @@ need local report folders); JavaScript 8 passed.
 ## Rebuilding the historic models
 
 The raw analyst reports are customer data and are not in the repository. With the report
-folders in `data/crin_reports_docx/` and `data/cri_reports_docx/` (convert legacy `.doc`
-files with `training/convert_doc_to_docx.ps1`):
+folders in `data/crin_reports_raw/` and `data/cri_reports_raw/` (existing `*_reports_docx/` inputs remain supported):
 
 ```powershell
 python training/build_crin_historic_dataset.py; python training/build_crin_historic_model.py

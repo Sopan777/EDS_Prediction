@@ -3,9 +3,8 @@ training/build_crin_historic_dataset.py
 =======================================
 Build the labelled CRIN historic dataset from the analysts' own EDS reports.
 
-Input : data/crin_reports_docx/**/*.docx
-        (.doc reports are first converted with training/convert_doc_to_docx.ps1;
-         original .docx reports are copied alongside unchanged)
+Input : data/crin_reports_raw/ (.doc and .docx)
+        Falls back to data/crin_reports_docx/ for existing converted datasets.
 Output: data/historic/crin_spectra.jsonl   one row per EDS spectrum
         data/historic/crin_sites.csv       one row per particle
         data/historic/build_log.json       counts + skipped/failed files
@@ -43,7 +42,8 @@ from crin_engine.historic_labels import (  # noqa: E402
     parse_component_sources,
 )
 
-SRC = ROOT / "data" / "crin_reports_docx"
+SRC = ROOT / "data" / "crin_reports_raw"
+CONVERTED_SRC = ROOT / "data" / "crin_reports_docx"
 OUT = ROOT / "data" / "historic"
 
 # result tables of infrared-spectroscopy reports (no EDS spectra)
@@ -62,19 +62,23 @@ def complaint_id(name: str, header: str) -> str:
 
 def main() -> int:
     OUT.mkdir(parents=True, exist_ok=True)
-    files = sorted(SRC.rglob("*.docx"))
+    source = SRC if SRC.is_dir() else CONVERTED_SRC
+    files = sorted(p for p in source.rglob("*") if p.is_file() and p.suffix.lower() in {".doc", ".docx"})
+    if not files:
+        print(f"No Word reports in {source}", file=sys.stderr)
+        return 1
     log = {"non_eds_skipped": [], "no_spectra": [], "errors": [], "duplicates": [], "kept": []}
     seen_spectra: dict = {}
     spectra_rows, site_rows = [], []
 
     for f in files:
-        rel = str(f.relative_to(SRC))
+        rel = str(f.relative_to(source))
         if "peek" in f.name.lower():
             log["duplicates"].append([rel, "peek copy"])
             continue
         try:
             rep = parse_report(f)
-        except Exception as e:  # corrupted docx
+        except Exception as e:  # unreadable Word report
             log["errors"].append([rel, str(e)[:120]])
             continue
         header = rep["meta"].get("header", "")

@@ -34,7 +34,10 @@ def test_crin_word_doc_extraction_and_analysis():
     ext_data = resp_ext.json()
     assert "spectra" in ext_data
     assert len(ext_data["spectra"]) == 10
-    assert ext_data["metadata"].get("location") == "Magnet Small O Ring"
+    assert ext_data["metadata"]["location"] == "On Magnet Small O Ring"
+    assert ext_data["metadata"]["particleGrouping"]["particles"] == 2
+    assert ext_data["metadata"]["particleGrouping"]["matched"] == 10
+    assert ext_data["spectra"][0]["Fe"] == pytest.approx(90.66)
 
     # 2. Test analysis endpoint
     upload2 = SimpleUploadedFile("CRIN_23_78.doc", file_bytes, content_type="application/msword")
@@ -47,3 +50,10 @@ def test_crin_word_doc_extraction_and_analysis():
     assert an_data.get("family") in ["Injector Body", "Magnet Core", "Magnet Sleeve", "Magnet Housing"]
     assert an_data.get("familyCode") == "CRIN-F4"
     assert len(an_data.get("perSpectrum", [])) == 10
+
+
+def test_non_binary_doc_returns_clear_error():
+    upload = SimpleUploadedFile("not-a-word-document.doc", b"<html></html>")
+    response = Client().post("/api/crin/extract", {"file": upload})
+    assert response.status_code == 400
+    assert "Expected a binary Word .doc report" in response.json()["error"]

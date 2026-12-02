@@ -36,7 +36,7 @@ spectral_lab.db                  crin_lab.db          (config/db_router.py route
 | `apps/crin/` | CRIN pages and API, CRIN history and audit models (migrations `0001`-`0002`) | browser, API |
 | `apps/rules/` | Versioned rule sets (`CRIRuleSet`, migration `0001`), schema validator, settings pages | browser, API |
 | `apps/history`, `knowledge`, `reports`, `users`, `feedback` | CRI pages and APIs over the tables created by `database.init_db()` | browser, API |
-| `services/eds/` | Report ingestion: `extractor.py` (entry point), PDF table extraction (`eds_extractor`, `eds_geometry`, `eds_pipeline`), Word conversion (`docx_to_pdf`), analyst-report parsers, `report_sites.py` particle grouping | views, `training/` |
+| `services/eds/` | Report ingestion: `extractor.py` (entry point), PDF table extraction (`eds_extractor`, `eds_geometry`, `eds_pipeline`), direct Word 97–2003 ingestion (`doc_binary`), analyst-report parsers, `report_sites.py` particle grouping | views, `training/` |
 | `services/prediction/` | CRI orchestration: rule engine, historic model, per-particle results, history row | `apps/analyzer` |
 | `services/crin/` | CRIN orchestration: per-spectrum rule engine, per-particle historic model | `apps/crin` |
 | `services/rules/` | Resolves the active rule set and turns it into engine parameters | both engines |
