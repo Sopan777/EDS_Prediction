@@ -1,2 +1,0 @@
-gunicorn>=23,<26
-whitenoise>=6.8,<7

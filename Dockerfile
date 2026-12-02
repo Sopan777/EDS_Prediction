@@ -8,8 +8,8 @@ RUN useradd --create-home --uid 10001 app \
     && install -d -o app -g app /app
 
 WORKDIR /app
-COPY requirements.txt deploy/requirements-render.txt ./
-RUN pip install -r requirements.txt -r requirements-render.txt
+COPY requirements.txt ./
+RUN pip install -r requirements.txt
 
 COPY --chown=app:app . .
 USER app
