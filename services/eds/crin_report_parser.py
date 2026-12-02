@@ -1,7 +1,7 @@
 """
 services/eds/crin_report_parser.py
 ==============================
-Document-order parser for historic CRIN EDS reports (.docx).
+Document-order parser for historic CRIN EDS reports (.doc and .docx).
 
 The analyst's report is a sequence of blocks exported from AZtec + Word:
 
@@ -16,6 +16,7 @@ are only used when a particle has no summary table.
 """
 from __future__ import annotations
 
+import io
 import re
 import zipfile
 from pathlib import Path
@@ -184,6 +185,10 @@ def _classify_tables(container) -> List[tuple]:
 
 
 def parse_report(path: Path) -> Dict:
+    if isinstance(path, (str, Path)) and Path(path).suffix.lower() == ".doc":
+        from services.eds.doc_binary import doc_to_docx
+
+        path = io.BytesIO(doc_to_docx(Path(path).read_bytes()))
     with zipfile.ZipFile(path) as z:
         root = ET.fromstring(z.read("word/document.xml"))
     body = root.find(W + "body")

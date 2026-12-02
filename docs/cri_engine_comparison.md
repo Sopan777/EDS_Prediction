@@ -3,7 +3,6 @@
 Reproduce:
 
 ```
-powershell -File training/convert_doc_to_docx.ps1   # raw .doc -> data/cri_reports_docx (Word COM, once)
 python training/build_cri_historic_dataset.py
 python training/build_cri_historic_model.py         # writes rule_engine/knowledge/cri_historic_model.json
 python training/evaluate_cri_historic.py --compare  # writes data/historic/cri_validation.json

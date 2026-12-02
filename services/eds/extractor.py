@@ -770,7 +770,20 @@ def extract_all_spectra_from_file(
         metadata["spectra_count"] = len(raw_spectra)
         return raw_spectra, analysed_elements, metadata
 
-    elif fname_lower.endswith(".docx"):
+    if fname_lower.endswith(".doc"):
+        from services.eds.doc_binary import doc_to_docx
+        from services.eds.report_sites import apply_report_sites
+
+        docx_bytes = doc_to_docx(file_bytes)
+        spectra, elements, metadata = _extract_spectra_from_docx_bytes(docx_bytes, filename)
+        if not spectra:
+            raise ValueError("No EDS spectra tables found in the binary Word report.")
+        grouping = apply_report_sites(docx_bytes, spectra, metadata)
+        if grouping:
+            metadata["particleGrouping"] = grouping
+        return spectra, elements, metadata
+
+    if fname_lower.endswith(".docx"):
         # Native direct docx extraction (standard library zipfile + xml.etree, zero external dependencies)
         docx_spectra, docx_elements, docx_metadata = _extract_spectra_from_docx_bytes(
             file_bytes, filename
@@ -780,8 +793,8 @@ def extract_all_spectra_from_file(
         # If native extraction found 0 spectra, raise a clear informative error instead of obscure PDF error
         raise ValueError(f"No EDS spectra tables found in Word report '{filename}'. Please verify the report contains EDS/EDAX composition tables.")
 
-    if fname_lower.endswith((".pdf", ".doc")):
-        from services.eds.eds_pipeline import resolve_to_pdf, extract_tables as pipeline_extract_tables
+    if fname_lower.endswith(".pdf"):
+        from services.eds.eds_pipeline import extract_tables as pipeline_extract_tables
         from services.eds.eds_extractor import STAT_LABEL_ALIASES
 
         with tempfile.TemporaryDirectory() as tmp_dir_str:
@@ -790,8 +803,7 @@ def extract_all_spectra_from_file(
             input_path = tmp_dir / safe_name
             input_path.write_bytes(file_bytes)
 
-            pdf_path = resolve_to_pdf(input_path, out_dir=tmp_dir)
-            tables_data = pipeline_extract_tables(str(pdf_path))
+            tables_data = pipeline_extract_tables(str(input_path))
 
         eds_tables = tables_data.get("eds_tables", []) if tables_data else []
         if not eds_tables:

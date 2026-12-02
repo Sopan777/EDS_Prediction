@@ -6,8 +6,7 @@ Build the labelled CRI historic dataset.
 Inputs, checked in this order (each outcome is recorded in the build log):
 
 1. Raw CRI reports
-   * data/cri_reports_raw/CRI/**/*.docx|pdf  (.doc: convert first with
-     training/convert_doc_to_docx.ps1 -Src data\\cri_reports_raw -Dst data\\cri_reports_docx)
+   * data/cri_reports_raw/CRI/ (.doc, .docx and .pdf)
    * data/cri_reports_docx/**/*.docx
    * data/reports/*CRI.I*.docx|pdf           (scored as a raw-report HOLD-OUT set)
    * CRI reports filed in the CRIN corpus (data/crin_reports_docx, read in place)
@@ -96,20 +95,20 @@ def discover_raw(extra: List[Path]) -> List[Dict[str, Any]]:
     for base in (ROOT / "data" / "cri_reports_raw", ROOT / "data" / "cri_reports_docx"):
         if base.exists():
             for p in sorted(base.rglob("*")):
-                if p.suffix.lower() in (".docx", ".pdf"):
+                if p.suffix.lower() in (".doc", ".docx", ".pdf"):
                     add(p, False, str(base.relative_to(ROOT)))
     if HOLDOUT_DIR.exists():
         for p in sorted(HOLDOUT_DIR.glob("*")):
-            if re.search(r"CRI\s*\.\s*I", p.name) and p.suffix.lower() in (".docx", ".pdf"):
+            if re.search(r"CRI\s*\.\s*I", p.name) and p.suffix.lower() in (".doc", ".docx", ".pdf"):
                 add(p, True, "data/reports (hold-out)")
-    crin_docx = ROOT / "data" / "crin_reports_docx"
-    if crin_docx.exists():
-        for p in sorted(crin_docx.rglob("*.docx")):
-            if re.search(r"CRI\s*[\.\s]\s*I", p.name) and not re.search(r"CRIN", p.name, re.I):
-                add(p, False, "data/crin_reports_docx (CRI report filed in the CRIN corpus)")
+    for base in (ROOT / "data" / "crin_reports_raw", ROOT / "data" / "crin_reports_docx"):
+        for p in sorted(base.rglob("*")):
+            if (p.suffix.lower() in {".doc", ".docx"}
+                    and re.search(r"CRI\s*[\.\s]\s*I", p.name) and not re.search(r"CRIN", p.name, re.I)):
+                add(p, False, f"{base.relative_to(ROOT)} (CRI report filed in the CRIN corpus)")
     for d in extra:
         for p in sorted(Path(d).rglob("*")):
-            if p.suffix.lower() in (".docx", ".pdf"):
+            if p.suffix.lower() in (".doc", ".docx", ".pdf"):
                 add(p, False, f"--raw {d}")
     return list(found.values())
 

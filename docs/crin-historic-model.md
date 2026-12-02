@@ -18,10 +18,9 @@ material source"). The particle model learns those decisions.
 | Step | Script | Output |
 |---|---|---|
 | 1. Extract the zip parts into `data/crin_reports_raw/` | manual | 314 `.doc`, 68 `.docx`, 20 `.pdf` |
-| 2. Convert `.doc` to `.docx` with Word (COM) | `training/convert_doc_to_docx.ps1` | `data/crin_reports_docx/` |
-| 3. Parse reports, skip non-EDS reports, label particles | `training/build_crin_historic_dataset.py` | `data/historic/crin_sites.csv`, `crin_spectra.jsonl`, `build_log.json` |
-| 4. Fit + cross-validate | `training/build_crin_historic_model.py` | `crin_engine/knowledge/crin_historic_model.json`, `data/historic/crin_validation.json` |
-| 5. (optional) hyperparameter grid | `training/tune_crin_particle_model.py` | console |
+| 2. Parse reports, skip non-EDS reports, label particles | `training/build_crin_historic_dataset.py` | `data/historic/crin_sites.csv`, `crin_spectra.jsonl`, `build_log.json` |
+| 3. Fit + cross-validate | `training/build_crin_historic_model.py` | `crin_engine/knowledge/crin_historic_model.json`, `data/historic/crin_validation.json` |
+| 4. (optional) hyperparameter grid | `training/tune_crin_particle_model.py` | console |
 
 `services/eds/crin_report_parser.py` reads every table in document order,
 including tables inside text boxes, and groups spectrum tables with the
@@ -88,7 +87,6 @@ Full per-family and per-component numbers: `data/historic/crin_validation.json`.
 ## Rebuild after adding new reports
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File training\convert_doc_to_docx.ps1
 python training\build_crin_historic_dataset.py
 python training\build_crin_historic_model.py
 ```
