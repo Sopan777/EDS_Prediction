@@ -178,8 +178,10 @@ python manage.py migrate && python manage.py migrate --database=crin            
 
 The restore checks every file against the manifest and both databases with SQLite's
 integrity check before changing anything, keeps the current databases as
-`<name>.pre-restore-<time>`, restores, and checks again. A round trip is covered by
-`test_backup_and_restore_round_trip`. Run a restore into a staging copy after setup and after
+`<name>.pre-restore-<time>`, restores, and checks again. Every restore leaves one `<name>.pre-restore-<time>` copy per database next to the live
+files; delete old copies after checking the restored data. A round trip is covered by
+`test_backup_and_restore_round_trip` and was repeated on a fresh checkout with real
+databases. Run a restore into a staging copy after setup and after
 each upgrade.
 
 ## 7. If Bosch requires SAML or an identity gateway
@@ -201,3 +203,14 @@ gateway's network address and strip them at the edge.
    use a local mock provider, not a Bosch service).
 5. Backup and restore tested on the real storage.
 6. Logs reach the approved audit system.
+
+## 9. How this was tested
+
+| Check | Where | What it covers |
+|---|---|---|
+| `tests/test_bosch_security.py` (48 tests) | pytest | route policy, anonymous, wrong workspace, Viewer / Analyst / Rule Admin, combined exports, CSRF on every unsafe request, expired session, logout and replay, role removal at the next sign-in, OIDC flow with a local mock provider (PKCE, state, nonce, audience, issuer, signature, expiry, roles, subject), audit identity, no-store headers, health, backup and restore |
+| `tests/e2e_bosch_server.py` | against a running server | the same flows over real HTTP on a fresh clone, with `tests.settings_bosch_e2e` (loopback mock issuer; the production profile still requires an HTTPS issuer) |
+| Full suite | pytest | the application tests of `main` still pass on this branch |
+
+The identity provider in all of these is a local mock (`tests/oidc_mock.py`) and all report data
+is synthetic. Nothing here was run against a Bosch identity service.

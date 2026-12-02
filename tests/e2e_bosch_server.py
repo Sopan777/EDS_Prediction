@@ -18,7 +18,6 @@ and replaces only the issuer with the loopback mock (production code is not rela
 """
 from __future__ import annotations
 
-import http.cookiejar
 import json
 import re
 import sys
@@ -46,27 +45,38 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
 
 
 class Browser:
+    """Minimal browser behind the approved HTTPS proxy: keeps cookies (including Secure ones,
+    since the loopback hop is plain HTTP), sends Origin/Referer like a browser does on HTTPS."""
+
     def __init__(self, base):
         self.base = base
-        self.jar = http.cookiejar.CookieJar()
-        self.op = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(self.jar), NoRedirect)
+        self.cookies = {}
+        self.op = urllib.request.build_opener(NoRedirect)
 
     def csrf(self):
-        for c in self.jar:
-            if c.name == "csrftoken":
-                return c.value
-        return ""
+        return self.cookies.get("csrftoken", "")
 
     def req(self, method, path, body=None, headers=None, ctype=None):
-        h = {"X-Forwarded-Proto": "https", **(headers or {})}
+        h = {"X-Forwarded-Proto": "https", "Host": "edax.example.test",
+             "Origin": "https://edax.example.test", "Referer": "https://edax.example.test" + path,
+             **(headers or {})}
+        if self.cookies:
+            h["Cookie"] = "; ".join(f"{k}={v}" for k, v in self.cookies.items())
         if ctype:
             h["Content-Type"] = ctype
         r = urllib.request.Request(self.base + path, data=body, method=method, headers=h)
         try:
             with self.op.open(r, timeout=180) as resp:
-                return resp.status, resp.read(), resp.headers
+                status, data, hdrs = resp.status, resp.read(), resp.headers
         except urllib.error.HTTPError as e:
-            return e.code, e.read(), e.headers
+            status, data, hdrs = e.code, e.read(), e.headers
+        for line in hdrs.get_all("Set-Cookie") or []:
+            name, _, rest = line.split(";")[0].partition("=")
+            if "max-age=0" in line.lower() or rest == "":
+                self.cookies.pop(name, None)
+            else:
+                self.cookies[name] = rest
+        return status, data, hdrs
 
     def post_json(self, path, obj, token=True):
         h = {"X-CSRFToken": self.csrf()} if token else {}
