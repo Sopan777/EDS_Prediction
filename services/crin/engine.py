@@ -216,7 +216,7 @@ def run_crin_prediction(
     Main entry point for evaluating one or multiple spectra from a CRIN investigation.
     Returns a result payload with 100% parity with CRI results.
 
-    ``ruleset``: None = active CRIN rule set. Engines (design C.6):
+    ``ruleset``: None = active CRIN rule set. Engines:
     ``combined`` (shipped default) particle-model headline with a rule-engine
     headline when the particle model abstains; ``historic_model`` particle
     headline even when it abstains; ``rule_engine`` spectrum-level headline,

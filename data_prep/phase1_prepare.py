@@ -69,7 +69,7 @@ def coating_state(v):
 
 
 def repair_spectra(E, element_cols):
-    """R-8: repair the "In stats." column shift with training.cri_row_cleaner.
+    """repair the "In stats." column shift with training.cri_row_cleaner.
 
     Returns a long-format DataFrame, one row per spectrum row of the sheet, with the cleaner outcome
     and the repaired element values (JSON). Input values are never modified.
@@ -93,12 +93,12 @@ def main(argv=None):
     ap.add_argument("src", nargs="?", default=DEFAULT_SRC)
     ap.add_argument("--out", default=DEFAULT_OUT, help=argparse.SUPPRESS)
     ap.add_argument("--repair-shift", action="store_true",
-                    help="also write spectrum_repaired.csv with the In-column shift repaired (R-8); "
+                    help="also write spectrum_repaired.csv with the In-column shift repaired; "
                          "default outputs are unchanged")
     args = ap.parse_args(sys.argv[1:] if argv is None else argv)
     SRC = Path(args.src)
     OUT = Path(args.out)
-    if not SRC.exists():  # R-9
+    if not SRC.exists():
         sys.exit(f"missing input: {SRC}. Copy EDS_Internal_Report_Particle_Dataset.xlsx there "
                  "(or pass its path as the first argument).")
     OUT.mkdir(parents=True, exist_ok=True)

@@ -2,7 +2,7 @@
 rule_engine/historic_particle.py
 ================================
 CRI particle model learned from the analysts' historic CRI reports
-(design.md B.1). It is the CRIN particle model (crin_engine/particle.py)
+. It is the CRIN particle model (crin_engine/particle.py)
 applied to the CRI vocabulary:
 
 * classes are CRI family ids (``F1a`` ... ``F8b``) plus ``EXTERNAL``;
@@ -247,7 +247,7 @@ def component_shares(model: Dict, cls: str, location: str) -> Dict[str, Dict[str
     if loc_pri:
         lt = sum(loc_pri.values())
         w = lt / (lt + 5.0)
-        for c in set(scores) | set(loc_pri):
+        for c in list(scores) + [c for c in loc_pri if c not in scores]:  # fixed order: ties keep it
             scores[c] = (1 - w) * scores.get(c, 0.0) + w * loc_pri.get(c, 0.0) / lt
     return {c: {"share": s, "support": round(pri.get(c, 0.0), 3)} for c, s in scores.items()}
 

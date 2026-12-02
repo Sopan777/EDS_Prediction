@@ -291,7 +291,7 @@ def predict_single_spectrum_full(
 
 
 def _cri_historic_particle(spectra_list: List[Dict[str, float]], location: Optional[str], rules) -> Optional[Dict[str, Any]]:
-    """CRI particle model block (design B.1/B.2), or None when no model is built."""
+    """CRI particle model block, or None when no model is built."""
     try:
         from rule_engine import historic_particle as HP
 
@@ -497,7 +497,7 @@ def run_prediction(
 
     ``ruleset``: None = the active CRI rule set (version 0 = shipped defaults),
     or an ``EffectiveRules`` / overrides dict. The result records it under
-    ``ruleSet`` and ``predictionEngine`` (design C.5, C.6).
+    ``ruleSet`` and ``predictionEngine``.
     """
     from services.rules.ruleset import (
         build_cri_kb, cri_component_thresholds, cri_component_tiers, cri_scoring_params, resolve,
@@ -715,7 +715,7 @@ def run_prediction(
     except Exception as ind_err:
         print(f"Warning: Indirect Source Engine error: {ind_err}")
 
-    # R-2: two analyses finishing in the same millisecond must not share an id
+    # two analyses finishing in the same millisecond must not share an id
     hist_id = f"hist-{int(time.time() * 1000)}-{secrets.token_hex(3)}"
     now_str = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
 

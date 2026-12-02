@@ -1,7 +1,7 @@
 """
 services/common/caps.py
 =======================
-Property 8 helpers: no result field may claim certainty.
+no result field may claim certainty.
 
 ``assert_no_certainty`` is used by tests. ``clamp_confidences`` is the
 production guard; it is not applied in the services because the property

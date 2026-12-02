@@ -20,7 +20,7 @@
   "kept:no_spectra": 33,
   "repaired:garbage_field:Probable_Internal_Source": 2,
   "repaired:column_shift": 2,
-  "excluded:ftir": 66,
+  "excluded:non_eds_report": 66,
   "excluded:duplicate": 57,
   "excluded:not_cri": 20,
   "excluded:raw_report_supersedes": 723

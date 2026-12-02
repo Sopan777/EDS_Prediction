@@ -248,7 +248,7 @@ def crin_history_view(request: HttpRequest) -> HttpResponse:
     for rec in analyses:
         try:
             payload = _reconstruct_full_result_from_crin_history(rec)
-        except Exception as err:  # R-5: log and keep the record listed
+        except Exception as err:  # log and keep the record listed
             logger.warning("CRIN history record %s could not be reconstructed: %s", rec.id, err)
             payload = {
                 'analysisId': rec.id, 'timestamp': rec.timestamp,

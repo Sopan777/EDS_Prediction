@@ -296,15 +296,20 @@
    "O"
   ],
   "metadata_keys": [
-   "customer",
-   "eds_tables",
-   "filename",
-   "location",
-   "report_metadata",
-   "report_no",
-   "spectra_count",
-   "spectra_details",
-   "tables_count"
+    "chemistry",
+    "complaint_no",
+    "customer",
+    "declared_material",
+    "eds_tables",
+    "filename",
+    "location",
+    "particleGrouping",
+    "report_metadata",
+    "report_no",
+    "spectra_count",
+    "spectra_details",
+    "surface_coating",
+    "tables_count"
   ],
   "spectra": [
    {

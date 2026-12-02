@@ -1,13 +1,12 @@
 """
 training/build_cri_historic_dataset.py
 ======================================
-Build the labelled CRI historic dataset (design.md A.1-A.3).
+Build the labelled CRI historic dataset.
 
 Inputs, checked in this order (each outcome is recorded in the build log):
 
 1. Raw CRI reports
-   * data/cri_reports_raw/CRI/**/*.docx|pdf  (.doc: convert first with
-     training/convert_doc_to_docx.ps1 -Src data\\cri_reports_raw -Dst data\\cri_reports_docx)
+   * data/cri_reports_raw/CRI/ (.doc, .docx and .pdf)
    * data/cri_reports_docx/**/*.docx
    * data/reports/*CRI.I*.docx|pdf           (scored as a raw-report HOLD-OUT set)
    * CRI reports filed in the CRIN corpus (data/crin_reports_docx, read in place)
@@ -18,7 +17,7 @@ Inputs, checked in this order (each outcome is recorded in the build log):
    * any --table <file>
 
 A raw report always wins over tabular rows of the same complaint. Every row
-goes through training/cri_row_cleaner.py; FTIR reports are excluded.
+goes through training/cri_row_cleaner.py; only EDS reports are used.
 
 Outputs: data/historic/cri_sites.csv, cri_spectra.jsonl, cri_build_log.json.
 When raw reports are missing for complaints that only exist as tabular rows,
@@ -43,7 +42,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from training.cri_row_cleaner import (  # noqa: E402
-    ELEMENT_ORDER, clean_row, is_ftir,
+    ELEMENT_ORDER, clean_row, is_non_eds_report,
 )
 from rule_engine.historic_labels import (  # noqa: E402
     cri_complaint_id, normalize_cri_chemistry, normalize_cri_location, parse_cri_component_sources,
@@ -96,26 +95,26 @@ def discover_raw(extra: List[Path]) -> List[Dict[str, Any]]:
     for base in (ROOT / "data" / "cri_reports_raw", ROOT / "data" / "cri_reports_docx"):
         if base.exists():
             for p in sorted(base.rglob("*")):
-                if p.suffix.lower() in (".docx", ".pdf"):
+                if p.suffix.lower() in (".doc", ".docx", ".pdf"):
                     add(p, False, str(base.relative_to(ROOT)))
     if HOLDOUT_DIR.exists():
         for p in sorted(HOLDOUT_DIR.glob("*")):
-            if re.search(r"CRI\s*\.\s*I", p.name) and p.suffix.lower() in (".docx", ".pdf"):
+            if re.search(r"CRI\s*\.\s*I", p.name) and p.suffix.lower() in (".doc", ".docx", ".pdf"):
                 add(p, True, "data/reports (hold-out)")
-    crin_docx = ROOT / "data" / "crin_reports_docx"
-    if crin_docx.exists():
-        for p in sorted(crin_docx.rglob("*.docx")):
-            if re.search(r"CRI\s*[\.\s]\s*I", p.name) and not re.search(r"CRIN", p.name, re.I):
-                add(p, False, "data/crin_reports_docx (CRI report filed in the CRIN corpus)")
+    for base in (ROOT / "data" / "crin_reports_raw", ROOT / "data" / "crin_reports_docx"):
+        for p in sorted(base.rglob("*")):
+            if (p.suffix.lower() in {".doc", ".docx"}
+                    and re.search(r"CRI\s*[\.\s]\s*I", p.name) and not re.search(r"CRIN", p.name, re.I)):
+                add(p, False, f"{base.relative_to(ROOT)} (CRI report filed in the CRIN corpus)")
     for d in extra:
         for p in sorted(Path(d).rglob("*")):
-            if p.suffix.lower() in (".docx", ".pdf"):
+            if p.suffix.lower() in (".doc", ".docx", ".pdf"):
                 add(p, False, f"--raw {d}")
     return list(found.values())
 
 
 def load_raw(entry: Dict[str, Any], log: Dict[str, Any], seen: set) -> List[Dict[str, Any]]:
-    from training.cri_report_parser import parse_cri_report
+    from services.eds.cri_report_parser import parse_cri_report
 
     path: Path = entry["path"]
     rel = str(path.relative_to(ROOT)) if path.is_relative_to(ROOT) else str(path)
@@ -126,8 +125,8 @@ def load_raw(entry: Dict[str, Any], log: Dict[str, Any], seen: set) -> List[Dict
         return []
     meta = rep["meta"]
     header = meta.get("header", "")
-    if is_ftir(path.name, header[:400]):
-        log["excluded"].append({"source": rel, "row_ref": rel, "outcome": "excluded:ftir", "reason": "FTIR report"})
+    if is_non_eds_report(path.name, header[:400]):
+        log["excluded"].append({"source": rel, "row_ref": rel, "outcome": "excluded:non_eds_report", "reason": "not an EDS report"})
         return []
     cno = meta.get("complaint_no") or ""
     if re.search(r"CRIN", cno, re.I) or re.search(r"CC-CRIN", meta.get("report_no") or "", re.I):

@@ -1,4 +1,4 @@
-"""Tests for training/historic_metrics.py (shared metrics and grouped folds, Property 7)."""
+"""Tests for training/historic_metrics.py (shared metrics and grouped folds)."""
 from hypothesis import given, settings, strategies as st
 
 from training.historic_metrics import (

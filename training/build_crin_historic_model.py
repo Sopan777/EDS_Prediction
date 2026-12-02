@@ -34,7 +34,7 @@ def fold_of(report_id: str, k: int) -> int:
 
 
 def fit(sites, spectra, keys):
-    keys = set(keys)
+    keys = list(dict.fromkeys(keys))  # keep the given order: the fit must not depend on hash seeds
     sp_rows = [s for k in keys for s in spectra.get(k, [])]
     site_rows = [sites[k] for k in keys]
     return P.fit_model(sp_rows, site_rows)

@@ -60,7 +60,7 @@ def score_component(
 
     ``kb`` is the knowledge base whose family discriminators weight the
     distance; default is the shipped one. A rule set passes its in-memory
-    knowledge base here (R-3: the global lookup ignored overrides).
+    knowledge base here.
     """
     kb = kb or get_knowledge_base()
     discriminators = set()

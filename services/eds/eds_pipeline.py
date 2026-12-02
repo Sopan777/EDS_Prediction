@@ -1,10 +1,10 @@
 """
 eds_pipeline.py
 ================
-End-to-end pipeline: EDS/EDAX report (PDF or DOCX) -> extracted tables ->
+End-to-end pipeline: EDS/EDAX report (PDF, DOC, or DOCX) -> extracted tables ->
 material-family identification for EVERY spectrum table in the report.
 
-    PDF/DOCX
+    PDF/DOC/DOCX
        |  eds_geometry.extract_tables()            (word-geometry; falls back
        |    -> eds_extractor.extract_eds_tables()      to character-offset
        v                                               parsing if PyMuPDF is
@@ -19,7 +19,7 @@ path. That path cannot run: no trained model artifacts exist anywhere on disk
 (saved_models/ is absent), so every call raised FileNotFoundError before a
 single prediction was made. It has been replaced with the deterministic
 compatibility engine in rule_engine/scoring.py, which is described in
-docs/EDS_AUDIT.md and is the only functioning predictor in this project.
+the 2026 pipeline audit (development_archive/notes/EDS_AUDIT.md on the archive/development branch) and is the only functioning predictor in this project.
 
 Two answers are produced per table, and they read differently on purpose:
   - a POOLED answer, treating every spectrum in the table as repeat
@@ -49,15 +49,12 @@ _REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 if str(_REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(_REPO_ROOT))
 
-try:
-    from backend.ingestion.docx_to_pdf import DOC_EXTENSIONS, _pick_method, convert_file
-except ImportError:
-    from docx_to_pdf import DOC_EXTENSIONS, _pick_method, convert_file
+DOC_EXTENSIONS = {".doc", ".docx"}
 
 from rule_engine.scoring import Decision, Prediction, predict_particle, predict_spectrum
 
 try:
-    from backend.ingestion import eds_geometry
+    from services.eds import eds_geometry
 except ImportError:
     try:
         import eds_geometry
@@ -65,25 +62,11 @@ except ImportError:
         eds_geometry = None
 
 try:
-    from backend.ingestion.eds_extractor import extract_eds_tables as _extract_eds_tables_text
+    from services.eds.eds_extractor import extract_eds_tables as _extract_eds_tables_text
 except ImportError:
     from eds_extractor import extract_eds_tables as _extract_eds_tables_text
 
 PDF_EXTENSION = ".pdf"
-
-
-def resolve_to_pdf(input_path: Path, out_dir: Optional[Path] = None) -> Path:
-    """Convert DOCX/DOC to PDF first if necessary; pass PDFs through as-is."""
-    suffix = input_path.suffix.lower()
-    if suffix == PDF_EXTENSION:
-        return input_path
-    if suffix in DOC_EXTENSIONS:
-        method = _pick_method("auto")
-        target_dir = out_dir if out_dir is not None else input_path.parent
-        return convert_file(input_path, target_dir, method)
-    raise ValueError(
-        "Unsupported file type '" + suffix + "'. Please provide a .pdf, .docx, or .doc file."
-    )
 
 
 def extract_tables(pdf_path: str) -> dict:
@@ -139,17 +122,9 @@ def run_pipeline(input_path: str, per_spectrum: bool = True) -> dict:
     if not path.exists():
         raise FileNotFoundError("File not found: " + str(path))
 
-    if path.suffix.lower() == ".docx":
-        from services.eds.extractor import extract_all_spectra_from_file
-        raw_spectra, elements, meta = extract_all_spectra_from_file(path.read_bytes(), path.name)
-        extraction = {
-            "eds_tables": meta.get("eds_tables", []),
-            "report_metadata": meta.get("report_metadata", {}),
-            "filename": path.name,
-        }
-    else:
-        pdf_path = resolve_to_pdf(path)
-        extraction = extract_tables(str(pdf_path))
+    if path.suffix.lower() not in DOC_EXTENSIONS | {PDF_EXTENSION}:
+        raise ValueError(f"Unsupported report type: {path.suffix}")
+    extraction = extract_tables(str(path))
 
     for table in extraction.get("eds_tables", []):
         columns = [e for e in table.get("elements", []) if e != "Total"]

@@ -3,15 +3,14 @@ training/build_crin_historic_dataset.py
 =======================================
 Build the labelled CRIN historic dataset from the analysts' own EDS reports.
 
-Input : data/crin_reports_docx/**/*.docx
-        (.doc reports are first converted with training/convert_doc_to_docx.ps1;
-         original .docx reports are copied alongside unchanged)
+Input : data/crin_reports_raw/ (.doc and .docx)
+        Falls back to data/crin_reports_docx/ for existing converted datasets.
 Output: data/historic/crin_spectra.jsonl   one row per EDS spectrum
         data/historic/crin_sites.csv       one row per particle
         data/historic/build_log.json       counts + skipped/failed files
 
-FTIR reports are excluded completely: a report is FTIR when its header says
-"FTIR ANALYSIS REPORT", or when it carries FTIR results and no EDS spectrum
+Only EDS reports are used: a report of another analysis method (infrared
+spectroscopy) is recognised by its header title, or by its result tables when it has no EDS spectrum
 table. A report that contains EDS spectrum tables is an EDS report and kept.
 
 Labels per particle come from the "Particle Details" tables written by the
@@ -35,7 +34,7 @@ warnings.filterwarnings("ignore")
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from training.crin_report_parser import parse_report  # noqa: E402
+from services.eds.crin_report_parser import parse_report  # noqa: E402
 from crin_engine.historic_labels import (  # noqa: E402
     looks_like_component_list,
     normalize_chemistry,
@@ -43,10 +42,13 @@ from crin_engine.historic_labels import (  # noqa: E402
     parse_component_sources,
 )
 
-SRC = ROOT / "data" / "crin_reports_docx"
+SRC = ROOT / "data" / "crin_reports_raw"
+CONVERTED_SRC = ROOT / "data" / "crin_reports_docx"
 OUT = ROOT / "data" / "historic"
 
-_FTIR_RESULT = re.compile(r"FTIR\s+Report|Functional\s+Group|FTIR\s+Library", re.I)
+# result tables of infrared-spectroscopy reports (no EDS spectra)
+_NON_EDS_RESULT = re.compile(r"FTIR\s+Report|Functional\s+Group|FTIR\s+Library", re.I)
+_NON_EDS_TITLE = "FTIR"
 
 
 def complaint_id(name: str, header: str) -> str:
@@ -60,29 +62,33 @@ def complaint_id(name: str, header: str) -> str:
 
 def main() -> int:
     OUT.mkdir(parents=True, exist_ok=True)
-    files = sorted(SRC.rglob("*.docx"))
-    log = {"ftir_skipped": [], "no_spectra": [], "errors": [], "duplicates": [], "kept": []}
+    source = SRC if SRC.is_dir() else CONVERTED_SRC
+    files = sorted(p for p in source.rglob("*") if p.is_file() and p.suffix.lower() in {".doc", ".docx"})
+    if not files:
+        print(f"No Word reports in {source}", file=sys.stderr)
+        return 1
+    log = {"non_eds_skipped": [], "no_spectra": [], "errors": [], "duplicates": [], "kept": []}
     seen_spectra: dict = {}
     spectra_rows, site_rows = [], []
 
     for f in files:
-        rel = str(f.relative_to(SRC))
+        rel = str(f.relative_to(source))
         if "peek" in f.name.lower():
             log["duplicates"].append([rel, "peek copy"])
             continue
         try:
             rep = parse_report(f)
-        except Exception as e:  # corrupted docx
+        except Exception as e:  # unreadable Word report
             log["errors"].append([rel, str(e)[:120]])
             continue
         header = rep["meta"].get("header", "")
         n_spec = sum(len(p["spectra"]) for p in rep["particles"])
-        if "FTIR" in header[:400].upper():
-            log["ftir_skipped"].append(rel)
+        if _NON_EDS_TITLE in header[:400].upper():
+            log["non_eds_skipped"].append(rel)
             continue
         if n_spec == 0:
-            if _FTIR_RESULT.search(json.dumps(rep["particles"])) or "FTIR" in header.upper():
-                log["ftir_skipped"].append(rel)
+            if _NON_EDS_RESULT.search(json.dumps(rep["particles"])) or _NON_EDS_TITLE in header.upper():
+                log["non_eds_skipped"].append(rel)
             else:
                 log["no_spectra"].append(rel)
             continue
@@ -157,7 +163,7 @@ def main() -> int:
     labelled = [r for r in site_rows if r["chemistry_class"] not in ("UNLABELLED", "OTHER")]
     summary = {
         "files": len(files), "kept_reports": len(log["kept"]),
-        "ftir_skipped": len(log["ftir_skipped"]), "no_spectra": len(log["no_spectra"]),
+        "non_eds_skipped": len(log["non_eds_skipped"]), "no_spectra": len(log["no_spectra"]),
         "duplicates": len(log["duplicates"]), "errors": len(log["errors"]),
         "particles": len(site_rows), "spectra": len(spectra_rows),
         "particles_with_chemistry": len(labelled),

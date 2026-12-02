@@ -3307,26 +3307,26 @@
     {
       "source": "data\\cri_reports_docx\\CRI\\0 Km\\0Km CRI.I. 24-216 Particle on Armature Plate (FML) ...04.fromdoc.docx",
       "row_ref": "data\\cri_reports_docx\\CRI\\0 Km\\0Km CRI.I. 24-216 Particle on Armature Plate (FML) ...04.fromdoc.docx",
-      "outcome": "excluded:ftir",
-      "reason": "FTIR report"
+      "outcome": "excluded:non_eds_report",
+      "reason": "not an EDS report"
     },
     {
       "source": "data\\cri_reports_docx\\CRI\\0 Km\\0Km CRI.I. 24-216 Particle on Magnet Group (FML) ...04 CRI.fromdoc.docx",
       "row_ref": "data\\cri_reports_docx\\CRI\\0 Km\\0Km CRI.I. 24-216 Particle on Magnet Group (FML) ...04 CRI.fromdoc.docx",
-      "outcome": "excluded:ftir",
-      "reason": "FTIR report"
+      "outcome": "excluded:non_eds_report",
+      "reason": "not an EDS report"
     },
     {
       "source": "data\\cri_reports_docx\\CRI\\0 Km\\0Km CRI.I. 24-216 Particle on Shim (FML) ...04 CRI.fromdoc.docx",
       "row_ref": "data\\cri_reports_docx\\CRI\\0 Km\\0Km CRI.I. 24-216 Particle on Shim (FML) ...04 CRI.fromdoc.docx",
-      "outcome": "excluded:ftir",
-      "reason": "FTIR report"
+      "outcome": "excluded:non_eds_report",
+      "reason": "not an EDS report"
     },
     {
       "source": "data\\cri_reports_docx\\CRI\\0 Km\\0Km CRI.I. 24-216 Particle on Valve Piece (FML) ...04 CRI.fromdoc.docx",
       "row_ref": "data\\cri_reports_docx\\CRI\\0 Km\\0Km CRI.I. 24-216 Particle on Valve Piece (FML) ...04 CRI.fromdoc.docx",
-      "outcome": "excluded:ftir",
-      "reason": "FTIR report"
+      "outcome": "excluded:non_eds_report",
+      "reason": "not an EDS report"
     },
     {
       "source": "data\\cri_reports_docx\\CRI\\0 Km\\0Km CRI.I. 25-114 Particle In BFT (ISUZU) .....19.pdf",
@@ -3343,32 +3343,32 @@
     {
       "source": "data\\cri_reports_docx\\CRI\\0 Km\\0Km CRI.I. 25-114 Particle In NB Seat  (ISUZU) .....23.docx",
       "row_ref": "data\\cri_reports_docx\\CRI\\0 Km\\0Km CRI.I. 25-114 Particle In NB Seat  (ISUZU) .....23.docx",
-      "outcome": "excluded:ftir",
-      "reason": "FTIR report"
+      "outcome": "excluded:non_eds_report",
+      "reason": "not an EDS report"
     },
     {
       "source": "data\\cri_reports_docx\\CRI\\0 Km\\0Km CRI.I. 25-137 Particle At BFT Stud (Simpson) .....10.docx",
       "row_ref": "data\\cri_reports_docx\\CRI\\0 Km\\0Km CRI.I. 25-137 Particle At BFT Stud (Simpson) .....10.docx",
-      "outcome": "excluded:ftir",
-      "reason": "FTIR report"
+      "outcome": "excluded:non_eds_report",
+      "reason": "not an EDS report"
     },
     {
       "source": "data\\cri_reports_docx\\CRI\\0 Km\\0Km CRI.I. 25-137 Particle At IC Stud (Simpson) .....01.docx",
       "row_ref": "data\\cri_reports_docx\\CRI\\0 Km\\0Km CRI.I. 25-137 Particle At IC Stud (Simpson) .....01.docx",
-      "outcome": "excluded:ftir",
-      "reason": "FTIR report"
+      "outcome": "excluded:non_eds_report",
+      "reason": "not an EDS report"
     },
     {
       "source": "data\\cri_reports_docx\\CRI\\0 Km\\0Km CRI.I. 25-149 Particle In Bar Filter (M&M) ....13.docx",
       "row_ref": "data\\cri_reports_docx\\CRI\\0 Km\\0Km CRI.I. 25-149 Particle In Bar Filter (M&M) ....13.docx",
-      "outcome": "excluded:ftir",
-      "reason": "FTIR report"
+      "outcome": "excluded:non_eds_report",
+      "reason": "not an EDS report"
     },
     {
       "source": "data\\cri_reports_docx\\CRI\\0 Km\\0Km CRI.I. 25-153 Particle In Z Hole (ISUZU) ....07.docx",
       "row_ref": "data\\cri_reports_docx\\CRI\\0 Km\\0Km CRI.I. 25-153 Particle In Z Hole (ISUZU) ....07.docx",
-      "outcome": "excluded:ftir",
-      "reason": "FTIR report"
+      "outcome": "excluded:non_eds_report",
+      "reason": "not an EDS report"
     },
     {
       "source": "data\\cri_reports_docx\\CRI\\0 Km\\0Km CRI.I. 25-161 NB Seat Particle (M&M) ….14.fromdoc.docx",
@@ -3391,8 +3391,8 @@
     {
       "source": "data\\cri_reports_docx\\CRI\\0 Km\\0Km CRI.I. 25-161 Particle In NB Seat Area (M&M) ....18.docx",
       "row_ref": "data\\cri_reports_docx\\CRI\\0 Km\\0Km CRI.I. 25-161 Particle In NB Seat Area (M&M) ....18.docx",
-      "outcome": "excluded:ftir",
-      "reason": "FTIR report"
+      "outcome": "excluded:non_eds_report",
+      "reason": "not an EDS report"
     },
     {
       "source": "data\\cri_reports_docx\\CRI\\0 Km\\0Km CRI.I. 25-164 NB Seat Particle (M&M) ….13.fromdoc.docx",
@@ -3427,20 +3427,20 @@
     {
       "source": "data\\cri_reports_docx\\CRI\\0 Km\\0Km CRI.I. 25-169 Particle In NB Seat Area (ISUZU) ....01.docx",
       "row_ref": "data\\cri_reports_docx\\CRI\\0 Km\\0Km CRI.I. 25-169 Particle In NB Seat Area (ISUZU) ....01.docx",
-      "outcome": "excluded:ftir",
-      "reason": "FTIR report"
+      "outcome": "excluded:non_eds_report",
+      "reason": "not an EDS report"
     },
     {
       "source": "data\\cri_reports_docx\\CRI\\0 Km\\0Km CRI.I. 25-42 Particle in Injector Body, and Seal Ring.docx",
       "row_ref": "data\\cri_reports_docx\\CRI\\0 Km\\0Km CRI.I. 25-42 Particle in Injector Body, and Seal Ring.docx",
-      "outcome": "excluded:ftir",
-      "reason": "FTIR report"
+      "outcome": "excluded:non_eds_report",
+      "reason": "not an EDS report"
     },
     {
       "source": "data\\cri_reports_docx\\CRI\\0 Km\\0Km CRI.I. 25-48 Particle at DFK (Escort) .....24.docx",
       "row_ref": "data\\cri_reports_docx\\CRI\\0 Km\\0Km CRI.I. 25-48 Particle at DFK (Escort) .....24.docx",
-      "outcome": "excluded:ftir",
-      "reason": "FTIR report"
+      "outcome": "excluded:non_eds_report",
+      "reason": "not an EDS report"
     },
     {
       "source": "data\\cri_reports_docx\\CRI\\0 Km\\0Km CRI.I. 25-51 Particle in Z Hole ( M&M) .....17.fromdoc.docx",
@@ -3457,8 +3457,8 @@
     {
       "source": "data\\cri_reports_docx\\CRI\\0 Km\\0Km CRI.I. 25-95 Particle In Z Hole (M&M) .....27.docx",
       "row_ref": "data\\cri_reports_docx\\CRI\\0 Km\\0Km CRI.I. 25-95 Particle In Z Hole (M&M) .....27.docx",
-      "outcome": "excluded:ftir",
-      "reason": "FTIR report"
+      "outcome": "excluded:non_eds_report",
+      "reason": "not an EDS report"
     },
     {
       "source": "data\\cri_reports_docx\\CRI\\0 Km\\0Km CRI.I. 26-09 Particle on Small O Ring (M&M) .....29.fromdoc.docx",
@@ -3535,8 +3535,8 @@
     {
       "source": "data\\cri_reports_docx\\CRI\\0 Km\\0Km CRI.I. 26-156 Particle On Nozzle Top (M&M)  ......28.docx",
       "row_ref": "data\\cri_reports_docx\\CRI\\0 Km\\0Km CRI.I. 26-156 Particle On Nozzle Top (M&M)  ......28.docx",
-      "outcome": "excluded:ftir",
-      "reason": "FTIR report"
+      "outcome": "excluded:non_eds_report",
+      "reason": "not an EDS report"
     },
     {
       "source": "data\\cri_reports_docx\\CRI\\0 Km\\0Km CRI.I. 26-20 Particle In Bar Filter Sr No-0086-1 (TML) ….13.fromdoc.docx",
@@ -3553,32 +3553,32 @@
     {
       "source": "data\\cri_reports_docx\\CRI\\0 Km\\0Km CRI.I. 26-44 Particle At IC Stud 2614-1 (M&M) .....13.docx",
       "row_ref": "data\\cri_reports_docx\\CRI\\0 Km\\0Km CRI.I. 26-44 Particle At IC Stud 2614-1 (M&M) .....13.docx",
-      "outcome": "excluded:ftir",
-      "reason": "FTIR report"
+      "outcome": "excluded:non_eds_report",
+      "reason": "not an EDS report"
     },
     {
       "source": "data\\cri_reports_docx\\CRI\\0 Km\\0Km CRI.I. 26-44 Particle At Z hole 2614-1 (M&M) .....13 -.docx",
       "row_ref": "data\\cri_reports_docx\\CRI\\0 Km\\0Km CRI.I. 26-44 Particle At Z hole 2614-1 (M&M) .....13 -.docx",
-      "outcome": "excluded:ftir",
-      "reason": "FTIR report"
+      "outcome": "excluded:non_eds_report",
+      "reason": "not an EDS report"
     },
     {
       "source": "data\\cri_reports_docx\\CRI\\0 Km\\0Km CRI.I. 26-44 Particle In z Hole 2614-1 (M&M) .....11.docx",
       "row_ref": "data\\cri_reports_docx\\CRI\\0 Km\\0Km CRI.I. 26-44 Particle In z Hole 2614-1 (M&M) .....11.docx",
-      "outcome": "excluded:ftir",
-      "reason": "FTIR report"
+      "outcome": "excluded:non_eds_report",
+      "reason": "not an EDS report"
     },
     {
       "source": "data\\cri_reports_docx\\CRI\\0 Km\\0Km CRI.I. 26-67 Particle In IC Stud (M&M) ....11.docx",
       "row_ref": "data\\cri_reports_docx\\CRI\\0 Km\\0Km CRI.I. 26-67 Particle In IC Stud (M&M) ....11.docx",
-      "outcome": "excluded:ftir",
-      "reason": "FTIR report"
+      "outcome": "excluded:non_eds_report",
+      "reason": "not an EDS report"
     },
     {
       "source": "data\\cri_reports_docx\\CRI\\0 Km\\0Km CRI.I.26-104 Particle In IC Stud ((FUSO) .....02.docx",
       "row_ref": "data\\cri_reports_docx\\CRI\\0 Km\\0Km CRI.I.26-104 Particle In IC Stud ((FUSO) .....02.docx",
-      "outcome": "excluded:ftir",
-      "reason": "FTIR report"
+      "outcome": "excluded:non_eds_report",
+      "reason": "not an EDS report"
     },
     {
       "source": "data\\cri_reports_docx\\CRI\\0 Km\\0km CRI.I.26.111 Particles For Analysis (FUSO)  …06.fromdoc.docx",
@@ -3601,38 +3601,38 @@
     {
       "source": "data\\cri_reports_docx\\CRI\\CRI.I. 25-94 Particle In Z Hole (M&M) CRI Line 4 .....26.docx",
       "row_ref": "data\\cri_reports_docx\\CRI\\CRI.I. 25-94 Particle In Z Hole (M&M) CRI Line 4 .....26.docx",
-      "outcome": "excluded:ftir",
-      "reason": "FTIR report"
+      "outcome": "excluded:non_eds_report",
+      "reason": "not an EDS report"
     },
     {
       "source": "data\\cri_reports_docx\\CRI\\Field\\CRI.I. 24-109 Particle in Bar Filter (SMLI) ......24.fromdoc.docx",
       "row_ref": "data\\cri_reports_docx\\CRI\\Field\\CRI.I. 24-109 Particle in Bar Filter (SMLI) ......24.fromdoc.docx",
-      "outcome": "excluded:ftir",
-      "reason": "FTIR report"
+      "outcome": "excluded:non_eds_report",
+      "reason": "not an EDS report"
     },
     {
       "source": "data\\cri_reports_docx\\CRI\\Field\\CRI.I. 24-109 Particle in Z Hole (SMLI) ......24 CRI.fromdoc.docx",
       "row_ref": "data\\cri_reports_docx\\CRI\\Field\\CRI.I. 24-109 Particle in Z Hole (SMLI) ......24 CRI.fromdoc.docx",
-      "outcome": "excluded:ftir",
-      "reason": "FTIR report"
+      "outcome": "excluded:non_eds_report",
+      "reason": "not an EDS report"
     },
     {
       "source": "data\\cri_reports_docx\\CRI\\Field\\CRI.I. 24-111 Particle in bar Filter (SMLI) ......04 CRI.fromdoc.docx",
       "row_ref": "data\\cri_reports_docx\\CRI\\Field\\CRI.I. 24-111 Particle in bar Filter (SMLI) ......04 CRI.fromdoc.docx",
-      "outcome": "excluded:ftir",
-      "reason": "FTIR report"
+      "outcome": "excluded:non_eds_report",
+      "reason": "not an EDS report"
     },
     {
       "source": "data\\cri_reports_docx\\CRI\\Field\\CRI.I. 24-111 Particle in Z Hole (SMLI) ......24.fromdoc.docx",
       "row_ref": "data\\cri_reports_docx\\CRI\\Field\\CRI.I. 24-111 Particle in Z Hole (SMLI) ......24.fromdoc.docx",
-      "outcome": "excluded:ftir",
-      "reason": "FTIR report"
+      "outcome": "excluded:non_eds_report",
+      "reason": "not an EDS report"
     },
     {
       "source": "data\\cri_reports_docx\\CRI\\Field\\Field  CRI.I. 26-71 Particle In Z Hole (M&M) .....19.docx",
       "row_ref": "data\\cri_reports_docx\\CRI\\Field\\Field  CRI.I. 26-71 Particle In Z Hole (M&M) .....19.docx",
-      "outcome": "excluded:ftir",
-      "reason": "FTIR report"
+      "outcome": "excluded:non_eds_report",
+      "reason": "not an EDS report"
     },
     {
       "source": "data\\cri_reports_docx\\CRI\\Field\\Field CRI.I 24-117 Contamination on Arm.. Plate (TML) ....02.pdf",
@@ -3775,26 +3775,26 @@
     {
       "source": "data\\cri_reports_docx\\CRI\\Field\\Field CRI.I. 24-127 Particle at Nozzle Inlet (FML) ....14.fromdoc.docx",
       "row_ref": "data\\cri_reports_docx\\CRI\\Field\\Field CRI.I. 24-127 Particle at Nozzle Inlet (FML) ....14.fromdoc.docx",
-      "outcome": "excluded:ftir",
-      "reason": "FTIR report"
+      "outcome": "excluded:non_eds_report",
+      "reason": "not an EDS report"
     },
     {
       "source": "data\\cri_reports_docx\\CRI\\Field\\Field CRI.I. 24-147 NB Seat Particle (FML) ....01.fromdoc.docx",
       "row_ref": "data\\cri_reports_docx\\CRI\\Field\\Field CRI.I. 24-147 NB Seat Particle (FML) ....01.fromdoc.docx",
-      "outcome": "excluded:ftir",
-      "reason": "FTIR report"
+      "outcome": "excluded:non_eds_report",
+      "reason": "not an EDS report"
     },
     {
       "source": "data\\cri_reports_docx\\CRI\\Field\\Field CRI.I. 24-162 Particle in NB Spray Hole (M&M) .....19.fromdoc.docx",
       "row_ref": "data\\cri_reports_docx\\CRI\\Field\\Field CRI.I. 24-162 Particle in NB Spray Hole (M&M) .....19.fromdoc.docx",
-      "outcome": "excluded:ftir",
-      "reason": "FTIR report"
+      "outcome": "excluded:non_eds_report",
+      "reason": "not an EDS report"
     },
     {
       "source": "data\\cri_reports_docx\\CRI\\Field\\Field CRI.I. 24-183 NB Seat Particle (A.L.) .....15.fromdoc.docx",
       "row_ref": "data\\cri_reports_docx\\CRI\\Field\\Field CRI.I. 24-183 NB Seat Particle (A.L.) .....15.fromdoc.docx",
-      "outcome": "excluded:ftir",
-      "reason": "FTIR report"
+      "outcome": "excluded:non_eds_report",
+      "reason": "not an EDS report"
     },
     {
       "source": "data\\cri_reports_docx\\CRI\\Field\\Field CRI.I. 24-211 Rust Analysis on Arm. Plate (TML) .....22.fromdoc.docx",
@@ -3811,14 +3811,14 @@
     {
       "source": "data\\cri_reports_docx\\CRI\\Field\\Field CRI.I. 24-217 Particle in NB Seat (M&M) .....10.fromdoc.docx",
       "row_ref": "data\\cri_reports_docx\\CRI\\Field\\Field CRI.I. 24-217 Particle in NB Seat (M&M) .....10.fromdoc.docx",
-      "outcome": "excluded:ftir",
-      "reason": "FTIR report"
+      "outcome": "excluded:non_eds_report",
+      "reason": "not an EDS report"
     },
     {
       "source": "data\\cri_reports_docx\\CRI\\Field\\Field CRI.I. 24-80 Particle on Body NSS (FML) ......12.fromdoc.docx",
       "row_ref": "data\\cri_reports_docx\\CRI\\Field\\Field CRI.I. 24-80 Particle on Body NSS (FML) ......12.fromdoc.docx",
-      "outcome": "excluded:ftir",
-      "reason": "FTIR report"
+      "outcome": "excluded:non_eds_report",
+      "reason": "not an EDS report"
     },
     {
       "source": "data\\cri_reports_docx\\CRI\\Field\\Field CRI.I. 24-83 NB Ball Breakage (TCL) ....24.fromdoc.docx",
@@ -3853,26 +3853,26 @@
     {
       "source": "data\\cri_reports_docx\\CRI\\Field\\Field CRI.I. 25-126 NB Seat Particle (M&M) Line 4....18.docx",
       "row_ref": "data\\cri_reports_docx\\CRI\\Field\\Field CRI.I. 25-126 NB Seat Particle (M&M) Line 4....18.docx",
-      "outcome": "excluded:ftir",
-      "reason": "FTIR report"
+      "outcome": "excluded:non_eds_report",
+      "reason": "not an EDS report"
     },
     {
       "source": "data\\cri_reports_docx\\CRI\\Field\\Field CRI.I. 25-178 Particle At Z Hole (M&M) .......15.docx",
       "row_ref": "data\\cri_reports_docx\\CRI\\Field\\Field CRI.I. 25-178 Particle At Z Hole (M&M) .......15.docx",
-      "outcome": "excluded:ftir",
-      "reason": "FTIR report"
+      "outcome": "excluded:non_eds_report",
+      "reason": "not an EDS report"
     },
     {
       "source": "data\\cri_reports_docx\\CRI\\Field\\Field CRI.I. 25-187 Particle In IC Stud (M&M) .....08.docx",
       "row_ref": "data\\cri_reports_docx\\CRI\\Field\\Field CRI.I. 25-187 Particle In IC Stud (M&M) .....08.docx",
-      "outcome": "excluded:ftir",
-      "reason": "FTIR report"
+      "outcome": "excluded:non_eds_report",
+      "reason": "not an EDS report"
     },
     {
       "source": "data\\cri_reports_docx\\CRI\\Field\\Field CRI.I. 25-39 Particle in Z Hole (SMLI) ....25.docx",
       "row_ref": "data\\cri_reports_docx\\CRI\\Field\\Field CRI.I. 25-39 Particle in Z Hole (SMLI) ....25.docx",
-      "outcome": "excluded:ftir",
-      "reason": "FTIR report"
+      "outcome": "excluded:non_eds_report",
+      "reason": "not an EDS report"
     },
     {
       "source": "data\\cri_reports_docx\\CRI\\Field\\Field CRI.I. 25-47 Particle in A Hole (M&M) ...18.fromdoc.docx",
@@ -3895,8 +3895,8 @@
     {
       "source": "data\\cri_reports_docx\\CRI\\Field\\Field CRI.I. 25-79 Particle In NB Seat (M&M) ....06 CRI.docx",
       "row_ref": "data\\cri_reports_docx\\CRI\\Field\\Field CRI.I. 25-79 Particle In NB Seat (M&M) ....06 CRI.docx",
-      "outcome": "excluded:ftir",
-      "reason": "FTIR report"
+      "outcome": "excluded:non_eds_report",
+      "reason": "not an EDS report"
     },
     {
       "source": "data\\cri_reports_docx\\CRI\\Field\\Field CRI.I. 25-87 Particle on Body NSS & NB Top (M&M) .....07.fromdoc.docx",
@@ -3913,110 +3913,110 @@
     {
       "source": "data\\cri_reports_docx\\CRI\\Field\\Field CRI.I. 25-92 NB Seat Particle (FML) ....07.docx",
       "row_ref": "data\\cri_reports_docx\\CRI\\Field\\Field CRI.I. 25-92 NB Seat Particle (FML) ....07.docx",
-      "outcome": "excluded:ftir",
-      "reason": "FTIR report"
+      "outcome": "excluded:non_eds_report",
+      "reason": "not an EDS report"
     },
     {
       "source": "data\\cri_reports_docx\\CRI\\Field\\Field CRI.I. 26-02 Particle In IC Stud (M&M) .......29-.docx",
       "row_ref": "data\\cri_reports_docx\\CRI\\Field\\Field CRI.I. 26-02 Particle In IC Stud (M&M) .......29-.docx",
-      "outcome": "excluded:ftir",
-      "reason": "FTIR report"
+      "outcome": "excluded:non_eds_report",
+      "reason": "not an EDS report"
     },
     {
       "source": "data\\cri_reports_docx\\CRI\\Field\\Field CRI.I. 26-02 Particle In Z Hole (M&M) .......28.docx",
       "row_ref": "data\\cri_reports_docx\\CRI\\Field\\Field CRI.I. 26-02 Particle In Z Hole (M&M) .......28.docx",
-      "outcome": "excluded:ftir",
-      "reason": "FTIR report"
+      "outcome": "excluded:non_eds_report",
+      "reason": "not an EDS report"
     },
     {
       "source": "data\\cri_reports_docx\\CRI\\Field\\Field CRI.I. 26-08 Particle In NB Seat Area (CNHI) .....22.docx",
       "row_ref": "data\\cri_reports_docx\\CRI\\Field\\Field CRI.I. 26-08 Particle In NB Seat Area (CNHI) .....22.docx",
-      "outcome": "excluded:ftir",
-      "reason": "FTIR report"
+      "outcome": "excluded:non_eds_report",
+      "reason": "not an EDS report"
     },
     {
       "source": "data\\cri_reports_docx\\CRI\\Field\\Field CRI.I. 26-105 Particle In Bar Filter (FML) ....10.docx",
       "row_ref": "data\\cri_reports_docx\\CRI\\Field\\Field CRI.I. 26-105 Particle In Bar Filter (FML) ....10.docx",
-      "outcome": "excluded:ftir",
-      "reason": "FTIR report"
+      "outcome": "excluded:non_eds_report",
+      "reason": "not an EDS report"
     },
     {
       "source": "data\\cri_reports_docx\\CRI\\Field\\Field CRI.I. 26-106 Particle At NB Seat Area Sr.No-0455 - Rajput (SMLI) ---18.docx",
       "row_ref": "data\\cri_reports_docx\\CRI\\Field\\Field CRI.I. 26-106 Particle At NB Seat Area Sr.No-0455 - Rajput (SMLI) ---18.docx",
-      "outcome": "excluded:ftir",
-      "reason": "FTIR report"
+      "outcome": "excluded:non_eds_report",
+      "reason": "not an EDS report"
     },
     {
       "source": "data\\cri_reports_docx\\CRI\\Field\\Field CRI.I. 26-106 Particle In Z Hole (FUSO) ......02.docx",
       "row_ref": "data\\cri_reports_docx\\CRI\\Field\\Field CRI.I. 26-106 Particle In Z Hole (FUSO) ......02.docx",
-      "outcome": "excluded:ftir",
-      "reason": "FTIR report"
+      "outcome": "excluded:non_eds_report",
+      "reason": "not an EDS report"
     },
     {
       "source": "data\\cri_reports_docx\\CRI\\Field\\Field CRI.I. 26-107 Particle At NB Seat Area Sr.No-0448 - Rajput (SMLM) ---10.docx",
       "row_ref": "data\\cri_reports_docx\\CRI\\Field\\Field CRI.I. 26-107 Particle At NB Seat Area Sr.No-0448 - Rajput (SMLM) ---10.docx",
-      "outcome": "excluded:ftir",
-      "reason": "FTIR report"
+      "outcome": "excluded:non_eds_report",
+      "reason": "not an EDS report"
     },
     {
       "source": "data\\cri_reports_docx\\CRI\\Field\\Field CRI.I. 26-107 Particle At NB Seat Area Sr.No-0469 - Rajput (SMLM) ---22.docx",
       "row_ref": "data\\cri_reports_docx\\CRI\\Field\\Field CRI.I. 26-107 Particle At NB Seat Area Sr.No-0469 - Rajput (SMLM) ---22.docx",
-      "outcome": "excluded:ftir",
-      "reason": "FTIR report"
+      "outcome": "excluded:non_eds_report",
+      "reason": "not an EDS report"
     },
     {
       "source": "data\\cri_reports_docx\\CRI\\Field\\Field CRI.I. 26-110 Particle At NB Seat Area Sr.No-1781-V (SMLM) ---11.docx",
       "row_ref": "data\\cri_reports_docx\\CRI\\Field\\Field CRI.I. 26-110 Particle At NB Seat Area Sr.No-1781-V (SMLM) ---11.docx",
-      "outcome": "excluded:ftir",
-      "reason": "FTIR report"
+      "outcome": "excluded:non_eds_report",
+      "reason": "not an EDS report"
     },
     {
       "source": "data\\cri_reports_docx\\CRI\\Field\\Field CRI.I. 26-110 Particle At NB Seat Area Sr.No-1795-V (SMLM) ---..13.docx",
       "row_ref": "data\\cri_reports_docx\\CRI\\Field\\Field CRI.I. 26-110 Particle At NB Seat Area Sr.No-1795-V (SMLM) ---..13.docx",
-      "outcome": "excluded:ftir",
-      "reason": "FTIR report"
+      "outcome": "excluded:non_eds_report",
+      "reason": "not an EDS report"
     },
     {
       "source": "data\\cri_reports_docx\\CRI\\Field\\Field CRI.I. 26-110 Particle At NB Seat Area Sr.No-1795-V (SMLM) ---13.docx",
       "row_ref": "data\\cri_reports_docx\\CRI\\Field\\Field CRI.I. 26-110 Particle At NB Seat Area Sr.No-1795-V (SMLM) ---13.docx",
-      "outcome": "excluded:ftir",
-      "reason": "FTIR report"
+      "outcome": "excluded:non_eds_report",
+      "reason": "not an EDS report"
     },
     {
       "source": "data\\cri_reports_docx\\CRI\\Field\\Field CRI.I. 26-136 Particle At IC Stud BF (Simpson)  .....09.docx",
       "row_ref": "data\\cri_reports_docx\\CRI\\Field\\Field CRI.I. 26-136 Particle At IC Stud BF (Simpson)  .....09.docx",
-      "outcome": "excluded:ftir",
-      "reason": "FTIR report"
+      "outcome": "excluded:non_eds_report",
+      "reason": "not an EDS report"
     },
     {
       "source": "data\\cri_reports_docx\\CRI\\Field\\Field CRI.I. 26-136 Particle At IC Stud Cone (Simpson)  .....10.docx",
       "row_ref": "data\\cri_reports_docx\\CRI\\Field\\Field CRI.I. 26-136 Particle At IC Stud Cone (Simpson)  .....10.docx",
-      "outcome": "excluded:ftir",
-      "reason": "FTIR report"
+      "outcome": "excluded:non_eds_report",
+      "reason": "not an EDS report"
     },
     {
       "source": "data\\cri_reports_docx\\CRI\\Field\\Field CRI.I. 26-146 Particle At Bar Filter Sr.No-2378 (M&M) ....10.docx",
       "row_ref": "data\\cri_reports_docx\\CRI\\Field\\Field CRI.I. 26-146 Particle At Bar Filter Sr.No-2378 (M&M) ....10.docx",
-      "outcome": "excluded:ftir",
-      "reason": "FTIR report"
+      "outcome": "excluded:non_eds_report",
+      "reason": "not an EDS report"
     },
     {
       "source": "data\\cri_reports_docx\\CRI\\Field\\Field CRI.I. 26-148 Particle On Valve Piece (M&M) ......21.docx",
       "row_ref": "data\\cri_reports_docx\\CRI\\Field\\Field CRI.I. 26-148 Particle On Valve Piece (M&M) ......21.docx",
-      "outcome": "excluded:ftir",
-      "reason": "FTIR report"
+      "outcome": "excluded:non_eds_report",
+      "reason": "not an EDS report"
     },
     {
       "source": "data\\cri_reports_docx\\CRI\\Field\\Field CRI.I. 26-52 Particle At IC Stud (KOEL) ......22.docx",
       "row_ref": "data\\cri_reports_docx\\CRI\\Field\\Field CRI.I. 26-52 Particle At IC Stud (KOEL) ......22.docx",
-      "outcome": "excluded:ftir",
-      "reason": "FTIR report"
+      "outcome": "excluded:non_eds_report",
+      "reason": "not an EDS report"
     },
     {
       "source": "data\\cri_reports_docx\\CRI\\Field\\Field CRI.I. 26-52 Particle At Inj. Body (KOEL) ......23.docx",
       "row_ref": "data\\cri_reports_docx\\CRI\\Field\\Field CRI.I. 26-52 Particle At Inj. Body (KOEL) ......23.docx",
-      "outcome": "excluded:ftir",
-      "reason": "FTIR report"
+      "outcome": "excluded:non_eds_report",
+      "reason": "not an EDS report"
     },
     {
       "source": "data\\cri_reports_docx\\CRI\\Field\\Field CRI.I. 26-82 Particle In IC Stud (M&M) .....25.fromdoc.docx",
@@ -4051,68 +4051,68 @@
     {
       "source": "data\\cri_reports_docx\\CRI\\Field\\Field CRI.I. 26-85 Particle In NB Seat Area (M&M) .....22.docx",
       "row_ref": "data\\cri_reports_docx\\CRI\\Field\\Field CRI.I. 26-85 Particle In NB Seat Area (M&M) .....22.docx",
-      "outcome": "excluded:ftir",
-      "reason": "FTIR report"
+      "outcome": "excluded:non_eds_report",
+      "reason": "not an EDS report"
     },
     {
       "source": "data\\cri_reports_docx\\CRI\\Field\\Field CRI.I. 26-89 Particle From Abnormal Injection At RSS (MHEL)...17.docx",
       "row_ref": "data\\cri_reports_docx\\CRI\\Field\\Field CRI.I. 26-89 Particle From Abnormal Injection At RSS (MHEL)...17.docx",
-      "outcome": "excluded:ftir",
-      "reason": "FTIR report"
+      "outcome": "excluded:non_eds_report",
+      "reason": "not an EDS report"
     },
     {
       "source": "data\\cri_reports_docx\\CRI\\Field\\Field CRI.I. 26-90 Particle In Bar Filter (M&M) .....29.docx",
       "row_ref": "data\\cri_reports_docx\\CRI\\Field\\Field CRI.I. 26-90 Particle In Bar Filter (M&M) .....29.docx",
-      "outcome": "excluded:ftir",
-      "reason": "FTIR report"
+      "outcome": "excluded:non_eds_report",
+      "reason": "not an EDS report"
     },
     {
       "source": "data\\cri_reports_docx\\CRI\\Field\\Field CRI.I. 26-90 Particle In Z Hole (M&M) .....09.docx",
       "row_ref": "data\\cri_reports_docx\\CRI\\Field\\Field CRI.I. 26-90 Particle In Z Hole (M&M) .....09.docx",
-      "outcome": "excluded:ftir",
-      "reason": "FTIR report"
+      "outcome": "excluded:non_eds_report",
+      "reason": "not an EDS report"
     },
     {
       "source": "data\\cri_reports_docx\\CRI\\Field\\Field CRI.I. 26-92 Particle In NB Spray Hole (M&M) ......07.docx",
       "row_ref": "data\\cri_reports_docx\\CRI\\Field\\Field CRI.I. 26-92 Particle In NB Spray Hole (M&M) ......07.docx",
-      "outcome": "excluded:ftir",
-      "reason": "FTIR report"
+      "outcome": "excluded:non_eds_report",
+      "reason": "not an EDS report"
     },
     {
       "source": "data\\cri_reports_docx\\CRI\\Field\\Field CRI.I. 26-93 Particle In NB Seat Area Sr.No-3049-3 (MAH) ......13.docx",
       "row_ref": "data\\cri_reports_docx\\CRI\\Field\\Field CRI.I. 26-93 Particle In NB Seat Area Sr.No-3049-3 (MAH) ......13.docx",
-      "outcome": "excluded:ftir",
-      "reason": "FTIR report"
+      "outcome": "excluded:non_eds_report",
+      "reason": "not an EDS report"
     },
     {
       "source": "data\\cri_reports_docx\\CRI\\Field\\Field CRI.I. 26-93 Particle In NB Seat Area Sr.No-3077-4 (MAH) ......14.docx",
       "row_ref": "data\\cri_reports_docx\\CRI\\Field\\Field CRI.I. 26-93 Particle In NB Seat Area Sr.No-3077-4 (MAH) ......14.docx",
-      "outcome": "excluded:ftir",
-      "reason": "FTIR report"
+      "outcome": "excluded:non_eds_report",
+      "reason": "not an EDS report"
     },
     {
       "source": "data\\cri_reports_docx\\CRI\\Field\\Field CRI.I. 26-93 Particle In NB Seat Area Sr.No-3078- (MAH) ......15.docx",
       "row_ref": "data\\cri_reports_docx\\CRI\\Field\\Field CRI.I. 26-93 Particle In NB Seat Area Sr.No-3078- (MAH) ......15.docx",
-      "outcome": "excluded:ftir",
-      "reason": "FTIR report"
+      "outcome": "excluded:non_eds_report",
+      "reason": "not an EDS report"
     },
     {
       "source": "data\\cri_reports_docx\\CRI\\Field\\Field CRI.I. 26-94 Particle On Valve Seat (A.L.) ........22.docx",
       "row_ref": "data\\cri_reports_docx\\CRI\\Field\\Field CRI.I. 26-94 Particle On Valve Seat (A.L.) ........22.docx",
-      "outcome": "excluded:ftir",
-      "reason": "FTIR report"
+      "outcome": "excluded:non_eds_report",
+      "reason": "not an EDS report"
     },
     {
       "source": "data\\cri_reports_docx\\CRI\\Field\\Field CRI.I. 26-94 Particle On Valve Seat (A.L.) ......22.docx",
       "row_ref": "data\\cri_reports_docx\\CRI\\Field\\Field CRI.I. 26-94 Particle On Valve Seat (A.L.) ......22.docx",
-      "outcome": "excluded:ftir",
-      "reason": "FTIR report"
+      "outcome": "excluded:non_eds_report",
+      "reason": "not an EDS report"
     },
     {
       "source": "data\\cri_reports_docx\\CRI\\Field\\Field CRI.I. 26-96 Particle In Body Pr. Chamber  (TML) .....11.docx",
       "row_ref": "data\\cri_reports_docx\\CRI\\Field\\Field CRI.I. 26-96 Particle In Body Pr. Chamber  (TML) .....11.docx",
-      "outcome": "excluded:ftir",
-      "reason": "FTIR report"
+      "outcome": "excluded:non_eds_report",
+      "reason": "not an EDS report"
     },
     {
       "source": "data\\cri_reports_docx\\CRI\\Field\\Field CRI.I.24-117 Valve piece.pdf",
@@ -8565,7 +8565,7 @@
     "kept:no_spectra": 33,
     "repaired:garbage_field:Probable_Internal_Source": 2,
     "repaired:column_shift": 2,
-    "excluded:ftir": 66,
+    "excluded:non_eds_report": 66,
     "excluded:duplicate": 57,
     "excluded:not_cri": 20,
     "excluded:raw_report_supersedes": 723

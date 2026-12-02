@@ -142,7 +142,7 @@ class TestMaterialFirstPredictionWorkflow:
         assert "Cr-Mn" in pred["material_family"]
         assert "16MnCr5" in pred["material_grade"]
 
-        # Phase 2: after the approved CRIN-F4 reordering (task 8.6) the top component is Injector Body
+        # Phase 2: after the approved CRIN-F4 reordering the top component is Injector Body
         assert pred["component_id"] == "INJECTOR_BODY"
 
     def test_free_cutting_etg100_prediction(self):

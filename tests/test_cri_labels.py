@@ -1,4 +1,4 @@
-"""Tests for rule_engine/historic_labels.py (CRI label vocabulary, design A.3)."""
+"""Tests for rule_engine/historic_labels.py (CRI label vocabulary)."""
 import json
 from pathlib import Path
 

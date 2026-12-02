@@ -8,7 +8,7 @@ The generic extractor (services/eds/extractor.py) names every EDS table page
 ("Site of Interest 2", "Site of Interest 2.1", ...) was split into several
 particles and the headline used only one page of its spectra. The historic
 particle model is trained on the analyst grouping produced by
-training/crin_report_parser.py, so the live path uses the same parser to
+services/eds/crin_report_parser.py, so the live path uses the same parser to
 assign each extracted spectrum to its analyst particle, and reads the
 "Location of particle" header field when the extractor found none.
 
@@ -52,7 +52,7 @@ def apply_report_sites(file_bytes: bytes, spectra: List[Dict[str, Any]],
     if not file_bytes or not file_bytes.startswith(b"PK") or not spectra:
         return None
     try:
-        from training.crin_report_parser import parse_report
+        from services.eds.crin_report_parser import parse_report
         parsed = parse_report(io.BytesIO(file_bytes))
     except (zipfile.BadZipFile, KeyError, ValueError, OSError) as err:
         log.info("CRIN site grouping skipped: %s", err)

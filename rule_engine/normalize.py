@@ -206,7 +206,7 @@ class NormalizedSpectrum:
             rel = math.sqrt((sa / ra.metal_wt) ** 2 + (sb / rb.metal_wt) ** 2)
         except OverflowError:
             # a reading of ~1e-306 wt% has a relative error beyond float range:
-            # the ratio constrains nothing (found by the Property 8 test)
+            # the ratio constrains nothing (found by the no-certainty property test)
             return None
         return value, value * rel
 

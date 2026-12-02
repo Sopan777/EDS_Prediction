@@ -1,7 +1,7 @@
 /**
  * static/js/particle_panel.js
  * ===========================
- * Particle analysis panel for the results and history pages (design D.1).
+ * Particle analysis panel for the results and history pages.
  *
  * Renders the CRIN particle payload (`particles`, `predictionModel`,
  * `predictionEngine`, `ruleSet`, `ruleEngine`) and the CRI `historicParticle`

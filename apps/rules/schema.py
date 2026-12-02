@@ -1,7 +1,7 @@
 """
 apps/rules/schema.py
 ====================
-Rule-set settings schema v1 and its validator (design.md C.2).
+Rule-set settings schema v1 and its validator.
 
 A rule set is a SPARSE override document applied in memory on top of the
 shipped knowledge files; nothing here writes a file. ``validate_overrides``
