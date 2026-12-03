@@ -1,0 +1,110 @@
+.analyzer-processing {
+  position: fixed;
+  inset-inline-end: 1.25rem;
+  bottom: max(1.25rem, env(safe-area-inset-bottom));
+  z-index: 45;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  width: min(23rem, calc(100% - 2.5rem));
+  overflow: hidden;
+  padding: 1rem 1.125rem;
+  border: 1px solid #dbe4f0;
+  border-radius: 1rem;
+  background: #fff;
+  color: #17243a;
+  box-shadow: 0 12px 32px rgba(20, 43, 77, 0.16);
+}
+
+.analyzer-processing [hidden],
+.analyzer-processing[hidden] {
+  display: none;
+}
+
+html.dark .analyzer-processing {
+  border-color: #344462;
+  background: #172238;
+  color: #eff5ff;
+}
+
+.analyzer-processing__icon {
+  flex: none;
+  margin-top: 0.15rem;
+  color: #2563eb;
+  font-size: 1.25rem;
+}
+
+html.dark .analyzer-processing__icon {
+  color: #93c5fd;
+}
+
+.analyzer-processing[data-state="error"] .analyzer-processing__icon {
+  color: #be123c;
+}
+
+html.dark .analyzer-processing[data-state="error"] .analyzer-processing__icon {
+  color: #fda4af;
+}
+
+.analyzer-processing__copy {
+  min-width: 0;
+  font-size: 0.875rem;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+#analyzer-processing-detail {
+  margin-top: 0.2rem;
+  font-size: 0.75rem;
+  font-weight: 400;
+  opacity: 0.82;
+}
+
+#analyzer-processing-dismiss {
+  flex: none;
+  margin-inline-start: auto;
+  padding: 0.2rem;
+  border-radius: 0.35rem;
+}
+
+#analyzer-processing-dismiss:hover {
+  background: rgba(100, 116, 139, 0.15);
+}
+
+.analyzer-processing__track {
+  position: absolute;
+  inset: auto 0 0;
+  height: 3px;
+  background: rgba(96, 165, 250, 0.18);
+}
+
+.analyzer-processing__track::after {
+  display: block;
+  width: 48%;
+  height: 100%;
+  border-radius: 3px;
+  background: linear-gradient(90deg, #3b82f6, #8b5cf6, #0ea5e9);
+  content: "";
+  animation: analyzer-processing-sweep 1.55s ease-in-out infinite;
+}
+
+.analyzer-processing[data-state="error"] .analyzer-processing__track {
+  display: none;
+}
+
+[data-processing-lock]:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+@keyframes analyzer-processing-sweep {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(210%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .analyzer-processing__track::after {
+    width: 100%;
+    animation: none;
+  }
+}
