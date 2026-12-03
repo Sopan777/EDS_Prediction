@@ -58,6 +58,8 @@ let spectraListState = [
 ];
 let activeSpectrumIdx = 0;
 let uploadedFileState = null;
+let uploadExtractionFailed = false;
+let processingOperation = null;
 let currentPredictionData = null;
 let currentTopCandidate = null;
 
@@ -82,6 +84,7 @@ const FAMILY_NAME_MAP = {
    ========================================================================= */
 
 function switchIngestTab(tab) {
+  if (processingOperation) return;
   currentIngestMode = tab === 'manual' ? 'manual' : 'upload';
   const btnUpload = document.getElementById('tab-btn-upload');
   const btnManual = document.getElementById('tab-btn-manual');
@@ -206,7 +209,7 @@ document.addEventListener('DOMContentLoaded', () => {
       dropZone.addEventListener(name, (e) => {
         e.preventDefault();
         e.stopPropagation();
-        dropZone.classList.add('is-dragover');
+        if (!processingOperation) dropZone.classList.add('is-dragover');
       });
     });
 
@@ -224,9 +227,20 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     });
   }
+  document.getElementById('analyzer-processing-dismiss').addEventListener('click', () => {
+    showProcessingStatus(null);
+  });
+});
+
+window.addEventListener('pageshow', (event) => {
+  if (event.persisted && processingOperation === 'opening-results') {
+    setProcessingOperation(null);
+    showProcessingStatus(null);
+  }
 });
 
 function triggerFileInput() {
+  if (processingOperation) return;
   const fi = document.getElementById('eds-file-input');
   if (fi) fi.click();
 }
@@ -526,27 +540,57 @@ function autoBalanceFe() {
 }
 window.autoBalanceFe = autoBalanceFe;
 
+function setProcessingOperation(operation) {
+  processingOperation = operation;
+  document.querySelectorAll('[data-processing-lock]').forEach(control => {
+    control.disabled = Boolean(operation);
+  });
+  document.getElementById('predict-btn-text').textContent =
+    operation && operation !== 'extraction' ? 'Analyzing spectra…' : 'Analyze EDS Spectrum';
+}
+
+function showProcessingStatus(state, title = '', detail = '') {
+  const panel = document.getElementById('analyzer-processing');
+  const error = state === 'error';
+  panel.dataset.state = state || '';
+  document.getElementById('analyzer-processing-icon').textContent = error ? 'error' : 'pending';
+  document.getElementById('analyzer-processing-title').textContent = title;
+  document.getElementById('analyzer-processing-detail').textContent = detail;
+  document.getElementById('analyzer-processing-dismiss').hidden = !error;
+  panel.hidden = !state;
+  document.getElementById('analyzer-processing-announcement').textContent =
+    [title, detail].filter(Boolean).join(' ');
+}
+
 /* =========================================================================
    File Upload & Extraction (Drag & Drop Mode)
    ========================================================================= */
 
 async function handleFileSelected(file) {
-  if (!file) return;
-  if (file.size > 10 * 1024 * 1024) {
-    alert('File exceeds the maximum allowed size of 10 MB.');
-    return;
-  }
+  if (!file || processingOperation) return;
 
-  uploadedFileState = file;
+  uploadedFileState = null;
+  uploadExtractionFailed = true;
 
   const statusText = document.getElementById('upload-status-text');
   const subStatusText = document.getElementById('upload-substatus-text');
-  if (statusText) {
-    statusText.innerHTML = `Selected: <span class="text-blue-700">${file.name}</span>`;
+  const previewBox = document.getElementById('file-extracted-preview');
+  previewBox.classList.add('hidden');
+  statusText.textContent = file.name;
+
+  function showExtractionError(message) {
+    subStatusText.textContent = 'Extraction failed. Choose a report to try again.';
+    showProcessingStatus('error', 'Extraction failed', message);
   }
-  if (subStatusText) {
-    subStatusText.textContent = `File size: ${(file.size / 1024).toFixed(1)} KB — Extracting all spectra (ignoring Mean / Std. deviation / Min / Max)...`;
+
+  if (file.size > 10 * 1024 * 1024) {
+    showExtractionError('Choose a file that is 10 MB or smaller.');
+    return;
   }
+
+  setProcessingOperation('extraction');
+  subStatusText.textContent = 'Extracting spectra…';
+  showProcessingStatus('running', 'Extracting spectra…', file.name);
 
   // Extract elemental composition from the uploaded Report/Excel/EDS file
   try {
@@ -560,14 +604,12 @@ async function handleFileSelected(file) {
     });
     const data = await res.json();
     if (!res.ok) {
-      if (subStatusText) {
-        subStatusText.innerHTML = `<span class="text-rose-600 font-semibold">${data.error || 'Could not extract EDS spectra from file.'}</span>`;
-      }
+      showExtractionError(data.error || 'Could not extract EDS spectra from this file.');
       return;
     }
 
-    // Populate spectraListState with the extracted spectra
     if (Array.isArray(data.spectra) && data.spectra.length > 0) {
+      // Populate spectraListState with the extracted spectra
       const detailsList = (data.metadata && Array.isArray(data.metadata.spectra_details))
         ? data.metadata.spectra_details
         : [];
@@ -601,7 +643,6 @@ async function handleFileSelected(file) {
       }
 
       // Show extracted preview banner inside Drag & Drop card with ALL extracted spectra
-      const previewBox = document.getElementById('file-extracted-preview');
       const previewTitle = document.getElementById('extracted-file-title');
       const badgesContainer = document.getElementById('extracted-elements-badges');
       if (previewBox && badgesContainer) {
@@ -628,12 +669,20 @@ async function handleFileSelected(file) {
           `;
         }).join('');
       }
-      if (subStatusText) {
-        subStatusText.textContent = `Extracted ${data.spectra.length} spectrum${data.spectra.length > 1 ? 's' : ''} (${data.analysed_elements.join(', ')}). Click "Start Prediction (All Spectra)" or "Analyze EDS Spectrum" to open the Multi-Spectrum Prediction & Editor page.`;
-      }
+      const count = data.spectra.length;
+      const extracted = `${count} ${count === 1 ? 'spectrum' : 'spectra'} extracted.`;
+      subStatusText.textContent = `${extracted} Ready to analyze.`;
+      uploadedFileState = file;
+      uploadExtractionFailed = false;
+      showProcessingStatus(null, extracted, 'Ready to analyze.');
+      return;
     }
+    showExtractionError('No individual spectra were found in the report.');
   } catch (err) {
     console.error('File extraction error:', err);
+    showExtractionError('The extraction service did not return a usable response. Try uploading the report again.');
+  } finally {
+    setProcessingOperation(null);
   }
 }
 window.handleFileSelected = handleFileSelected;
@@ -676,7 +725,10 @@ function applyPreset(presetId) {
 window.applyPreset = applyPreset;
 
 function clearAnalyzerForm() {
+  if (processingOperation) return;
   uploadedFileState = null;
+  uploadExtractionFailed = false;
+  showProcessingStatus(null);
   currentConcentrationUnit = 'wt%';
   elementSearchQuery = '';
   const searchInput = document.getElementById('element-search-input');
@@ -717,14 +769,17 @@ window.clearAnalyzerForm = clearAnalyzerForm;
    ========================================================================= */
 
 async function triggerPrediction(openDedicatedPage = true) {
-  const btn = document.getElementById('btn-predict-family');
-  const btnText = document.getElementById('predict-btn-text');
-  const spinner = document.getElementById('predict-btn-spinner');
-  const declaredMaterial = document.getElementById('input-declared-material') ? document.getElementById('input-declared-material').value.trim() : '';
+  if (processingOperation) return;
+  if (currentIngestMode === 'upload' && uploadExtractionFailed) {
+    showProcessingStatus('error', 'Report unavailable', 'Choose a report and wait for extraction to complete.');
+    return;
+  }
 
-  if (btn) btn.disabled = true;
-  if (btnText) btnText.textContent = 'Predicting All Spectra...';
-  if (spinner) spinner.classList.remove('hidden');
+  const declaredMaterial = document.getElementById('input-declared-material') ? document.getElementById('input-declared-material').value.trim() : '';
+  const file = currentIngestMode === 'upload' ? uploadedFileState : null;
+  setProcessingOperation('analysis');
+  showProcessingStatus('running', file ? 'Analyzing report…' : 'Analyzing spectra…',
+    file ? file.name : 'Predicting material families and probable sources.');
 
   const start = performance.now();
 
@@ -734,9 +789,9 @@ async function triggerPrediction(openDedicatedPage = true) {
     const resultsPageUrl = window.RESULTS_PAGE_URL || '/analyzer/results/';
     const storageKey = window.STORAGE_PREDICTION_KEY || 'DHATU_LATEST_PREDICTION';
 
-    if (currentIngestMode === 'upload' && uploadedFileState) {
+    if (file) {
       const fd = new FormData();
-      fd.append('file', uploadedFileState);
+      fd.append('file', file);
       if (declaredMaterial) {
         fd.append('declared_material', declaredMaterial);
       }
@@ -772,7 +827,7 @@ async function triggerPrediction(openDedicatedPage = true) {
       });
 
       if (!hasData) {
-        alert('Please select elements and enter their concentrations (or upload an EDS report file) before running analysis.');
+        showProcessingStatus('error', 'No spectra to analyze', 'Enter element concentrations or upload an EDS report.');
         return;
       }
 
@@ -798,7 +853,7 @@ async function triggerPrediction(openDedicatedPage = true) {
 
     const data = await res.json();
     if (!res.ok) {
-      alert(data.error || 'Prediction analysis failed');
+      showProcessingStatus('error', 'Analysis failed', data.error || 'Try running the analysis again.');
       return;
     }
 
@@ -816,18 +871,19 @@ async function triggerPrediction(openDedicatedPage = true) {
 
     // Open the dedicated Multi-Spectrum Prediction & Interactive Editing page
     if (openDedicatedPage !== false) {
+      showProcessingStatus('running', 'Opening results…');
       window.location.href = resultsPageUrl;
+      processingOperation = 'opening-results';
       return;
     }
 
     renderPredictionResults(data, ((performance.now() - start) / 1000).toFixed(2));
+    showProcessingStatus(null, 'Analysis complete.');
   } catch (err) {
     console.error('Analysis execution error:', err);
-    alert('Failed to communicate with the analysis service.');
+    showProcessingStatus('error', 'Analysis failed', 'The analysis service did not return a usable response. Try again.');
   } finally {
-    if (btn) btn.disabled = false;
-    if (btnText) btnText.textContent = 'Analyze EDS Spectrum';
-    if (spinner) spinner.classList.add('hidden');
+    if (processingOperation !== 'opening-results') setProcessingOperation(null);
   }
 }
 window.triggerPrediction = triggerPrediction;
