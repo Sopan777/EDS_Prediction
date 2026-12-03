@@ -20,6 +20,7 @@ from services.crin.engine import (
 )
 from services.eds.extractor import extract_all_spectra_from_file
 from services.eds.report_sites import apply_report_sites
+from apps.analyzer.report_editor_views import keep_report_source
 from crin_engine.reference_loader import (
     load_crin_components,
     load_crin_nap_stations,
@@ -59,6 +60,7 @@ class CRINAnalyzeAPIView(View):
                     source_type='file',
                     file_metadata=metadata,
                 )
+                result['reportSource'] = keep_report_source(result.get('analysisId'), 'crin', uploaded_file.name, file_bytes)
                 return JsonResponse(result)
 
             # JSON payload path (Manual elements or client-supplied spectra)

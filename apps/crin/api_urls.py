@@ -16,6 +16,7 @@ from apps.crin.api_views import (
     crin_health_api,
 )
 from apps.rules.views import RuleSettingsAPIView, batch_report_latest
+from apps.analyzer.report_editor_views import report_editor_download, report_editor_page, report_editor_prefill
 
 app_name = 'crin_api'
 
@@ -34,6 +35,8 @@ urlpatterns = [
     path('components/<str:cid>', CRINComponentsAPIView.as_view(), name='api_crin_components_detail'),
     path('feedback', CRINFeedbackAPIView.as_view(), name='api_crin_feedback'),
     path('health', crin_health_api, name='api_crin_health'),
+    path('report-editor/prefill', report_editor_prefill, {'workspace': 'crin'}, name='api_crin_report_editor_prefill'),
+    path('report-editor/download', report_editor_download, {'workspace': 'crin'}, name='api_crin_report_editor_download'),
     # Rule settings; CSRF enforced
     path('batch-report/latest', batch_report_latest, name='api_crin_batch_report_latest'),
     path('rules/settings', _rules('settings'), name='api_crin_rules_settings'),
