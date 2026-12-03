@@ -1,6 +1,5 @@
 .git
 .github
-.kiro
 .venv*
 .env*
 **/__pycache__

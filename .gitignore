@@ -68,6 +68,3 @@ data/cri_reports_docx/
 .pytest_dbs/
 backups/
 .scratch/
-
-# Local coding-assistant configuration (kept out of the repository)
-.kiro/
