@@ -1,8 +1,8 @@
 # Exploration findings (task 1, unfixed code)
 
-Spec: `.kiro/specs/eds-prediction-accuracy-and-rules-fix/`. These are the
-counterexamples found on the unfixed code before any engine change. The
-diagnostics are reproducible with:
+See the [prediction accuracy and rules fix](../plans/eds-prediction-accuracy-and-rules-fix/bugfix.md)
+for the problem description. The counterexamples below were found before
+any engine change. To reproduce the diagnostics, run the following commands.
 
 ```
 python -m pytest tests/test_bug_exploration.py -q -p no:cacheprovider

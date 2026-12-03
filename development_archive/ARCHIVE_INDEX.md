@@ -1,7 +1,7 @@
 # Development archive
 
 This branch keeps development material that was removed from `main` during the
-repository cleanup: coding-agent plans, working notes, debugging scripts, knowledge-file
+repository cleanup: project plans, working notes, debugging scripts, knowledge-file
 backups and the exploratory tests written while fixing prediction accuracy.
 
 - Source commit: `b012461e3a776d112566b019ef21d6cfa16edf07` (`main` at `ba7d05d` plus the final local working copy).
@@ -12,21 +12,18 @@ backups and the exploratory tests written while fixing prediction accuracy.
 
 | Folder | Contents |
 |---|---|
-| `development_archive/plans/` | Coding-agent specs (requirements, design, task list) |
-| `development_archive/notes/` | Investigation notes, review logs, UI review, the 2026 audit, agent steering |
+| `development_archive/plans/` | Project specs (requirements, design, task list) |
+| `development_archive/notes/` | Investigation notes, review logs, UI review, the 2026 audit |
 | `development_archive/debugging/` | One-off exploration script and its output |
 | `development_archive/knowledge_backups/` | Timestamped backups that the knowledge editor wrote next to `materials.json` / `material_families.json` |
+
+The requirements, design and tasks for the prediction fixes are in
+[`eds-prediction-accuracy-and-rules-fix`](plans/eds-prediction-accuracy-and-rules-fix/).
 
 ## Moved files
 
 | Original path | Archive path |
 |---|---|
-| `.kiro/specs/eds-prediction-accuracy-and-rules-fix/.config.kiro` | `development_archive/plans/kiro_specs/eds-prediction-accuracy-and-rules-fix/.config.kiro` |
-| `.kiro/specs/eds-prediction-accuracy-and-rules-fix/bugfix.md` | `development_archive/plans/kiro_specs/eds-prediction-accuracy-and-rules-fix/bugfix.md` |
-| `.kiro/specs/eds-prediction-accuracy-and-rules-fix/design.md` | `development_archive/plans/kiro_specs/eds-prediction-accuracy-and-rules-fix/design.md` |
-| `.kiro/specs/eds-prediction-accuracy-and-rules-fix/tasks.md` | `development_archive/plans/kiro_specs/eds-prediction-accuracy-and-rules-fix/tasks.md` |
-| `.kiro/specs/eds-prediction-accuracy-and-rules-fix/tasks.meta.json` | `development_archive/plans/kiro_specs/eds-prediction-accuracy-and-rules-fix/tasks.meta.json` |
-| `.kiro/steering/caveman.md` | `development_archive/notes/agent_steering/caveman.md` |
 | `docs/exploration_findings.md` | `development_archive/notes/exploration_findings.md` |
 | `docs/ui_review.md` | `development_archive/notes/ui_review.md` |
 | `docs/review_findings.md` | `development_archive/notes/review_findings.md` |
