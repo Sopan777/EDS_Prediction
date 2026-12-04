@@ -20,10 +20,16 @@ One card per particle of the report, with the fields of the analyst's "Particle 
 
 A field starts with the report's text when the analyst filled it, and with the prediction when
 the cell is empty or holds a placeholder (`??`, `--`, `N.A.`, `Nil`). Each field shows a badge
-(*from report*, *predicted*, *edited*), the report's original text, and the prediction with a
-**use prediction** link. Component and source lists can be reordered, items removed with ×, and
-new items added (suggestions from the full component, family and external-source lists). **Undo my
-edits** returns to the starting values.
+(*from report*, *predicted*, *edited*). The panel on the right of a field shows the report's
+original text and the prediction with a **Use** link. Component and source lists can be reordered,
+items removed with x, and new items added (suggestions from the full component, family and
+external-source lists). **Undo edits** in the toolbar returns to the starting values.
+
+Finding things: the toolbar stays at the top while scrolling and holds a **particle navigator**
+(one chip per particle, amber when edited), a **filter** box (matches the particle name or any
+value), and a counter of edited fields. Click a particle header to collapse it, or press Enter or
+Space on a focused header. The *What happens to these values?* box explains where each field
+goes in the Word file.
 
 **Download Word report** writes every field into the matching cell of each particle's "Particle
 Details" table (formatting of the cell is kept; a missing row is added). Particles without such a
