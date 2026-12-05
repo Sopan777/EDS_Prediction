@@ -70,6 +70,9 @@ POLICY = {
     "rule_settings_page": _p(CRI, get=ANALYST),
     # --- CRI API: analysis
     "api_analyze": _p(CRI, post=ANALYST),
+    "report_editor_page": _p(CRI, get=ANALYST),
+    "api_report_editor_prefill": _p(CRI, post=ANALYST),
+    "api_report_editor_download": _p(CRI, post=ANALYST),
     "api_predict_spectrum": _p(CRI, post=ANALYST),
     "api_indirect_predict": _p(CRI, get=ANALYST, post=ANALYST),
     "api_extract": _p(CRI, post=ANALYST),
@@ -115,6 +118,9 @@ POLICY = {
     "crin:rule_settings": _p(CRIN, get=ANALYST),
     # --- CRIN API
     "crin_api:api_crin_analyze": _p(CRIN, post=ANALYST),
+    "crin:report_editor": _p(CRIN, get=ANALYST),
+    "crin_api:api_crin_report_editor_prefill": _p(CRIN, post=ANALYST),
+    "crin_api:api_crin_report_editor_download": _p(CRIN, post=ANALYST),
     "crin_api:api_crin_extract": _p(CRIN, post=ANALYST),
     "crin_api:api_crin_predict_spectrum": _p(CRIN, post=ANALYST),
     "crin_api:api_crin_feedback": _p(CRIN, post=ANALYST),
