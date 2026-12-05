@@ -10,23 +10,48 @@ const FORM = {
   particles: [{
     key: 1, label: 'Particle 1', decision: 'identified', inReportTable: true,
     fields: {
-      chemistry: { value: '1.5 Mn Steel', predicted: '~1.5 Mn plain carbon steel', report: '1.5 Mn Steel', origin: 'report' },
-      injector_source: { value: ['DGV Bushing'], predicted: ['Magnet Nut', 'NR Nut'], report: 'DGV Bushing', origin: 'report' },
-      external_source: { value: ['High Pressure Pipe (HPP)'], predicted: ['High Pressure Pipe (HPP)'], report: '', origin: 'prediction' },
+      chemistry: { value: '~1.5 Mn plain carbon steel', predicted: '~1.5 Mn plain carbon steel', report: '1.5 Mn Steel', original: '1.5 Mn Steel', origin: 'prediction' },
+      injector_source: { value: ['Magnet Nut', 'NR Nut'], predicted: ['Magnet Nut', 'NR Nut'], report: 'DGV Bushing', original: 'DGV Bushing', origin: 'prediction' },
+      external_source: { value: ['High Pressure Pipe (HPP)'], predicted: ['High Pressure Pipe (HPP)'], report: 'High Pressure Pipe (HPP)', original: 'High Pressure Pipe (HPP)', origin: 'report' },
+      pump_source: { value: '??', predicted: '', report: '??', original: '??', origin: 'report' },
     },
   }],
 };
 
-test('initial state takes the starting values and fills every field', () => {
+test('predicted changes start applied; unchanged fields keep the report text', () => {
   const s = RE.initialState(FORM);
-  assert.equal(s.length, 1);
-  assert.equal(s[0].values.chemistry, '1.5 Mn Steel');
-  assert.deepEqual(s[0].values.injector_source, ['DGV Bushing']);
-  assert.deepEqual(s[0].values.pump_source, '');
-  assert.deepEqual(s[0].values.external_source, ['High Pressure Pipe (HPP)']);
+  assert.equal(s[0].values.chemistry, '~1.5 Mn plain carbon steel');
+  assert.deepEqual(s[0].values.injector_source, ['Magnet Nut', 'NR Nut']);
+  assert.equal(s[0].modes.chemistry, 'prediction');
+  assert.equal(s[0].modes.external_source, 'original');
+  assert.equal(s[0].values.pump_source, '??');
+  assert.equal(RE.changeCount(s), 2);
+  assert.equal(RE.fieldStatus(s[0], 'chemistry'), 'applied');
   assert.deepEqual(RE.initialState({}), []);
 });
 
+test('cancel restores the exact report text; apply all brings predictions back', () => {
+  const s = RE.initialState(FORM);
+  RE.setMode(s[0], 'chemistry', 'original');
+  assert.equal(s[0].values.chemistry, '1.5 Mn Steel');
+  assert.equal(RE.fieldStatus(s[0], 'chemistry'), 'cancelled');
+  assert.equal(RE.changeCount(s), 1);
+  RE.setAll(s, 'original');
+  assert.equal(RE.changeCount(s), 0);
+  assert.deepEqual(s[0].values.injector_source, ['DGV Bushing']);
+  assert.equal(s[0].values.pump_source, '??');
+  assert.equal(RE.hasChange(s[0], 'external_source'), false);
+  RE.setAll(s, 'prediction');
+  assert.equal(RE.changeCount(s), 2);
+});
+
+test('typing makes a field custom', () => {
+  const s = RE.initialState(FORM);
+  RE.setValue(s[0], 'pump_source', 'Pump A');
+  assert.equal(s[0].modes.pump_source, 'custom');
+  assert.equal(RE.fieldStatus(s[0], 'pump_source'), 'custom');
+  assert.equal(RE.changeCount(s, 0), 3);
+});
 test('add, remove and move list items; duplicates ignored', () => {
   let l = RE.addItem(['A'], ' B ');
   l = RE.addItem(l, 'b');
@@ -37,16 +62,16 @@ test('add, remove and move list items; duplicates ignored', () => {
   assert.deepEqual(RE.addItem(l, '  '), ['A', 'B']);
 });
 
-test('use prediction and the download payload', () => {
+test('download payload carries the values to write', () => {
   const s = RE.initialState(FORM);
-  s[0].values.injector_source = RE.predictedValue(s[0], 'injector_source');
+  RE.setMode(s[0], 'chemistry', 'original');
   const body = RE.downloadPayload('hist-1', ' Asha ', s);
   assert.equal(body.analysisId, 'hist-1');
   assert.equal(body.reviewer, 'Asha');
   assert.deepEqual(body.particles[0].fields.injector_source, ['Magnet Nut', 'NR Nut']);
+  assert.equal(body.particles[0].fields.chemistry, '1.5 Mn Steel');
   assert.equal(body.particles[0].key, 1);
 });
-
 test('escapeHtml escapes markup', () => {
   assert.equal(RE.escapeHtml('<b>"x"</b>'), '&lt;b&gt;&quot;x&quot;&lt;/b&gt;');
 });
@@ -55,11 +80,11 @@ const FORM2 = {
   analysisId: 'hist-1', filename: 'r.docx', options: {},
   particles: [
     { key: 1, label: 'Particle 1', decision: 'ambiguous', inReportTable: true, fields: {
-      chemistry: { value: '1.5 Mn Steel', predicted: '~1.5 Mn plain carbon steel', report: '1.5 Mn Steel', origin: 'report' },
-      injector_source: { value: ['DGV Bushing'], predicted: ['Magnet Nut'], report: 'DGV Bushing', origin: 'report' },
-      external_source: { value: ['High Pressure Pipe (HPP)'], predicted: ['High Pressure Pipe (HPP)'], report: '', origin: 'prediction' } } },
+      chemistry: { value: '1.5 Mn Steel', predicted: '~1.5 Mn plain carbon steel', report: '1.5 Mn Steel', original: '1.5 Mn Steel', origin: 'prediction' },
+      injector_source: { value: ['DGV Bushing'], predicted: ['Magnet Nut'], report: 'DGV Bushing', original: 'DGV Bushing', origin: 'prediction' },
+      external_source: { value: ['High Pressure Pipe (HPP)'], predicted: ['High Pressure Pipe (HPP)'], report: '', original: '', origin: 'prediction' } } },
     { key: null, label: 'Particle 2', decision: 'identified', inReportTable: false, fields: {
-      chemistry: { value: 'Iron', predicted: 'Iron', report: '', origin: 'prediction' } } },
+      chemistry: { value: 'Iron', predicted: 'Iron', report: '', original: '', origin: 'prediction' } } },
   ],
 };
 
@@ -78,14 +103,13 @@ test('editor renders a card per particle with origin badges and a reference pane
   const page = await renderPage(FORM2);
   const html = page.dom.byId.get('re-particles').innerHTML;
   assert.match(html, /Particle 1/);
-  assert.match(html, /from report/);
-  assert.match(html, /predicted/);
+  assert.match(html, /Apply/);
+  assert.match(html, /role=\"switch\"/);
   assert.match(html, /In report:/);
   assert.match(html, /Prediction:/);
-  assert.match(html, /use prediction|Use/);
   assert.match(html, /fills its Particle Details table/);
   assert.match(html, /summary table at the end/);
-  assert.match(page.dom.byId.get('re-edited-count').textContent, /No edits yet/);
+  assert.match(page.dom.byId.get('re-changes-count').textContent, /\d+ changes? will be written/);
   const tabs = page.dom.byId.get('re-tabs').innerHTML;
   assert.match(tabs, /Particle 2/);
   assert.deepEqual(page.errors, []);

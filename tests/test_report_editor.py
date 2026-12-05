@@ -98,12 +98,16 @@ def test_upload_edit_and_download_round_trip(settings, tmp_path, ws, analyze, pr
     settings.MEDIA_ROOT = tmp_path
     c = Client(enforce_csrf_checks=False)
     result = _upload_and_predict(c, analyze, synthetic_report(chemistry="Plain C steel"))
-    assert result["reportSource"] == {"available": True, "filename": "synthetic report.docx"}
+    assert result["reportSource"] == {"available": True, "filename": "synthetic report.docx",
+                                      "storedId": result["analysisId"]}
     form = c.post(prefill, data=json.dumps({"analysisId": result["analysisId"], "result": result}),
                   content_type="application/json").json()
     assert [p["key"] for p in form["particles"]] == [1, 2]
     p1 = form["particles"][0]["fields"]
-    assert p1["chemistry"] == {**p1["chemistry"], "value": "Plain C steel", "origin": "report"}
+    # Predictions are applied by default; the report text stays available to cancel.
+    assert p1["chemistry"]["original"] == "Plain C steel"
+    assert p1["chemistry"]["origin"] == "prediction" and p1["chemistry"]["changed"] is True
+    assert p1["chemistry"]["value"] != "Plain C steel"
     assert p1["injector_source"]["origin"] == "prediction" and p1["injector_source"]["value"]
     assert p1["external_source"]["origin"] == "prediction" and p1["external_source"]["value"]
     assert form["options"]["components"] and form["options"]["externalSources"]
@@ -114,7 +118,26 @@ def test_upload_edit_and_download_round_trip(settings, tmp_path, ws, analyze, pr
                content_type="application/json")
     assert r.status_code == 200 and r["Content-Disposition"].endswith('EDAX predictions.docx"')
     back = details_of(r.content)
-    assert back[1]["injector_source"].startswith("Added Part") and back[1]["chemistry"] == "Plain C steel"
+    assert back[1]["injector_source"].startswith("Added Part")
+    assert back[1]["chemistry"] == form["particles"][0]["fields"]["chemistry"]["value"] != "Plain C steel"
+
+    # Cancelling every change (sending the original values) leaves the cell as written.
+    cancelled = [{"key": p["key"], "label": p["label"],
+                  "fields": {k: v["original"] for k, v in p["fields"].items()}} for p in form["particles"]]
+    r2 = c.post(download, data=json.dumps({"analysisId": result["analysisId"], "reviewer": "Test",
+                                           "particles": cancelled}), content_type="application/json")
+    assert details_of(r2.content)[1]["chemistry"] == "Plain C steel"
+
+
+def test_prefill_uses_the_stored_id_after_a_re_predict(settings, tmp_path):
+    settings.MEDIA_ROOT = tmp_path
+    c = Client(enforce_csrf_checks=False)
+    result = _upload_and_predict(c, "/api/analyze", synthetic_report(chemistry="Plain C steel"))
+    again = dict(result, analysisId="new-id-after-repredict")
+    again["reportSource"] = dict(result["reportSource"])
+    r = c.post("/api/report-editor/prefill", data=json.dumps({"result": again}),
+               content_type="application/json")
+    assert r.status_code == 200 and r.json()["particles"]
 
 
 def test_editor_asks_for_the_report_when_it_is_not_stored(settings, tmp_path):

@@ -36,7 +36,8 @@ def keep_report_source(analysis_id, workspace, filename, data) -> dict:
         return {"available": False}
     try:
         report_store.save(analysis_id, workspace, filename, data)
-        return {"available": True, "filename": filename}
+        # storedId: the analysis the file is stored under; a later re-prediction keeps pointing at it
+        return {"available": True, "filename": filename, "storedId": analysis_id}
     except (OSError, ValueError) as err:
         LOG.warning("report editor: could not keep the uploaded report: %s", err)
         return {"available": False}
@@ -84,7 +85,10 @@ def report_editor_prefill(request: HttpRequest, workspace: str = "cri") -> JsonR
     except (ValueError, UnicodeDecodeError):
         return _bad("Request body is not valid JSON.")
     result = body.get("result") if isinstance(body.get("result"), dict) else {}
-    analysis_id = str(body.get("analysisId") or result.get("analysisId") or "")
+    # the stored Word file is found by ``analysisId``; after "Re-Predict All" the result has a new
+    # id and the page sends the id the file was stored under
+    analysis_id = str(body.get("analysisId") or (result.get("reportSource") or {}).get("storedId")
+                      or result.get("analysisId") or "")
     if not analysis_id:
         return _bad("No analysis to edit. Upload and predict a Word report first.")
     upload = request.FILES.get("file")

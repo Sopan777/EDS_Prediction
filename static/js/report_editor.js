@@ -3,10 +3,14 @@
  * ===========================
  * Report editor page (templates/analyzer/report_editor.html), CRI and CRIN.
  *
- * Layout: a sticky toolbar, a particle navigator (chips with an edited marker), a filter box,
- * and one card per particle. Each field row shows the editor in the left column and the report
- * value next to the predicted value in a narrow reference panel on the right, so the value that
- * will be written is always the one in the editor. Cards can be collapsed.
+ * Predictions are applied by default. For every field that has a prediction different from the
+ * report's own text, a switch ("Apply") is on; switching it off cancels that change and keeps the
+ * report's text. Editing a value by hand makes it a custom value. "Cancel all changes" and "Apply
+ * all predictions" in the toolbar act on every field at once. What the editor shows is exactly
+ * what is written into the Word file on download.
+ *
+ * Layout: sticky toolbar with the change counter, a particle navigator, a filter box, and one
+ * collapsible card per particle (editor on the left, report text and prediction on the right).
  *
  * Pure helpers are exported under Node for tests/js/report_editor.test.mjs; the DOM code runs
  * only in the browser.
@@ -15,13 +19,13 @@
   'use strict';
 
   const FIELDS = [
-    { key: 'chemistry', label: 'Chemistry', short: 'Chemistry', list: false, options: 're-opt-families', icon: 'science' },
-    { key: 'surface_coating', label: 'Surface coating', short: 'Coating', list: false, icon: 'format_paint' },
-    { key: 'injector_source', label: 'Probable injector material source', short: 'Injector source', list: true, options: 're-opt-components', icon: 'settings_input_component' },
-    { key: 'indirect_source', label: 'Probable indirect material source', short: 'Indirect source', list: false, icon: 'account_tree' },
-    { key: 'pump_source', label: 'Probable source from pump', short: 'Pump source', list: false, icon: 'water_pump' },
-    { key: 'external_source', label: 'Probable external material source', short: 'External source', list: true, options: 're-opt-external', icon: 'output' },
-    { key: 'remarks', label: 'Remarks', short: 'Remarks', list: false, multiline: true, icon: 'notes' },
+    { key: 'chemistry', label: 'Chemistry', list: false, options: 're-opt-families', icon: 'science' },
+    { key: 'surface_coating', label: 'Surface coating', list: false, icon: 'format_paint' },
+    { key: 'injector_source', label: 'Probable injector material source', list: true, options: 're-opt-components', icon: 'settings_input_component' },
+    { key: 'indirect_source', label: 'Probable indirect material source', list: false, icon: 'account_tree' },
+    { key: 'pump_source', label: 'Probable source from pump', list: false, icon: 'water_pump' },
+    { key: 'external_source', label: 'Probable external material source', list: true, options: 're-opt-external', icon: 'output' },
+    { key: 'remarks', label: 'Remarks', list: false, multiline: true, icon: 'notes' },
   ];
 
   function escapeHtml(str) {
@@ -32,18 +36,92 @@
 
   function clone(v) { return JSON.parse(JSON.stringify(v === undefined ? null : v)); }
 
-  /** Editable state from the server form: values start as the form's starting values. */
+  function hasValue(v) {
+    return Array.isArray(v) ? v.length > 0 : String(v === undefined || v === null ? '' : v).trim() !== '';
+  }
+
+  /** Comparable form of a value (case, spacing and list order kept apart from content). */
+  function normalize(v) {
+    const items = Array.isArray(v) ? v : [v];
+    return items.map((x) => String(x === undefined || x === null ? '' : x).replace(/\s+/g, ' ').trim().toLowerCase())
+      .filter(Boolean).join('|');
+  }
+
+  function splitList(text) {
+    return String(text || '').split(/[,;\n]/).map((s) => s.trim()).filter(Boolean);
+  }
+
+  function def(key) { return FIELDS.find((f) => f.key === key); }
+
+  function listify(v) { return Array.isArray(v) ? v.slice() : (hasValue(v) ? [String(v)] : []); }
+
+  /** The report's own value of a field: the exact cell text (lists: its items). */
+  function originalValue(p, key) {
+    const fv = (p.fields || {})[key] || {};
+    const f = def(key);
+    const raw = fv.original !== undefined ? fv.original : fv.report;
+    if (f && f.list) return Array.isArray(raw) ? raw.slice() : splitList(raw);
+    return raw === undefined || raw === null ? '' : String(Array.isArray(raw) ? raw.join(', ') : raw);
+  }
+
+  /** The predicted value of a field (empty when the model has none). */
+  function predictedValue(p, key) {
+    const raw = ((p.fields || {})[key] || {}).predicted;
+    const f = def(key);
+    if (f && f.list) return listify(raw);
+    return raw === undefined || raw === null ? '' : String(Array.isArray(raw) ? raw.join(', ') : raw);
+  }
+
+  /** True when the prediction exists and differs from what the report says. */
+  function hasChange(p, key) {
+    const pred = predictedValue(p, key);
+    return hasValue(pred) && normalize(pred) !== normalize(originalValue(p, key));
+  }
+
+  /** Editable state from the server form. Predicted changes start applied. */
   function initialState(form) {
     const particles = Array.isArray(form && form.particles) ? form.particles : [];
     return particles.map((p) => {
-      const values = {};
+      const part = { key: p.key, label: p.label, decision: p.decision, inReportTable: !!p.inReportTable,
+        fields: clone(p.fields || {}), values: {}, modes: {} };
       FIELDS.forEach((f) => {
-        const fv = (p.fields || {})[f.key] || {};
-        const v = fv.value;
-        values[f.key] = f.list ? (Array.isArray(v) ? v.slice() : (v ? [String(v)] : [])) : (v === undefined || v === null ? '' : String(v));
+        part.modes[f.key] = hasChange(part, f.key) ? 'prediction' : 'original';
+        part.values[f.key] = part.modes[f.key] === 'prediction' ? predictedValue(part, f.key) : originalValue(part, f.key);
       });
-      return { key: p.key, label: p.label, decision: p.decision, inReportTable: !!p.inReportTable, fields: clone(p.fields || {}), values };
+      return part;
     });
+  }
+
+  /** Switch a field to 'prediction' (apply), 'original' (cancel the change) or leave it 'custom'. */
+  function setMode(p, key, mode) {
+    p.modes[key] = mode;
+    if (mode === 'prediction') p.values[key] = predictedValue(p, key);
+    if (mode === 'original') p.values[key] = originalValue(p, key);
+  }
+
+  function setValue(p, key, value) {
+    p.values[key] = value;
+    p.modes[key] = 'custom';
+  }
+
+  /** Does the value that will be written differ from the report's own text? */
+  function isChanged(p, key) {
+    return normalize(p.values[key]) !== normalize(originalValue(p, key));
+  }
+
+  function changeCount(state, index) {
+    let n = 0;
+    state.forEach((p, i) => {
+      if (index !== undefined && i !== index) return;
+      FIELDS.forEach((f) => { if (isChanged(p, f.key)) n += 1; });
+    });
+    return n;
+  }
+
+  function setAll(state, mode) {
+    state.forEach((p) => FIELDS.forEach((f) => {
+      if (mode === 'prediction' ? hasChange(p, f.key) : p.modes[f.key] !== 'original') setMode(p, f.key, mode);
+    }));
   }
 
   function addItem(list, item) {
@@ -62,16 +140,11 @@
     return out;
   }
 
-  /** Value of a field as predicted (for "Use prediction"). */
-  function predictedValue(particle, key) {
-    const def = FIELDS.find((f) => f.key === key);
-    const p = ((particle.fields || {})[key] || {}).predicted;
-    if (def && def.list) return Array.isArray(p) ? p.slice() : (p ? [String(p)] : []);
-    return p === undefined || p === null ? '' : String(p);
-  }
-
-  function hasValue(v) {
-    return Array.isArray(v) ? v.length > 0 : String(v === undefined || v === null ? '' : v).trim() !== '';
+  /** Status of a field: applied | cancelled | custom | same | empty. */
+  function fieldStatus(p, key) {
+    if (p.modes[key] === 'custom') return isChanged(p, key) ? 'custom' : 'same';
+    if (hasChange(p, key)) return p.modes[key] === 'prediction' ? 'applied' : 'cancelled';
+    return hasValue(originalValue(p, key)) ? 'same' : 'empty';
   }
 
   /** Body of the download request. */
@@ -83,23 +156,24 @@
     };
   }
 
-  const api = { FIELDS, initialState, addItem, removeItem, moveItem, predictedValue, hasValue, downloadPayload, escapeHtml };
+  const api = { FIELDS, initialState, hasChange, isChanged, changeCount, setMode, setValue, setAll, fieldStatus,
+    originalValue, predictedValue, normalize, addItem, removeItem, moveItem, hasValue, downloadPayload, escapeHtml };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.ReportEditor = api;
 
   // ------------------------------------------------------------------ browser only
   if (typeof document === 'undefined') return;
 
-  const ORIGIN_BADGE = {
-    report: ['from report', 'bg-slate-100 text-slate-600 border-slate-300'],
-    prediction: ['predicted', 'bg-blue-50 text-blue-800 border-blue-200'],
-    edited: ['edited', 'bg-amber-50 text-amber-800 border-amber-300'],
-    empty: ['empty', 'bg-white text-slate-400 border-slate-200'],
+  const STATUS = {
+    applied: ['Change applied', 'bg-blue-50 text-blue-800 border-blue-200'],
+    cancelled: ['Change cancelled', 'bg-slate-100 text-slate-600 border-slate-300'],
+    custom: ['Edited by you', 'bg-amber-50 text-amber-800 border-amber-300'],
+    same: ['No change', 'bg-emerald-50 text-emerald-800 border-emerald-200'],
+    empty: ['Empty', 'bg-white text-slate-400 border-slate-200'],
   };
 
   let form = null;
   let state = [];
-  let edited = {};
   let collapsed = {};
 
   function csrf() {
@@ -113,23 +187,29 @@
     const el = document.getElementById('re-status');
     if (!el) return;
     el.textContent = msg || '';
-    el.className = `text-sm rounded-lg px-4 py-3 ${kind === 'error' ? 'bg-red-50 text-red-800 border border-red-200'
+    el.className = `text-sm rounded-lg px-4 py-3 mt-4 ${kind === 'error' ? 'bg-red-50 text-red-800 border border-red-200'
       : 'bg-emerald-50 text-emerald-800 border border-emerald-200'}`;
     el.classList.toggle('hidden', !msg);
   }
 
-  function badge(origin) {
-    const [text, cls] = ORIGIN_BADGE[origin] || ORIGIN_BADGE.empty;
+  function badge(p, key) {
+    const [text, cls] = STATUS[fieldStatus(p, key)] || STATUS.empty;
     return `<span class="inline-flex items-center px-1.5 py-0.5 rounded border text-[10px] font-semibold uppercase tracking-wide ${cls}">${text}</span>`;
   }
 
-  function originOf(pi, key) {
-    if (edited[`${pi}:${key}`]) return 'edited';
-    return ((state[pi].fields || {})[key] || {}).origin || 'empty';
-  }
-
-  function editedCount(pi) {
-    return Object.keys(edited).filter((k) => k.startsWith(`${pi}:`)).length;
+  /** The Apply switch: only for fields where the prediction differs from the report (or was edited). */
+  function toggleHtml(p, pi, key) {
+    const canToggle = hasChange(p, key);
+    if (!canToggle) return '';
+    const on = p.modes[key] === 'prediction';
+    return `<button type="button" role="switch" aria-checked="${on}" aria-label="Apply the predicted change"
+        data-act="switch" data-p="${pi}" data-f="${key}"
+        class="inline-flex items-center gap-2 text-[11px] font-semibold ${on ? 'text-blue-800' : 'text-slate-500'}">
+        <span>${on ? 'Apply' : 'Cancelled'}</span>
+        <span class="relative inline-block w-9 h-5 rounded-full transition-colors ${on ? 'bg-blue-600' : 'bg-slate-300'}">
+          <span class="absolute top-0.5 ${on ? 'left-[18px]' : 'left-0.5'} w-4 h-4 rounded-full bg-white shadow transition-all"></span>
+        </span>
+      </button>`;
   }
 
   function listChips(p, pi, f) {
@@ -142,7 +222,7 @@
           <button type="button" title="Remove" aria-label="Remove" data-act="remove" data-p="${pi}" data-f="${f.key}" data-i="${i}" class="px-1 text-sm leading-none text-slate-400 hover:text-red-600">&times;</button>
         </span>
       </span>`).join('');
-    return `<div class="flex flex-wrap gap-1.5">${items || '<span class="text-xs text-slate-400">Nothing selected yet.</span>'}</div>
+    return `<div class="flex flex-wrap gap-1.5">${items || '<span class="text-xs text-slate-400">Nothing selected.</span>'}</div>
       <div class="flex gap-1.5 mt-2">
         <input type="text" list="${f.options || ''}" class="flex-1 min-w-0 border border-slate-300 rounded-md px-2.5 py-1.5 text-xs focus:ring-2 focus:ring-[#ED0007] focus:border-[#ED0007] outline-none" placeholder="Type to add..." data-add-input="${pi}:${f.key}">
         <button type="button" class="btn-outline text-xs shrink-0" data-act="add" data-p="${pi}" data-f="${f.key}">
@@ -152,45 +232,46 @@
   }
 
   function textInput(p, pi, f) {
+    const cls = 'border border-slate-300 rounded-md px-2.5 py-1.5 text-xs w-full focus:ring-2 focus:ring-[#ED0007] focus:border-[#ED0007] outline-none';
     if (f.multiline) {
-      return `<textarea rows="2" class="border border-slate-300 rounded-md px-2.5 py-1.5 text-xs w-full focus:ring-2 focus:ring-[#ED0007] focus:border-[#ED0007] outline-none" data-text="${pi}:${f.key}">${escapeHtml(p.values[f.key])}</textarea>`;
+      return `<textarea rows="2" class="${cls}" data-text="${pi}:${f.key}">${escapeHtml(p.values[f.key])}</textarea>`;
     }
-    return `<input type="text" ${f.options ? `list="${f.options}"` : ''} class="border border-slate-300 rounded-md px-2.5 py-1.5 text-xs w-full focus:ring-2 focus:ring-[#ED0007] focus:border-[#ED0007] outline-none" value="${escapeHtml(p.values[f.key])}" data-text="${pi}:${f.key}">`;
+    return `<input type="text" ${f.options ? `list="${f.options}"` : ''} class="${cls}" value="${escapeHtml(p.values[f.key])}" data-text="${pi}:${f.key}">`;
   }
 
-  function referencePanel(p, fv, pred) {
-    const predText = Array.isArray(pred) ? pred.join(', ') : pred;
+  function referencePanel(p, pi, f) {
+    const orig = originalValue(p, f.key);
+    const pred = predictedValue(p, f.key);
+    const show = (v) => escapeHtml(Array.isArray(v) ? v.join(', ') : v);
+    const origHtml = `<div class="text-slate-600"><span class="font-semibold">In report:</span> ${hasValue(orig) ? show(orig) : '<span class="text-slate-400">empty</span>'}</div>`;
     const predHtml = hasValue(pred)
-      ? `<div class="text-blue-800"><span class="font-semibold">Prediction:</span> ${escapeHtml(predText)}
-          <button type="button" class="ml-1 underline font-semibold" data-act="use-pred" data-p="${p.i}" data-f="${p.f}">Use</button></div>`
-      : '';
-    const repHtml = fv.report
-      ? `<div class="text-slate-600"><span class="font-semibold">In report:</span> ${escapeHtml(fv.report)}</div>`
-      : '';
-    if (!predHtml && !repHtml) return '';
-    return `<div class="rounded-md bg-slate-50 border border-slate-200 px-2.5 py-2 text-[11px] leading-relaxed space-y-1">${repHtml}${predHtml}</div>`;
+      ? `<div class="text-blue-800"><span class="font-semibold">Prediction:</span> ${show(pred)}</div>` : '';
+    const custom = p.modes[f.key] === 'custom' && hasChange(p, f.key)
+      ? `<div class="pt-1 flex gap-3">
+           <button type="button" class="underline font-semibold text-blue-800" data-act="use-pred" data-p="${pi}" data-f="${f.key}">Use prediction</button>
+           <button type="button" class="underline font-semibold text-slate-600" data-act="use-orig" data-p="${pi}" data-f="${f.key}">Keep report text</button>
+         </div>` : '';
+    if (!hasValue(orig) && !hasValue(pred)) return '';
+    return `<div class="rounded-md bg-slate-50 border border-slate-200 px-2.5 py-2 text-[11px] leading-relaxed space-y-1">${origHtml}${predHtml}${custom}</div>`;
   }
 
   function fieldHtml(p, pi, f) {
-    const fv = (p.fields || {})[f.key] || {};
-    const origin = originOf(pi, f.key);
-    const pred = predictedValue(p, f.key);
-    const editor = f.list ? listChips(p, pi, f) : textInput(p, pi, f);
     return `<div class="grid lg:grid-cols-[minmax(0,1fr)_280px] gap-3 px-4 py-3 border-t border-slate-100" data-field="${f.key}">
       <div class="min-w-0">
         <div class="flex items-center gap-2 mb-1.5">
           <span class="material-symbols-outlined text-[16px] text-slate-400">${f.icon}</span>
           <span class="text-xs font-semibold text-slate-800">${escapeHtml(f.label)}</span>
-          ${badge(origin)}
+          <span data-status="${pi}:${f.key}">${badge(p, f.key)}</span>
+          <span class="ml-auto" data-switch="${pi}:${f.key}">${toggleHtml(p, pi, f.key)}</span>
         </div>
-        ${editor}
+        ${f.list ? listChips(p, pi, f) : textInput(p, pi, f)}
       </div>
-      ${referencePanel({ i: pi, f: f.key }, fv, pred)}
+      <div data-ref="${pi}:${f.key}">${referencePanel(p, pi, f)}</div>
     </div>`;
   }
 
   function particleCard(p, pi) {
-    const ec = editedCount(pi);
+    const n = changeCount(state, pi);
     return `<section class="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden" data-particle="${pi}" id="re-particle-${pi}">
       <header class="flex flex-wrap items-center gap-3 px-4 py-3 bg-slate-50 border-b border-slate-200 cursor-pointer"
               role="button" tabindex="0" aria-expanded="${collapsed[pi] ? 'false' : 'true'}" data-act="toggle" data-p="${pi}">
@@ -199,7 +280,7 @@
         ${p.decision ? `<span class="text-[11px] text-slate-600 bg-white border border-slate-200 rounded-full px-2 py-0.5">${escapeHtml(p.decision)}</span>` : ''}
         <span class="text-[11px] ${p.inReportTable ? 'text-emerald-700' : 'text-amber-700'}">
           ${p.inReportTable ? 'fills its Particle Details table' : 'summary table at the end'}</span>
-        ${ec ? `<span class="ml-auto text-[11px] font-semibold text-amber-800 bg-amber-50 border border-amber-200 rounded-full px-2 py-0.5">${ec} edited</span>` : ''}
+        <span class="ml-auto text-[11px] font-semibold rounded-full px-2 py-0.5 border ${n ? 'text-blue-800 bg-blue-50 border-blue-200' : 'text-slate-500 bg-white border-slate-200'}">${n ? `${n} change${n > 1 ? 's' : ''}` : 'no changes'}</span>
       </header>
       <div class="${collapsed[pi] ? 'hidden' : ''}">${collapsed[pi] ? '' : FIELDS.map((f) => fieldHtml(p, pi, f)).join('')}</div>
     </section>`;
@@ -209,6 +290,19 @@
     if (!q) return true;
     const hay = [p.label, JSON.stringify(p.values), JSON.stringify(p.fields)].join(' ').toLowerCase();
     return hay.includes(q);
+  }
+
+  function updateCounters() {
+    const total = changeCount(state);
+    const c = document.getElementById('re-changes-count');
+    if (c) {
+      c.textContent = total ? `${total} change${total > 1 ? 's' : ''} will be written` : 'No changes: the report keeps its own text';
+      c.className = `text-xs font-semibold ${total ? 'text-blue-800' : 'text-slate-400'}`;
+    }
+    state.forEach((p, pi) => {
+      const chip = document.querySelector(`[data-jump="${pi}"] .re-dot`);
+      if (chip) chip.classList.toggle('hidden', !changeCount(state, pi));
+    });
   }
 
   function render() {
@@ -222,47 +316,63 @@
       : '<p class="text-sm text-slate-500 bg-white border border-slate-200 rounded-lg p-4">No particles found in this report.</p>';
     const nav = document.getElementById('re-tabs');
     if (nav) {
-      nav.innerHTML = state.map((p, pi) => `<button type="button" data-jump="${pi}" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-xs ${editedCount(pi) ? 'border-amber-300 bg-amber-50 text-amber-900' : 'border-slate-200 bg-white text-slate-700'} hover:border-[#ED0007]">
+      nav.innerHTML = state.map((p, pi) => `<button type="button" data-jump="${pi}" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-slate-200 bg-white text-xs text-slate-700 hover:border-[#ED0007]">
           <span class="font-semibold">${escapeHtml(p.label || `Particle ${pi + 1}`)}</span>
-          ${editedCount(pi) ? '<span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>' : ''}
+          <span class="re-dot w-1.5 h-1.5 rounded-full bg-blue-600 ${changeCount(state, pi) ? '' : 'hidden'}"></span>
         </button>`).join('');
       nav.classList.toggle('hidden', state.length < 2);
     }
-    const count = document.getElementById('re-edited-count');
-    if (count) {
-      const n = Object.keys(edited).length;
-      count.textContent = n ? `${n} field${n > 1 ? 's' : ''} edited` : 'No edits yet';
-      count.className = `text-xs font-semibold ${n ? 'text-amber-800' : 'text-slate-400'}`;
-    }
+    updateCounters();
+    const hasChanges = state.some((p) => FIELDS.some((f) => hasChange(p, f.key)));
+    ['re-cancel-all', 're-apply-all'].forEach((id) => {
+      const b = document.getElementById(id);
+      if (b) b.disabled = !hasChanges;
+    });
     const dl = document.getElementById('re-download');
     if (dl) dl.disabled = !state.length;
   }
 
-  function setValue(pi, key, value) {
-    state[pi].values[key] = value;
-    edited[`${pi}:${key}`] = true;
+  /** Redraw one field's badge, switch and reference panel without losing the text cursor. */
+  function refreshField(pi, key) {
+    const f = def(key);
+    const set = (sel, html) => { const el = document.querySelector(`[${sel}="${pi}:${key}"]`); if (el) el.innerHTML = html; };
+    set('data-status', badge(state[pi], key));
+    set('data-switch', toggleHtml(state[pi], pi, key));
+    set('data-ref', referencePanel(state[pi], pi, f));
+    updateCounters();
+    const count = document.querySelector(`#re-particle-${pi} header .ml-auto`);
+    if (count) {
+      const n = changeCount(state, pi);
+      count.textContent = n ? `${n} change${n > 1 ? 's' : ''}` : 'no changes';
+      count.className = `ml-auto text-[11px] font-semibold rounded-full px-2 py-0.5 border ${n ? 'text-blue-800 bg-blue-50 border-blue-200' : 'text-slate-500 bg-white border-slate-200'}`;
+    }
+  }
+
+  function toggleParticle(pi) {
+    collapsed[pi] = !collapsed[pi];
+    render();
   }
 
   function onClick(ev) {
     const b = ev.target.closest('button[data-act], header[data-act]');
     if (!b) return;
     const act = b.dataset.act;
-    if (act === 'toggle') {
-      toggleParticle(Number(b.dataset.p));
-      return;
-    }
+    if (act === 'toggle') { toggleParticle(Number(b.dataset.p)); return; }
     const pi = Number(b.dataset.p);
     const key = b.dataset.f;
-    const list = state[pi].values[key];
+    const p = state[pi];
+    const list = p.values[key];
     const i = Number(b.dataset.i);
-    if (act === 'remove') setValue(pi, key, removeItem(list, i));
-    if (act === 'up') setValue(pi, key, moveItem(list, i, -1));
-    if (act === 'down') setValue(pi, key, moveItem(list, i, 1));
+    if (act === 'switch') setMode(p, key, p.modes[key] === 'prediction' ? 'original' : 'prediction');
+    if (act === 'use-pred') setMode(p, key, 'prediction');
+    if (act === 'use-orig') setMode(p, key, 'original');
+    if (act === 'remove') setValue(p, key, removeItem(list, i));
+    if (act === 'up') setValue(p, key, moveItem(list, i, -1));
+    if (act === 'down') setValue(p, key, moveItem(list, i, 1));
     if (act === 'add') {
       const inp = document.querySelector(`[data-add-input="${pi}:${key}"]`);
-      setValue(pi, key, addItem(list, inp ? inp.value : ''));
+      setValue(p, key, addItem(list, inp ? inp.value : ''));
     }
-    if (act === 'use-pred') setValue(pi, key, predictedValue(state[pi], key));
     render();
   }
 
@@ -276,23 +386,12 @@
     if (el && el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
-  function toggleParticle(pi) {
-    collapsed[pi] = !collapsed[pi];
-    render();
-  }
-
   function onInput(ev) {
     const t = ev.target.dataset && ev.target.dataset.text;
     if (!t) return;
     const [pi, key] = t.split(':');
-    state[Number(pi)].values[key] = ev.target.value;
-    edited[`${pi}:${key}`] = true;
-    const c = document.getElementById('re-edited-count');
-    if (c) {
-      const n = Object.keys(edited).length;
-      c.textContent = `${n} field${n > 1 ? 's' : ''} edited`;
-      c.className = 'text-xs font-semibold text-amber-800';
-    }
+    setValue(state[Number(pi)], key, ev.target.value);
+    refreshField(Number(pi), key);
   }
 
   function onKey(ev) {
@@ -304,7 +403,8 @@
     if (ev.key !== 'Enter' || !ev.target.dataset || !ev.target.dataset.addInput) return;
     ev.preventDefault();
     const [pi, key] = ev.target.dataset.addInput.split(':');
-    setValue(Number(pi), key, addItem(state[Number(pi)].values[key], ev.target.value));
+    const p = state[Number(pi)];
+    setValue(p, key, addItem(p.values[key], ev.target.value));
     render();
   }
 
@@ -326,10 +426,15 @@
     } catch (e) { return {}; }
   }
 
+  /** Id the Word file is stored under (differs from the result's id after "Re-Predict All"). */
+  function storedId(result) {
+    return (result.reportSource && result.reportSource.storedId) || result.analysisId;
+  }
+
   async function prefill(file) {
     const r = rootEl();
     const result = latestResult();
-    const payload = { analysisId: result.analysisId, result };
+    const payload = { analysisId: storedId(result), result };
     let res;
     if (file) {
       const fd = new FormData();
@@ -351,7 +456,6 @@
     if (up) up.classList.add('hidden');
     form = data;
     state = initialState(form);
-    edited = {};
     collapsed = {};
     fillOptions(form.options || {});
     const f = document.getElementById('re-file');
@@ -367,6 +471,7 @@
   async function download() {
     const r = rootEl();
     const reviewer = (document.getElementById('re-reviewer') || {}).value || '';
+    const written = changeCount(state);
     const res = await fetch(r.dataset.downloadUrl, {
       method: 'POST', headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrf() },
       body: JSON.stringify(downloadPayload(form.analysisId, reviewer, state)),
@@ -386,7 +491,7 @@
     a.click();
     a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 5000);
-    status('Report downloaded.', 'ok');
+    status(`Report downloaded with ${written} change${written === 1 ? '' : 's'}.`, 'ok');
   }
 
   document.addEventListener('DOMContentLoaded', () => {
@@ -397,9 +502,8 @@
     host.addEventListener('keydown', onKey);
     document.getElementById('re-tabs').addEventListener('click', onNav);
     document.getElementById('re-download').addEventListener('click', () => { download().catch((e) => status(String(e), 'error')); });
-    document.getElementById('re-reset').addEventListener('click', () => {
-      if (form) { state = initialState(form); edited = {}; collapsed = {}; render(); }
-    });
+    document.getElementById('re-cancel-all').addEventListener('click', () => { setAll(state, 'original'); render(); });
+    document.getElementById('re-apply-all').addEventListener('click', () => { setAll(state, 'prediction'); render(); });
     document.getElementById('re-filter').addEventListener('input', render);
     const up = document.getElementById('re-upload-file');
     if (up) up.addEventListener('change', () => { if (up.files[0]) prefill(up.files[0]).catch((e) => status(String(e), 'error')); });

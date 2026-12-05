@@ -2,9 +2,15 @@
 services/reports/editor.py
 ==========================
 Builds the report-editor form: one entry per particle with, for every field of the analyst's
-"Particle Details" table, the predicted value, the value already in the report, and the
-initial value of the form (the report value when the analyst filled the cell, else the
-prediction). The editor's values replace every cell on download (services/eds/report_writer.py).
+"Particle Details" table, the predicted value (``predicted``), the value already in the report
+(``original``, the exact cell text; ``report`` is the same text as one string) and the starting
+value of the form.
+
+Predictions are applied by default: the starting value is the prediction whenever there is
+one, and ``changed`` says whether that differs from the report's own text. A field without a
+prediction (surface coating, pump source, remarks, or a material the model is not sure about)
+keeps the report's text. The editor lets the user cancel any change, which restores
+``original``. The editor's values replace every cell on download (services/eds/report_writer.py).
 """
 from __future__ import annotations
 
@@ -128,16 +134,25 @@ def build_form(workspace: str, payload: Dict[str, Any], filename: str, data: byt
     return {"workspace": workspace, "filename": filename, "particles": particles, "options": options(workspace)}
 
 
+def _norm(value) -> str:
+    items = value if isinstance(value, (list, tuple)) else [value]
+    return "|".join(re.sub(r"\s+", " ", str(v or "")).strip().lower() for v in items if str(v or "").strip())
+
+
 def _entry(key, label, decision, predicted, report, in_table) -> Dict[str, Any]:
     fields = {}
     for f in FIELD_KEYS:
         rep = (report.get(f) or "").strip()
         pred = predicted.get(f, [] if f in LIST_FIELDS else "")
-        if f in LIST_FIELDS:
-            initial, origin = (_split(rep), "report") if _filled(rep) else (list(pred), "prediction" if pred else "empty")
-        else:
-            initial, origin = (rep, "report") if _filled(rep) else (pred, "prediction" if pred else "empty")
-        fields[f] = {"value": initial, "predicted": pred, "report": rep, "origin": origin}
+        # exact cell text; a placeholder such as "??" or "--" is kept so that cancelling a change
+        # leaves the cell as it was
+        original = (_split(rep) if rep else []) if f in LIST_FIELDS else rep
+        has_pred = bool(pred)
+        changed = has_pred and _norm(pred) != _norm(original)
+        value = list(pred) if (has_pred and f in LIST_FIELDS) else (pred if has_pred else original)
+        origin = "prediction" if changed else ("report" if _norm(original) else "empty")
+        fields[f] = {"value": value, "predicted": pred, "report": rep, "original": original,
+                     "changed": changed, "origin": origin}
     return {"key": key if in_table else None, "label": label, "decision": decision, "inReportTable": bool(in_table),
             "fields": fields}
 

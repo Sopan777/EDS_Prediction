@@ -8,7 +8,7 @@ CRIN) shows **Add predictions to report**. It opens the report editor
 
 One card per particle of the report, with the fields of the analyst's "Particle Details" table:
 
-| Field | Starts with |
+| Field | Prediction applied by default |
 |---|---|
 | Chemistry | the report's text, or the predicted material family (and grade) |
 | Surface coating | the report's text (not predicted) |
@@ -18,16 +18,18 @@ One card per particle of the report, with the fields of the analyst's "Particle 
 | Probable external material source | the report's list, or the top 3 predicted external sources (e.g. HPP) |
 | Remarks | the report's text |
 
-A field starts with the report's text when the analyst filled it, and with the prediction when
-the cell is empty or holds a placeholder (`??`, `--`, `N.A.`, `Nil`). Each field shows a badge
-(*from report*, *predicted*, *edited*). The panel on the right of a field shows the report's
-original text and the prediction with a **Use** link. Component and source lists can be reordered,
+Predicted changes are **applied by default**. A field whose prediction differs from the report's text
+shows an **Apply** switch (on). Switch it off to cancel that change and keep the report's exact cell text,
+including placeholders such as `??`. **Cancel all changes** restores every field; **Apply all predictions**
+applies them again. Fields without a prediction (surface coating, pump source, remarks, unknown or abstained
+material) always keep the report's text. Typing in a field marks it *edited*. The panel on the right of a field shows
+the report's text and the prediction. Component and source lists can be reordered,
 items removed with x, and new items added (suggestions from the full component, family and
-external-source lists). **Undo edits** in the toolbar returns to the starting values.
+external-source lists). 
 
 Finding things: the toolbar stays at the top while scrolling and holds a **particle navigator**
-(one chip per particle, amber when edited), a **filter** box (matches the particle name or any
-value), and a counter of edited fields. Click a particle header to collapse it, or press Enter or
+(one chip per particle, marked when it has changes), a **filter** box (matches the particle name or any
+value), and a counter of changes. Click a particle header to collapse it, or press Enter or
 Space on a focused header. The *What happens to these values?* box explains where each field
 goes in the Word file.
 
@@ -51,7 +53,7 @@ the report again.
 
 | Endpoint | Body | Returns |
 |---|---|---|
-| `POST /api/report-editor/prefill` (`/api/crin/...`) | JSON `{"analysisId", "result"}`, or multipart with `payload` and `file` | particles with `value` / `predicted` / `report` / `origin` per field, option lists |
+| `POST /api/report-editor/prefill` (`/api/crin/...`) | JSON `{"analysisId", "result"}`, or multipart with `payload` and `file` | particles with `value` / `predicted` / `report` / `original` / `changed` / `origin` per field, option lists |
 | `POST /api/report-editor/download` (`/api/crin/...`) | JSON `{"analysisId", "reviewer", "particles": [{"key", "label", "fields"}]}` | the `.docx` file |
 
-Both require the CSRF token; the analyze responses carry `reportSource` (`available`, `filename`).
+Both require the CSRF token; the analyze responses carry `reportSource` (`available`, `filename`, `storedId`). After **Re-Predict All Spectra** the results page keeps `reportSource` (with `storedId` = the original analysis id) so the editor still finds the stored report.
