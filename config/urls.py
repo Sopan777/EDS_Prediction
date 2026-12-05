@@ -40,6 +40,7 @@ from apps.users.views import users_view, UsersAPIView, UserDetailAPIView
 from apps.reports.views import reports_view, ReportsAPIView
 from apps.feedback.views import FeedbackAPIView
 from apps.rules.views import RuleSettingsAPIView, batch_report_latest, batch_report_run, rule_settings_page
+from apps.analyzer.report_editor_views import report_editor_download, report_editor_page, report_editor_prefill
 
 from django.views.generic.base import RedirectView
 
@@ -52,6 +53,9 @@ urlpatterns = [
     path('dashboard/', dashboard_view, name='dashboard_page'),
     path('analyzer/', analyzer_view, name='analyzer_page'),
     path('analyzer/results/', prediction_results_view, name='analyzer_results_page'),
+    path('analyzer/report-editor/', report_editor_page, {'workspace': 'cri'}, name='report_editor_page'),
+    path('api/report-editor/prefill', report_editor_prefill, {'workspace': 'cri'}, name='api_report_editor_prefill'),
+    path('api/report-editor/download', report_editor_download, {'workspace': 'cri'}, name='api_report_editor_download'),
     path('knowledge/', knowledge_view, name='knowledge_page'),
     # UI-7: this path was registered twice ('gate_editor' and 'gate_editor_page');
     # only 'gate_editor' is used by the templates.

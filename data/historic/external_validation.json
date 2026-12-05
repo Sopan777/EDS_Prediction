@@ -1,0 +1,200 @@
+{
+ "split": "complaint_grouped",
+ "folds": 5,
+ "cri": {
+  "model": {
+   "n": 393,
+   "hit@1": 0.542,
+   "hit@3": 0.771,
+   "first@1": 0.4911,
+   "per_first_source_hit@3": {
+    "HPP": 0.961,
+    "FIBRES_PAPER": 0.984,
+    "JIGS_FIXTURES_TOOLS": 0.804,
+    "TANKS_PIPES": 0.818,
+    "DIRT_DUST": 0.737,
+    "MAGNETS": 0.0,
+    "GRINDING_BLASTING": 0.077,
+    "HPP_SLEEVE": 0.818,
+    "PAINT": 0.222,
+    "FUEL_CONTAMINANTS": 0.125,
+    "ENGINE_CASTINGS": 0.143,
+    "HPP_UNION_NUT": 1.0,
+    "PLASTICS_SEALS": "insufficient data (n=4)",
+    "COUPLING": "insufficient data (n=3)",
+    "MACHINE_PARTS": "insufficient data (n=1)",
+    "PLATED_PARTS": "insufficient data (n=1)"
+   },
+   "per_first_source_n": {
+    "HPP": 127,
+    "FIBRES_PAPER": 61,
+    "JIGS_FIXTURES_TOOLS": 46,
+    "TANKS_PIPES": 44,
+    "DIRT_DUST": 38,
+    "MAGNETS": 15,
+    "GRINDING_BLASTING": 13,
+    "HPP_SLEEVE": 11,
+    "PAINT": 9,
+    "FUEL_CONTAMINANTS": 8,
+    "ENGINE_CASTINGS": 7,
+    "HPP_UNION_NUT": 5,
+    "PLASTICS_SEALS": 4,
+    "COUPLING": 3,
+    "MACHINE_PARTS": 1,
+    "PLATED_PARTS": 1
+   }
+  },
+  "baseline_most_frequent": {
+   "n": 393,
+   "hit@1": 0.3308,
+   "hit@3": 0.5089,
+   "first@1": 0.3232,
+   "per_first_source_hit@3": {
+    "HPP": 1.0,
+    "FIBRES_PAPER": 0.754,
+    "JIGS_FIXTURES_TOOLS": 0.109,
+    "TANKS_PIPES": 0.205,
+    "DIRT_DUST": 0.053,
+    "MAGNETS": 0.0,
+    "GRINDING_BLASTING": 0.0,
+    "HPP_SLEEVE": 0.909,
+    "PAINT": 0.0,
+    "FUEL_CONTAMINANTS": 0.0,
+    "ENGINE_CASTINGS": 0.0,
+    "HPP_UNION_NUT": 0.2,
+    "PLASTICS_SEALS": "insufficient data (n=4)",
+    "COUPLING": "insufficient data (n=3)",
+    "MACHINE_PARTS": "insufficient data (n=1)",
+    "PLATED_PARTS": "insufficient data (n=1)"
+   },
+   "per_first_source_n": {
+    "HPP": 127,
+    "FIBRES_PAPER": 61,
+    "JIGS_FIXTURES_TOOLS": 46,
+    "TANKS_PIPES": 44,
+    "DIRT_DUST": 38,
+    "MAGNETS": 15,
+    "GRINDING_BLASTING": 13,
+    "HPP_SLEEVE": 11,
+    "PAINT": 9,
+    "FUEL_CONTAMINANTS": 8,
+    "ENGINE_CASTINGS": 7,
+    "HPP_UNION_NUT": 5,
+    "PLASTICS_SEALS": 4,
+    "COUPLING": 3,
+    "MACHINE_PARTS": 1,
+    "PLATED_PARTS": 1
+   }
+  },
+  "hpp_model": {
+   "n": 144,
+   "hpp_group_in_top3": 0.9583
+  },
+  "hpp_baseline": {
+   "n": 144,
+   "hpp_group_in_top3": 1.0
+  },
+  "settings": {
+   "composition_weight": 1.0,
+   "global_weight": 0.25
+  }
+ },
+ "crin": {
+  "model": {
+   "n": 328,
+   "hit@1": 0.7256,
+   "hit@3": 0.8567,
+   "first@1": 0.6646,
+   "per_first_source_hit@3": {
+    "HP_CONNECTOR": 1.0,
+    "HPP": 0.969,
+    "ENGINE_CASTINGS": 0.545,
+    "FIBRES_PAPER": 1.0,
+    "INLET_CONNECTOR": 1.0,
+    "DIRT_DUST": 0.833,
+    "JIGS_FIXTURES_TOOLS": 0.4,
+    "FUEL_CONTAMINANTS": 0.455,
+    "GRINDING_BLASTING": 0.7,
+    "PAINT": 0.222,
+    "MAGNETS": 1.0,
+    "TANKS_PIPES": "insufficient data (n=4)",
+    "PLASTICS_SEALS": "insufficient data (n=3)",
+    "COUPLING": "insufficient data (n=2)",
+    "PLATED_PARTS": "insufficient data (n=2)",
+    "MACHINE_PARTS": "insufficient data (n=1)"
+   },
+   "per_first_source_n": {
+    "HP_CONNECTOR": 154,
+    "HPP": 32,
+    "ENGINE_CASTINGS": 22,
+    "FIBRES_PAPER": 20,
+    "INLET_CONNECTOR": 20,
+    "DIRT_DUST": 18,
+    "JIGS_FIXTURES_TOOLS": 15,
+    "FUEL_CONTAMINANTS": 11,
+    "GRINDING_BLASTING": 10,
+    "PAINT": 9,
+    "MAGNETS": 5,
+    "TANKS_PIPES": 4,
+    "PLASTICS_SEALS": 3,
+    "COUPLING": 2,
+    "PLATED_PARTS": 2,
+    "MACHINE_PARTS": 1
+   }
+  },
+  "baseline_most_frequent": {
+   "n": 328,
+   "hit@1": 0.4695,
+   "hit@3": 0.6037,
+   "first@1": 0.4695,
+   "per_first_source_hit@3": {
+    "HP_CONNECTOR": 1.0,
+    "HPP": 1.0,
+    "ENGINE_CASTINGS": 0.091,
+    "FIBRES_PAPER": 0.4,
+    "INLET_CONNECTOR": 0.0,
+    "DIRT_DUST": 0.111,
+    "JIGS_FIXTURES_TOOLS": 0.0,
+    "FUEL_CONTAMINANTS": 0.0,
+    "GRINDING_BLASTING": 0.0,
+    "PAINT": 0.0,
+    "MAGNETS": 0.0,
+    "TANKS_PIPES": "insufficient data (n=4)",
+    "PLASTICS_SEALS": "insufficient data (n=3)",
+    "COUPLING": "insufficient data (n=2)",
+    "PLATED_PARTS": "insufficient data (n=2)",
+    "MACHINE_PARTS": "insufficient data (n=1)"
+   },
+   "per_first_source_n": {
+    "HP_CONNECTOR": 154,
+    "HPP": 32,
+    "ENGINE_CASTINGS": 22,
+    "FIBRES_PAPER": 20,
+    "INLET_CONNECTOR": 20,
+    "DIRT_DUST": 18,
+    "JIGS_FIXTURES_TOOLS": 15,
+    "FUEL_CONTAMINANTS": 11,
+    "GRINDING_BLASTING": 10,
+    "PAINT": 9,
+    "MAGNETS": 5,
+    "TANKS_PIPES": 4,
+    "PLASTICS_SEALS": 3,
+    "COUPLING": 2,
+    "PLATED_PARTS": 2,
+    "MACHINE_PARTS": 1
+   }
+  },
+  "hpp_model": {
+   "n": 32,
+   "hpp_group_in_top3": 0.9688
+  },
+  "hpp_baseline": {
+   "n": 32,
+   "hpp_group_in_top3": 1.0
+  },
+  "settings": {
+   "composition_weight": 1.0,
+   "global_weight": 0.25
+  }
+ }
+}

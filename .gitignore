@@ -31,6 +31,8 @@ ENV/
 # Media & Uploads (preserve .gitkeep)
 media/uploads/*
 !media/uploads/.gitkeep
+# Uploaded Word reports kept for the report editor (customer data)
+media/report_sources/
 
 # Generated output artifacts (reproducible via scripts)
 outputs/

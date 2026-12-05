@@ -56,7 +56,7 @@ SITE_FIELDS = [
     "site_key", "report_id", "file", "source_kind", "holdout", "stage", "customer", "injector_no",
     "location_raw", "location", "particle_index", "n_spectra", "chemistry_raw", "family_code",
     "surface_coating", "injector_source_raw", "components", "components_uncertain",
-    "components_unresolved", "clean_outcome", "clean_reasons",
+    "components_unresolved", "clean_outcome", "clean_reasons", "external_source_raw",
 ]
 
 
@@ -146,6 +146,7 @@ def load_raw(entry: Dict[str, Any], log: Dict[str, Any], seen: set) -> List[Dict
             "chemistry": lab.get("chemistry", ""),
             "surface_coating": lab.get("surface_coating", ""),
             "probable_injector_source": lab.get("injector_source", ""),
+            "external_source_raw": lab.get("external_source", ""),
         }
         clean, outcome, reasons = clean_row(raw_row, [s["values"] for s in p["spectra"]], seen, ELEMENT_ORDER)
         if clean is None:
@@ -170,6 +171,7 @@ def _site_row(rid, rel, kind, holdout, stage, customer, injector_no, loc_raw, id
         "particle_index": idx, "n_spectra": len(clean["spectra"]),
         "surface_coating": clean.get("surface_coating", ""),
         "clean_outcome": outcome, "clean_reasons": "; ".join(reasons),
+        "external_source_raw": re.sub(r"\s+", " ", clean.get("external_source_raw") or "").strip(),
     }
     row.update(_label_fields(clean.get("chemistry", ""), clean.get("probable_injector_source", "")))
     row["_spectra"] = clean["spectra"]

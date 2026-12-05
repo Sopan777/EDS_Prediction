@@ -123,7 +123,30 @@
         ${row('Reason', notAvailable(pp.reason))}
       </dl>
       ${candidatesTable(pp.candidateComponents)}
+      ${externalSourcesBlock(pp.externalSourcePrediction)}
     </div>`;
+  }
+
+  /** Probable external sources (HPP, high-pressure connector, plant equipment...) from historic reports. */
+  function externalSourcesBlock(x) {
+    const xx = obj(x);
+    const list = arr(xx.sources);
+    if (!list.length) {
+      return `<p class="pp-external text-xs text-slate-500">Probable external source: ${NA}</p>`;
+    }
+    const items = list.map((s, i) => {
+      const ss = obj(s);
+      const share = typeof ss.share === 'number' ? `${escapeHtml(Math.round(ss.share * 100))}%` : NA;
+      return `<li class="flex gap-2"><span class="text-slate-400">${i + 1}.</span>
+        <span class="font-semibold text-slate-800">${notAvailable(ss.name)}</span>
+        <span class="text-slate-500">${share}</span></li>`;
+    }).join('');
+    const none = typeof xx.noExternalShare === 'number'
+      ? `<p class="text-[11px] text-slate-500 mt-1">Analysts ruled out an external source in ${escapeHtml(Math.round(xx.noExternalShare * 100))}% of comparable historic particles.</p>`
+      : '';
+    return `<div class="pp-external mt-2 text-xs">
+      <div class="font-semibold text-slate-700">Probable external source <span class="font-normal text-slate-500">(${notAvailable(xx.basis)})</span></div>
+      <ol class="mt-1 space-y-0.5">${items}</ol>${none}</div>`;
   }
 
   function ruleEngineBlock(re) {
@@ -156,6 +179,7 @@
           confidencePct: h.confidencePct, isExternal: h.isExternal, alternatives: h.alternatives,
           historicParticles: h.historicParticles, medianMetalBasis: h.medianMetalBasis, reason: h.reason,
           candidateComponents: h.candidateComponents, gradeHint: '',
+          externalSourcePrediction: pl.externalSourcePrediction,
         }];
       }
       const engine = obj(pl.predictionEngine);
