@@ -16,6 +16,7 @@ from services.eds.extractor import (
     HAVE_PDF,
 )
 from services.eds.report_sites import apply_report_sites
+from apps.analyzer.report_editor_views import keep_report_source
 from services.prediction.engine import run_prediction
 from services.knowledge.kb import get_all_families_mapped, get_kb
 
@@ -324,6 +325,8 @@ class AnalyzeAPIView(View):
             )
             result['extracted_spectra'] = spectra_list
             result['extracted_elements'] = analysed_elements
+            if source_type == 'file_upload':
+                result['reportSource'] = keep_report_source(result.get('analysisId'), 'cri', source_filename, file_bytes)
             try:
                 request.session['latest_prediction'] = result
             except Exception as err:

@@ -33,6 +33,22 @@ def _group_spectra_by_particle(
     return groups
 
 
+def _external_sources(values, pp: Dict[str, Any], location_hint) -> Dict[str, Any]:
+    """Probable external sources (e.g. HPP, high-pressure connector) for one particle, from the
+    historic CRIN labels; uses the particle's material class (rule_engine/external_model.py)."""
+    try:
+        from crin_engine.historic_labels import normalize_location
+        from rule_engine import external_model as X
+
+        cls = pp.get("class") if pp.get("decision") != "insufficient_data" else None
+        loc = normalize_location(location_hint) if location_hint else "UNKNOWN"
+        return X.predict("crin", values, cls, loc)
+    except Exception as err:  # informational block; never break a prediction
+        import logging
+        logging.getLogger(__name__).warning("external source prediction failed: %s", err)
+        return {"available": False, "sources": [], "noExternalShare": 0.0, "basis": "not available"}
+
+
 def _particle_component_candidates(pp: Dict[str, Any]) -> List[Dict[str, Any]]:
     """Map particle-model components to the candidateComponents contract used by the UI."""
     conf = pp.get("confidence", 0.0) or 0.0
@@ -295,6 +311,7 @@ def run_crin_prediction(
             particles = []
             break
         pp_out = {
+            "externalSourcePrediction": _external_sources(vals, pp, location_hint),
             "particleIndex": p_idx,
             "siteName": site,
             "spectrumIndices": [i + 1 for i in idxs],
@@ -425,7 +442,12 @@ def run_crin_prediction(
             "candidateComponents": cands,
             "reason": headline["reason"],
             "isExternal": headline["isExternal"],
+            "externalSourcePrediction": headline.get("externalSourcePrediction"),
         })
+
+    if particles and not full_payload.get("externalSourcePrediction"):
+        biggest = max(particles, key=lambda p: len(p["spectrumIndices"]))
+        full_payload["externalSourcePrediction"] = biggest.get("externalSourcePrediction")
 
     # Persist to crin_lab.db (isolated)
     try:

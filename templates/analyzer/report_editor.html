@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Add predictions to report - {{ workspace_label }} - DHATU BODH EDAX{% endblock %}
+{% block content %}
+<div id="report-editor-root"
+     data-workspace="{{ workspace }}" data-storage-key="{{ storage_key }}"
+     data-prefill-url="{{ prefill_url }}" data-download-url="{{ download_url }}">
+  {% csrf_token %}
+
+  {# ---------------- sticky toolbar ---------------- #}
+  <div class="sticky top-0 z-30 -mx-4 px-4 py-3 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
+    <div class="flex flex-wrap items-center gap-3">
+      <a href="{{ results_url }}" class="inline-flex items-center gap-1 text-xs font-semibold text-slate-500 hover:text-[#ED0007]">
+        <span class="material-symbols-outlined text-[16px]">arrow_back</span><span>Results</span>
+      </a>
+      <div class="min-w-0">
+        <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight">Add predictions to report
+          <span class="text-slate-400 font-semibold">({{ workspace_label }})</span></h1>
+        <p class="text-[11px] text-slate-500 truncate max-w-[52vw]"><span class="material-symbols-outlined text-[13px] align-middle">description</span>
+          <span id="re-file">Loading report…</span></p>
+      </div>
+      <div class="ml-auto flex flex-wrap items-center gap-2">
+        <span id="re-changes-count" class="text-xs font-semibold text-slate-400">No changes</span>
+        <span id="re-reviewer-wrap" class="hidden md:inline-flex items-center gap-1 text-xs text-slate-600">
+          <span class="material-symbols-outlined text-[16px]">person</span>
+          <input id="re-reviewer" type="text" maxlength="128" aria-label="Reviewed by"
+                 class="border border-slate-300 rounded-md px-2 py-1.5 text-xs w-40 focus:ring-2 focus:ring-[#ED0007] outline-none" placeholder="Reviewed by">
+        </span>
+        <button type="button" id="re-apply-all" class="btn-outline text-xs" title="Apply the prediction to every field"><span class="material-symbols-outlined text-[16px]">auto_fix_high</span><span class="hidden sm:inline">Apply all predictions</span></button>
+        <button type="button" id="re-cancel-all" class="btn-outline text-xs" title="Keep the report text in every field"><span class="material-symbols-outlined text-[16px]">undo</span><span class="hidden sm:inline">Cancel all changes</span></button>
+        <button type="button" id="re-download" class="btn-red" disabled>
+          <span class="material-symbols-outlined text-[16px]">download</span><span>Download Word report</span>
+        </button>
+      </div>
+    </div>
+    <div id="re-tabs" class="hidden flex flex-wrap gap-1.5 mt-2.5 pt-2.5 border-t border-slate-100"></div>
+  </div>
+
+  <div id="re-status" class="hidden text-sm rounded-lg px-4 py-3 mt-4"></div>
+
+  {# ---------------- how it works + filter ---------------- #}
+  <div class="mt-4 flex flex-wrap items-start gap-4">
+    <div id="re-explain" class="hidden flex-1 min-w-[260px] bg-blue-50 border border-blue-200 rounded-xl p-4 text-xs text-blue-900">
+      <div class="font-bold text-sm mb-1">What happens to these values?</div>
+      <p class="mb-1.5">Predicted changes are <strong>applied by default</strong>. Switch off <strong>Apply</strong> on a field to keep the report's text, or use <strong>Cancel all changes</strong>.</p>
+      <ol class="list-decimal ml-4 space-y-0.5">
+        <li>Each field is written into that particle's <strong>"Particle Details"</strong> table in the Word report.</li>
+        <li>Particles without such a table go into one <strong>summary table</strong> at the end of the document.</li>
+        <li>A line "Prediction by Dhatu Bodh EDAX, reviewed by …" is added at the end.</li>
+      </ol>
+      <p class="mt-1.5"><span class="font-semibold">Origin labels:</span>
+        <span class="inline-block px-1.5 rounded border border-slate-300 bg-slate-100 text-slate-600">from report</span> = kept as written by the analyst,
+        <span class="inline-block px-1.5 rounded border border-blue-200 bg-blue-50 text-blue-800">predicted</span> = from EDAX,
+        <span class="inline-block px-1.5 rounded border border-amber-300 bg-amber-50 text-amber-800">edited</span> = you changed it.</p>
+    </div>
+    <div class="w-full sm:w-64">
+      <label class="text-[11px] font-semibold text-slate-500 uppercase tracking-wide" for="re-filter">Find a particle or value</label>
+      <div class="relative mt-1">
+        <span class="material-symbols-outlined text-[18px] text-slate-400 absolute left-2 top-1.5">search</span>
+        <input id="re-filter" type="search" placeholder="Filter…"
+               class="w-full border border-slate-300 rounded-md pl-8 pr-2 py-1.5 text-xs focus:ring-2 focus:ring-[#ED0007] outline-none">
+      </div>
+    </div>
+  </div>
+
+  <div id="re-upload" class="hidden bg-amber-50 border border-amber-300 rounded-xl p-4 text-sm mt-4">
+    <p class="text-amber-900 font-semibold">The Word report of this analysis is not stored on the server
+      (for example after "Re-Predict All"). Choose the same report to continue.</p>
+    <input id="re-upload-file" type="file" accept=".docx,.doc" class="mt-2 text-sm">
+  </div>
+
+  <div id="re-particles" class="space-y-4 mt-4"></div>
+
+  <datalist id="re-opt-components"></datalist>
+  <datalist id="re-opt-families"></datalist>
+  <datalist id="re-opt-external"></datalist>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{% static 'js/report_editor.js' %}?v={% now 'U' %}"></script>
+{% endblock %}
