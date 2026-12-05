@@ -511,6 +511,10 @@
           <span class="material-symbols-outlined text-[16px]">arrow_back</span>
           <span>Analyze Another CRIN File</span>
         </a>
+        <a href="{% url 'crin:report_editor' %}" id="btn-report-editor" class="btn-red hidden" title="Write the reviewed predictions into the uploaded Word report">
+          <span class="material-symbols-outlined text-[16px]">edit_document</span>
+          <span>Add predictions to report</span>
+        </a>
         <a href="{% url 'crin:history' %}" class="btn-outline">
           <span class="material-symbols-outlined text-[16px]">history</span>
           <span>History Records</span>
@@ -673,6 +677,20 @@
 {% block extra_scripts %}
 <script src="{% static 'js/particle_panel.js' %}?v={% now 'U' %}"></script>
 <script src="{% static 'js/results.js' %}?v={% now 'U' %}"></script>
+<script>
+  // Show "Add predictions to report" when the result came from an uploaded Word report.
+  (function () {
+    try {
+      var key = window.STORAGE_PREDICTION_KEY || 'DHATU_LATEST_PREDICTION';
+      var r = JSON.parse(sessionStorage.getItem(key) || 'null') || {};
+      var name = String((r.reportSource && r.reportSource.filename) || r.filename || r.reportName || '');
+      var show = (r.reportSource && r.reportSource.available) || /\.docx?$/i.test(name);
+      var b = document.getElementById('btn-report-editor');
+      if (b && r.analysisId && show) b.classList.remove('hidden');
+    } catch (e) {}
+  })();
+</script>
+
 {% endblock %}
 
 

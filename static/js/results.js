@@ -954,6 +954,12 @@ async function repredictAllSpectra() {
       return;
     }
 
+    // Keep the link to the stored Word report so the editor button survives.
+    const prevSource = reportPredictionState.reportSource;
+    const prevId = reportPredictionState.analysisId;
+    if (prevSource && prevSource.available && !data.reportSource) {
+      data.reportSource = Object.assign({}, prevSource, { storedId: prevSource.storedId || prevId });
+    }
     reportPredictionState = data;
     saveStateToSessionStorage();
     renderAllResultsPage();

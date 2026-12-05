@@ -3272,14 +3272,26 @@
         "particles": 0
       },
       {
+        "path": "data\\crin_reports_raw\\CRIN\\0 Km\\0km-CRI.I.24.16...M&M ...................27.doc",
+        "origin": "data\\crin_reports_raw (CRI report filed in the CRIN corpus)",
+        "holdout": false,
+        "particles": 0
+      },
+      {
+        "path": "data\\crin_reports_raw\\CRIN\\0 Km\\0km_M&M_CRI.I.24.70_113 Armature Bolt and Valve Spring Particle.doc",
+        "origin": "data\\crin_reports_raw (CRI report filed in the CRIN corpus)",
+        "holdout": false,
+        "particles": 0
+      },
+      {
         "path": "data\\crin_reports_docx\\CRIN\\0 Km\\0km-CRI.I.24.16...M&M ...................27.fromdoc.docx",
-        "origin": "data/crin_reports_docx (CRI report filed in the CRIN corpus)",
+        "origin": "data\\crin_reports_docx (CRI report filed in the CRIN corpus)",
         "holdout": false,
         "particles": 3
       },
       {
         "path": "data\\crin_reports_docx\\CRIN\\0 Km\\0km_M&M_CRI.I.24.70_113 Armature Bolt and Valve Spring Particle.fromdoc.docx",
-        "origin": "data/crin_reports_docx (CRI report filed in the CRIN corpus)",
+        "origin": "data\\crin_reports_docx (CRI report filed in the CRIN corpus)",
         "holdout": false,
         "particles": 2
       }
@@ -3301,6 +3313,14 @@
     [
       "data\\cri_reports_docx\\CRI\\Field\\Field CRI.I. 24-127 Particle at Nozzle Inlet (FML) ....14.pdf",
       "No EDS tables could be extracted from report"
+    ],
+    [
+      "data\\crin_reports_raw\\CRIN\\0 Km\\0km-CRI.I.24.16...M&M ...................27.doc",
+      "No module named 'olefile'"
+    ],
+    [
+      "data\\crin_reports_raw\\CRIN\\0 Km\\0km_M&M_CRI.I.24.70_113 Armature Bolt and Valve Spring Particle.doc",
+      "No module named 'olefile'"
     ]
   ],
   "excluded": [

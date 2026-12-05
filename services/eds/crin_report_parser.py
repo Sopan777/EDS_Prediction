@@ -153,14 +153,17 @@ def _parse_particle_table(rows: List[List[str]]) -> Optional[Dict]:
 _SITE_RX = re.compile(r"Site:\s*Site\s*of\s*Interest\s*(\d+?)(?:\.\d+?)?(?=\d{1,2}-[A-Za-z]{3}-\d{2}|[^\d.]|$)", re.I)
 
 
-def _classify_tables(container) -> List[tuple]:
+def _classify_tables(container, with_elements: bool = False) -> List[tuple]:
     """Return [(kind, payload)] for the meaningful tables inside ``container``
     in document order. Layout tables that merely wrap other recognised tables
-    are skipped so nothing is counted twice."""
+    are skipped so nothing is counted twice. ``with_elements`` adds the
+    ``w:tbl`` element as a third item (used by services/eds/report_writer.py)."""
     tables = list(container.iter(W + "tbl"))
     kinds = {}
     for t in tables:
         rows = _table_rows(t)
+        if rows and rows[0] and rows[0][0].startswith("EDAX prediction summary"):
+            continue  # written by services/eds/report_writer.py, not an analyst table
         st = _parse_spectrum_table(rows) if not t.findall(".//" + W + "tbl") else None
         if st:
             kinds[t] = ("S", st)
@@ -180,7 +183,35 @@ def _classify_tables(container) -> List[tuple]:
         descendants = [d for d in t.findall(".//" + W + "tbl") if d in kinds]
         if descendants and (kind != "P" or any(kinds[d][0] in ("P", "S") for d in descendants)):
             continue  # wrapper
-        out.append(kinds[t])
+        out.append((*kinds[t], t) if with_elements else kinds[t])
+    return out
+
+
+def particle_detail_tables(body) -> Dict[int, object]:
+    """Particle key -> the ``w:tbl`` of its "Particle Details" table, grouped exactly as
+    ``parse_report`` groups particles (same keys as ``parse_report(...)["particles"][i]["index"]``)."""
+    blocks = []
+    current_site = 0
+    for child in body:
+        found = _classify_tables(child, with_elements=True)
+        if not found:
+            continue
+        txt = "".join(x.text or "" for x in child.iter(W + "t"))
+        m = _SITE_RX.search(txt)
+        if m:
+            current_site = int(m.group(1))
+        for kind, payload, el in found:
+            blocks.append((current_site, kind, payload, el))
+    has_sites = any(s for s, _, _, _ in blocks)
+    out: Dict[int, object] = {}
+    labels: Dict[int, Dict] = {}
+    seq = 0
+    for site, kind, payload, el in blocks:
+        if not has_sites and kind == "P":
+            seq += 1
+        key = site if has_sites else seq
+        if kind == "P" and (key not in out or not labels[key].get("chemistry")):
+            out[key], labels[key] = el, payload
     return out
 
 

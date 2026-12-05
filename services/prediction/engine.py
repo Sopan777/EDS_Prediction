@@ -352,6 +352,33 @@ def _particle_groups(n: int, spectra_details: Optional[List[Dict[str, Any]]]) ->
     return list(groups.items())
 
 
+def _external_class_cri(block: Dict[str, Any], fallback: Optional[str]) -> Optional[str]:
+    if block.get("isExternal"):
+        return "EXTERNAL"
+    if block.get("decision") in ("identified", "ambiguous") and block.get("familyCode") not in (None, "", "ABSTAIN"):
+        return block["familyCode"]
+    return fallback if fallback not in (None, "", "ABSTAIN", "UNKNOWN") else None
+
+
+def _apply_external_sources(payload: Dict[str, Any], spectra_list, location) -> None:
+    """Add ``externalSourcePrediction`` (probable external sources, e.g. HPP) to the headline and to
+    every particle. Uses the material class of the headline / particle; never changes it."""
+    try:
+        from rule_engine import external_model as X
+        from rule_engine.historic_labels import normalize_cri_location
+
+        loc = normalize_cri_location(location) if location else "OTHER"
+        head = payload.get("historicParticle") or {}
+        payload["externalSourcePrediction"] = X.predict(
+            "cri", spectra_list, _external_class_cri(head, payload.get("familyCode")), loc)
+        for p in payload.get("particles") or []:
+            idx = [i - 1 for i in p.get("spectrumIndices", [])]
+            p["externalSourcePrediction"] = X.predict(
+                "cri", [spectra_list[i] for i in idx if 0 <= i < len(spectra_list)], _external_class_cri(p, None), loc)
+    except Exception as err:  # informational block; never break a prediction
+        logger.warning("external source prediction failed: %s", err)
+
+
 def _apply_cri_engine(payload: Dict[str, Any], rules, spectra_list, location, top_score, decision_val,
                       spectra_details: Optional[List[Dict[str, Any]]] = None) -> None:
     """Record the rule set / engine and apply the engine choice of C.6 (in place).
@@ -775,6 +802,7 @@ def run_prediction(
     }
 
     _apply_cri_engine(full_payload, rules, spectra_list, location, top_score, decision_val, spectra_details)
+    _apply_external_sources(full_payload, spectra_list, location)
     candidates_list = full_payload["candidateComponents"]
     top_candidate = full_payload["topCandidate"]
 
