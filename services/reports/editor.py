@@ -131,6 +131,10 @@ def build_form(workspace: str, payload: Dict[str, Any], filename: str, data: byt
     for key, labels in sorted(report.items()):  # report particles without spectra / prediction
         if key not in used and key in with_table and any(_filled(v) for v in labels.values()):
             particles.append(_entry(key, f"Particle {key}", None, {}, labels, True))
+    def _order(p):  # Particle 1, 2, ... by key, else by the number in the label
+        m = re.search(r"(\d+)", p["label"] or "")
+        return (p["key"] if p["key"] is not None else (int(m.group(1)) if m else 10 ** 6))
+    particles.sort(key=_order)
     return {"workspace": workspace, "filename": filename, "particles": particles, "options": options(workspace)}
 
 
