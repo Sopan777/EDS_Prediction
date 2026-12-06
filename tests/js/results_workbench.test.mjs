@@ -81,6 +81,32 @@ test('detail shows family, compatibility, grade, every alternative and the indir
   assert.match(html, /ind-box/);
 });
 
+test('Also compatible lists only the next two names, like the overview table', () => {
+  const many = spectrum(1, 1, 1, {
+    candidateComponents: ['A', 'B', 'C', 'D', 'E', 'F', 'G'].map((n, i) => ({ name: n, confidence: 90 - i * 10 })),
+    indirectSourcePrediction: { decision: 'identified',
+      topIndirectSource: { partName: 'P1', compatibilityPct: 80, material: 'CS' },
+      candidates: ['P1', 'P2', 'P3', 'P4', 'P5'].map((n, i) => ({ partName: n, compatibilityPct: 80 - i * 5 })) },
+  });
+  const html = W.buildDetailHtml(many, 0, {}, ctx);
+  assert.match(html, /Also compatible: B, C</);
+  assert.doesNotMatch(html, /Also compatible: [^<]*D/);
+  assert.match(html, /Also plausible: P2 \(75%\), P3 \(70%\)</);
+  assert.doesNotMatch(html, /P4 \(/);
+  // the candidate table keeps the five best, as before
+  const rows = (html.match(/<tr class="(top)?">/g) || []).length;
+  assert.equal(rows, 5);
+  assert.doesNotMatch(html, /<td><div class="font-bold text-slate-900">F<\/div>/);
+});
+
+test('with no confident component the tile shows the two closest references', () => {
+  const unsure = spectrum(1, 1, 1, { decision: 'unknown', candidateComponents: [
+    { name: 'A', confidence: 40 }, { name: 'B', confidence: 30 }, { name: 'C', confidence: 20 }] });
+  const html = W.buildDetailHtml(unsure, 0, {}, ctx);
+  assert.match(html, /Closest ref: A \(40%\), B \(30%\)</);
+  assert.doesNotMatch(html, /C \(20%\)/);
+});
+
 test('element cards keep two decimals and the Non-alloy / Metal labels', () => {
   const html = W.buildDetailHtml(SPECTRA[0], 0, {}, ctx);
   assert.match(html, />8\.63%</);
