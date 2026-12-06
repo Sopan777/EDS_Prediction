@@ -56,6 +56,7 @@ RULESET_SCHEMA: Dict[str, Any] = {
                 "additionalProperties": False,
                 "properties": {
                     "enabled": {"type": "boolean"},
+                    "label": {"type": "string", "minLength": 1, "maxLength": 80},
                     "element_bands": {
                         "type": "object",
                         "additionalProperties": {
@@ -68,6 +69,14 @@ RULESET_SCHEMA: Dict[str, Any] = {
                     "components": {"type": "array", "items": {"type": "string"}, "uniqueItems": True},
                     "low_prior_components": {"type": "array", "items": {"type": "string"}, "uniqueItems": True},
                 },
+            },
+        },
+        "components": {
+            "type": "object",
+            "description": "keys: component ids of the workspace; only the shown name can change",
+            "additionalProperties": {
+                "type": "object", "additionalProperties": False,
+                "properties": {"display_name": {"type": "string", "minLength": 1, "maxLength": 80}},
             },
         },
         "location_prior_weight": {"type": "number", "minimum": 0, "maximum": 2},
@@ -142,6 +151,11 @@ def _check_number(errors, field, v, lo, hi, kind="range") -> bool:
     return True
 
 
+def _check_name(value: Any) -> str:
+    from services.rules.labels import check_name
+    return check_name(value)
+
+
 def _check_unknown(errors, prefix, obj: Dict, allowed) -> None:
     for k in obj:
         if k not in allowed:
@@ -155,7 +169,7 @@ def validate_overrides(workspace: str, payload: Any, check_effective: bool = Tru
         return [_err("workspace", "invalid_choice", f"workspace must be one of {WORKSPACES}")]
     if not isinstance(payload, dict):
         return [_err("", "invalid_type", "the rule set must be a JSON object")]
-    _check_unknown(errors, "", payload, ("schema_version", "engine", "families", "location_prior_weight",
+    _check_unknown(errors, "", payload, ("schema_version", "engine", "families", "components", "location_prior_weight",
                                          "component_prior_weight", "abstention"))
 
     if "schema_version" in payload and payload["schema_version"] != SCHEMA_VERSION:
@@ -182,7 +196,11 @@ def validate_overrides(workspace: str, payload: Any, check_effective: bool = Tru
         if not isinstance(spec, dict):
             errors.append(_err(base, "invalid_type", "family settings must be an object"))
             continue
-        _check_unknown(errors, base, spec, ("enabled", "element_bands", "components", "low_prior_components"))
+        _check_unknown(errors, base, spec, ("enabled", "label", "element_bands", "components", "low_prior_components"))
+        if "label" in spec:
+            why = _check_name(spec["label"])
+            if why:
+                errors.append(_err(f"{base}.label", "invalid_name", why))
         if "enabled" in spec:
             if not isinstance(spec["enabled"], bool):
                 errors.append(_err(f"{base}.enabled", "invalid_type", "enabled must be true or false"))
@@ -252,6 +270,30 @@ def validate_overrides(workspace: str, payload: Any, check_effective: bool = Tru
                 errors.append(_err("abstention.crin.ambiguous_min_p", "threshold_order",
                                    "ambiguous_min_p must be <= identified_min_p"))
 
+    comp_names = payload.get("components", {})
+    if "components" in payload and not isinstance(comp_names, dict):
+        errors.append(_err("components", "invalid_type", "components must be an object keyed by component id"))
+        comp_names = {}
+    for cid, spec in comp_names.items():
+        base = f"components.{cid}"
+        if cid not in comps_known:
+            errors.append(_err(base, "unknown_component", f"'{cid}' is not a {workspace.upper()} component id"))
+            continue
+        if not isinstance(spec, dict):
+            errors.append(_err(base, "invalid_type", "component settings must be an object"))
+            continue
+        _check_unknown(errors, base, spec, ("display_name",))
+        if "display_name" in spec:
+            why = _check_name(spec["display_name"])
+            if why:
+                errors.append(_err(f"{base}.display_name", "invalid_name", why))
+    if not errors:
+        from services.rules.labels import duplicate_names
+        fam_new = {fid: s["label"].strip() for fid, s in fams.items() if isinstance(s, dict) and isinstance(s.get("label"), str)}
+        comp_new = {cid: s["display_name"].strip() for cid, s in comp_names.items()
+                    if isinstance(s, dict) and isinstance(s.get("display_name"), str)}
+        for field, name in duplicate_names(workspace, fam_new, comp_new):
+            errors.append(_err(field, "duplicate_name", f"the name '{name}' is already used by another entry"))
     if len([f for f in fams_known if f not in disabled]) == 0:
         errors.append(_err("families", "empty_rule_set", "at least one family must stay enabled"))
 

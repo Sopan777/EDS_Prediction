@@ -107,7 +107,7 @@
 
   function componentRow(fid, cid, tier, idx, len) {
     return `<li class="flex items-center gap-2 py-0.5" data-field="families.${esc(fid)}.${tier}[${idx}]">
-      <span class="font-mono text-[11px] ${tier === 'low_prior_components' ? 'text-slate-400' : 'text-slate-800'}">${esc(cid)}</span>
+      <span class="font-mono text-[11px] ${tier === 'low_prior_components' ? 'text-slate-400' : 'text-slate-800'}">${esc(((edit.components || {})[cid] || {}).display_name || cid)} <span class="text-slate-400">${esc(cid)}</span></span>
       <span class="ml-auto flex gap-1">
         <button type="button" class="comp-act px-1.5 border rounded" data-act="up" data-fid="${esc(fid)}" data-tier="${tier}" data-idx="${idx}" ${idx === 0 ? 'disabled' : ''} title="Move up">&uarr;</button>
         <button type="button" class="comp-act px-1.5 border rounded" data-act="down" data-fid="${esc(fid)}" data-tier="${tier}" data-idx="${idx}" ${idx === len - 1 ? 'disabled' : ''} title="Move down">&darr;</button>
@@ -132,7 +132,7 @@
       const sup = f.components || [];
       const low = f.low_prior_components || [];
       const options = ids.filter((c) => !sup.includes(c) && !low.includes(c)).map((c) => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
-      return `<details class="border border-slate-200 rounded-lg" ${f.enabled ? '' : 'data-disabled="1"'}>
+      return `<details class="border border-slate-200 rounded-lg" ${f.enabled ? '' : 'data-disabled="1"'} ${filter && filter === fid.toLowerCase() ? 'open' : ''}>
         <summary class="flex items-center gap-3 px-4 py-2 cursor-pointer">
           <label class="flex items-center gap-2" onclick="event.stopPropagation()">
             <input type="checkbox" class="fam-enabled" data-fid="${esc(fid)}" data-field="families.${esc(fid)}.enabled" ${f.enabled ? 'checked' : ''}>
@@ -143,6 +143,10 @@
           <span class="ml-auto text-xs text-slate-500">${sup.length} supported / ${low.length} low-prior</span>
         </summary>
         <div class="grid gap-4 md:grid-cols-2 px-4 pb-4 pt-2 text-xs" data-field="families.${esc(fid)}">
+          <div class="md:col-span-2" data-field="families.${esc(fid)}.label">
+            <label class="font-semibold text-slate-700 mb-1 block">Display name <span class="font-normal text-slate-400">(shipped: ${esc(((server.defaults.families || {})[fid] || {}).label)})</span></label>
+            <input type="text" maxlength="80" value="${esc(f.label)}" class="fam-label w-full max-w-xl border border-slate-300 rounded px-2 py-1" data-fid="${esc(fid)}" aria-label="Display name of ${esc(fid)}">
+          </div>
           <div><div class="font-semibold text-slate-700 mb-1">Element bands (wt%, metal basis)</div>
             <table class="text-xs">${bands || '<tr><td class="text-slate-400">no bands</td></tr>'}</table></div>
           <div><div class="font-semibold text-slate-700 mb-1">Components (supported tier, in ranking order)</div>
@@ -157,10 +161,39 @@
     wireFamilies();
   }
 
+  function renderComponents() {
+    const host = $('component-table');
+    if (!host) return;
+    const filter = (($('component-filter') || {}).value || '').toLowerCase();
+    const defs = (server.defaults.components) || {};
+    const rows = Object.entries(edit.components || {}).filter(([cid, c]) =>
+      !filter || cid.toLowerCase().includes(filter) || String(c.display_name || '').toLowerCase().includes(filter)
+      || String((defs[cid] || {}).display_name || '').toLowerCase().includes(filter));
+    host.innerHTML = rows.map(([cid, c]) => {
+      const shipped = (defs[cid] || {}).display_name || cid;
+      const changed = c.display_name !== shipped;
+      return `<label class="block text-xs border ${changed ? 'border-blue-300 bg-blue-50' : 'border-slate-200'} rounded-lg px-3 py-2" data-field="components.${esc(cid)}.display_name">
+        <span class="font-mono text-[11px] text-slate-500">${esc(cid)}</span>
+        <input type="text" maxlength="80" value="${esc(c.display_name)}" class="comp-name mt-1 w-full border border-slate-300 rounded px-2 py-1" data-cid="${esc(cid)}" aria-label="Display name of ${esc(cid)}">
+        ${changed ? `<span class="text-[11px] text-slate-500">Shipped name: ${esc(shipped)}</span>` : ''}
+      </label>`;
+    }).join('') || '<p class="text-xs text-slate-400">No component matches.</p>';
+    host.querySelectorAll('.comp-name').forEach((inp) => {
+      inp.addEventListener('input', () => { edit.components[inp.dataset.cid].display_name = inp.value; renderDiff(); });
+      inp.addEventListener('change', () => {
+        if (!inp.value.trim()) edit.components[inp.dataset.cid].display_name = (defs[inp.dataset.cid] || {}).display_name || inp.dataset.cid;
+        renderComponents();
+      });
+    });
+  }
+
   function wireFamilies() {
     const root = $('family-table');
     root.querySelectorAll('.fam-enabled').forEach((cb) => cb.addEventListener('change', () => {
       edit.families[cb.dataset.fid].enabled = cb.checked; renderDiff();
+    }));
+    root.querySelectorAll('.fam-label').forEach((inp) => inp.addEventListener('input', () => {
+      edit.families[inp.dataset.fid].label = inp.value; renderDiff();
     }));
     root.querySelectorAll('.band-in').forEach((inp) => inp.addEventListener('change', () => {
       const b = edit.families[inp.dataset.fid].element_bands[inp.dataset.el];
@@ -206,6 +239,7 @@
       const df = d.families[fid] || {};
       const o = {};
       if (f.enabled !== df.enabled) o.enabled = f.enabled;
+      if (String(f.label || '').trim() !== String(df.label || '') && String(f.label || '').trim()) o.label = String(f.label).trim();
       const bands = {};
       Object.entries(f.element_bands || {}).forEach(([el, b]) => {
         const db = (df.element_bands || {})[el] || {};
@@ -226,6 +260,13 @@
       if (Object.keys(o).length) fams[fid] = o;
     });
     if (Object.keys(fams).length) out.families = fams;
+    const comps = {};
+    Object.entries(edit.components || {}).forEach(([cid, c]) => {
+      const shipped = ((d.components || {})[cid] || {}).display_name;
+      const name = String(c.display_name || '').trim();
+      if (name && name !== shipped) comps[cid] = { display_name: name };
+    });
+    if (Object.keys(comps).length) out.components = comps;
     ['location_prior_weight', 'component_prior_weight'].forEach((k) => {
       if (edit[k] !== undefined && edit[k] !== d[k]) out[k] = edit[k];
     });
@@ -246,9 +287,11 @@
     if (o.engine !== server.shippedEngine) lines.push(`engine: ${server.shippedEngine} → ${o.engine}`);
     Object.entries(o.families || {}).forEach(([fid, f]) => {
       if ('enabled' in f) lines.push(`${fid}: ${f.enabled ? 'enabled' : 'DISABLED'}`);
+      if ('label' in f) lines.push(`${fid}: name → ${f.label}`);
       Object.entries(f.element_bands || {}).forEach(([el, b]) => lines.push(`${fid}.${el}: [${b.min}, ${b.max}]${'required' in b ? (b.required ? ' required' : ' optional') : ''}`));
       if (f.components) lines.push(`${fid} components: ${f.components.join(', ') || '-'}${f.low_prior_components.length ? ' | low prior: ' + f.low_prior_components.join(', ') : ''}`);
     });
+    Object.entries(o.components || {}).forEach(([cid, c]) => lines.push(`${cid}: name → ${c.display_name}`));
     ['location_prior_weight', 'component_prior_weight'].forEach((k) => { if (k in o) lines.push(`${k}: ${server.defaults[k]} → ${o[k]}`); });
     Object.entries(o.abstention || {}).forEach(([ws, b]) => Object.entries(b).forEach(([k, v]) => lines.push(`abstention.${ws}.${k}: ${((server.defaults.abstention || {})[ws] || {})[k]} → ${v}`)));
     $('diff-view').innerHTML = lines.length ? lines.map((l) => `<div>${esc(l)}</div>`).join('') : '<div class="text-slate-400">No differences from the shipped defaults.</div>';
@@ -338,7 +381,7 @@
     if (!r.ok) { status(esc(r.data.error || `could not load settings (${r.status})`), 'error'); return; }
     server = r.data;
     edit = JSON.parse(JSON.stringify(server.effective));
-    renderActive(); renderEngine(); renderThresholds(); renderFamilies(); renderDiff();
+    renderActive(); renderEngine(); renderThresholds(); renderFamilies(); renderComponents(); renderDiff();
     await loadVersions();
   }
 
@@ -348,6 +391,14 @@
     $('btn-save').addEventListener('click', save);
     $('btn-reset').addEventListener('click', reset);
     $('family-filter').addEventListener('input', renderFamilies);
+    if ($('component-filter')) $('component-filter').addEventListener('input', renderComponents);
+    // Opened from the Knowledge Base: show only the requested family.
+    const wanted = new URLSearchParams(window.location.search).get('family');
+    if (wanted) {
+      $('family-filter').value = wanted;
+      load().then(() => { const el = $('family-table'); if (el && el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+      return;
+    }
     load();
   }
 
