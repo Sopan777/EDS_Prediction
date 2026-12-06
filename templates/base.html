@@ -223,24 +223,13 @@
           <button type="button" onclick="toggleTheme()" id="global-theme-toggle-btn" class="w-8 h-8 rounded-full hover:bg-slate-100 flex items-center justify-center transition-all text-slate-700" title="Toggle Theme (Dark / Light)">
             <span class="material-symbols-outlined text-[19px]">dark_mode</span>
           </button>
-<<<<<<< HEAD
-
-          <a href="{% if current_module == 'crin' %}{% url 'crin:settings' %}{% else %}{% url 'settings_page' %}{% endif %}" class="w-8 h-8 rounded-full hover:bg-slate-100 flex items-center justify-center transition-colors text-slate-700" title="System Settings">
-            <span class="material-symbols-outlined text-[19px]">settings</span>
-          </a>
-
           {% if request.session.bosch_oidc_roles %}
+          {# Kept on this branch: the only way for a signed-in user to end the session. #}
           <form action="{% url 'bosch_logout' %}" method="post">
             {% csrf_token %}
             <button type="submit" class="px-2 py-1 text-xs font-semibold">Sign out</button>
           </form>
           {% endif %}
-
-          <div class="w-8 h-8 rounded-full bg-slate-100 border border-slate-300 flex items-center justify-center text-slate-700 ml-1">
-            <span class="material-symbols-outlined text-[20px]">person</span>
-          </div>
-=======
->>>>>>> main
         </div>
 
         <!-- Vertical Divider -->
