@@ -148,11 +148,13 @@
     let body;
     if (cands.length && String(sp.decision || '').toLowerCase() !== 'unknown') {
       const top = cands[0];
-      const others = cands.slice(1).map((c) => c.name).filter(Boolean);
-      body = `<div class="wb-tile-main"><span class="wb-tile-name">${esc(top.name)}</span><span class="wb-tile-score">(${esc(candScore(top))}%)</span></div>
+      // Same data as the overview table: the score of the top match and the next two names.
+      const others = cands.slice(1, 3).map((c) => c.name).filter(Boolean);
+      const score = top.confidence || (sp.compatibilityPct !== undefined ? sp.compatibilityPct : 0);
+      body = `<div class="wb-tile-main"><span class="wb-tile-name">${esc(top.name)}</span><span class="wb-tile-score">(${esc(score)}%)</span></div>
         <div class="wb-lines">${others.length ? `<div class="wb-muted">Also compatible: ${esc(others.join(', '))}</div>` : ''}</div>`;
     } else if (cands.length) {
-      const names = cands.slice(0, 3).map((c) => `${c.name} (${candScore(c)}%)`).join(', ');
+      const names = cands.slice(0, 2).map((c) => `${c.name} (${candScore(c)}%)`).join(', ');
       body = `<div class="wb-tile-main"><span class="wb-tile-name" style="font-size:14px;color:#475569">No confident internal match</span></div>
         <div class="wb-lines"><div class="wb-muted">Closest ref: ${esc(names)}</div></div>`;
     } else {
@@ -167,7 +169,7 @@
     const top = indirectTop(sp);
     let body;
     if (top) {
-      const others = arr(ind.candidates).slice(1).map((c) => `${c.partName} (${c.compatibilityPct}%)`);
+      const others = arr(ind.candidates).slice(1, 3).map((c) => `${c.partName} (${c.compatibilityPct}%)`);
       const tol = arr(top.withinToleranceElements);
       body = `<div class="wb-tile-main">
           ${!crin && top.material ? `<span class="wb-code" style="background:#1E3A8A">${esc(top.material)}</span>` : ''}
@@ -266,7 +268,7 @@
   function directPanel(sp, crin) {
     const cands = arr(sp.candidateComponents);
     const title = crin ? '2. Probable Direct Injector Component' : '2. Probable Component / Source(s)';
-    const rows = cands.slice(0, 12).map((c, i) => `<tr class="${i === 0 ? 'top' : ''}">
+    const rows = cands.slice(0, 5).map((c, i) => `<tr class="${i === 0 ? 'top' : ''}">
         <td class="rank">#${i + 1}</td>
         <td><div class="font-bold text-slate-900">${esc(c.name)}</div>${c.notes ? `<div class="wb-muted-sm wb-clamp" title="${esc(c.notes)}">${esc(c.notes)}</div>` : ''}</td>
         <td><span class="wb-code" style="background:#F1F5F9;color:#334155;font-weight:700">${esc(c.fingerprintQuality || 'REF')} (${esc(c.sampleCount || 0)})</span></td>
