@@ -219,29 +219,10 @@
       <div class="flex items-center gap-5">
         <!-- Utility Action Icons -->
         <div class="flex items-center gap-2 text-slate-600">
-          <button type="button" onclick="triggerGlobalSearch()" class="w-8 h-8 rounded-full hover:bg-slate-100 flex items-center justify-center transition-colors text-slate-700" title="Search Knowledge Base">
-            <span class="material-symbols-outlined text-[19px]">search</span>
-          </button>
-          
-          <div class="relative">
-            <button type="button" class="w-8 h-8 rounded-full hover:bg-slate-100 flex items-center justify-center transition-colors text-slate-700" title="Notifications">
-              <span class="material-symbols-outlined text-[19px]">notifications</span>
-              <span class="absolute top-1 right-1 w-2 h-2 rounded-full bg-[#ED0007]"></span>
-            </button>
-          </div>
-
           <!-- Theme Toggle (Dark / Light) -->
           <button type="button" onclick="toggleTheme()" id="global-theme-toggle-btn" class="w-8 h-8 rounded-full hover:bg-slate-100 flex items-center justify-center transition-all text-slate-700" title="Toggle Theme (Dark / Light)">
             <span class="material-symbols-outlined text-[19px]">dark_mode</span>
           </button>
-
-          <a href="{% if current_module == 'crin' %}{% url 'crin:settings' %}{% else %}{% url 'settings_page' %}{% endif %}" class="w-8 h-8 rounded-full hover:bg-slate-100 flex items-center justify-center transition-colors text-slate-700" title="System Settings">
-            <span class="material-symbols-outlined text-[19px]">settings</span>
-          </a>
-
-          <div class="w-8 h-8 rounded-full bg-slate-100 border border-slate-300 flex items-center justify-center text-slate-700 ml-1">
-            <span class="material-symbols-outlined text-[20px]">person</span>
-          </div>
         </div>
 
         <!-- Vertical Divider -->
@@ -561,10 +542,6 @@
     window.WORKSPACE_ANALYZER_URL = "{% url 'analyzer_page' %}";
     window.WORKSPACE_KNOWLEDGE_URL = "{% url 'knowledge_page' %}";
     {% endif %}
-
-    function triggerGlobalSearch() {
-      window.location.href = window.WORKSPACE_KNOWLEDGE_URL;
-    }
 
     // 3. Scroll Reveal Observer & Theme UI Sync on Load
     document.addEventListener('DOMContentLoaded', () => {

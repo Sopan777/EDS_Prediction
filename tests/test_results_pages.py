@@ -60,3 +60,12 @@ def test_history_page_uses_the_shared_pieces(ws):
 def test_history_workspaces_do_not_leak_into_each_other():
     cri = Client().get(HISTORY["cri"][0]).content.decode("utf-8")
     assert "CRIN_MODE = true" not in cri and "crin_lab.db" not in cri
+
+
+@pytest.mark.parametrize("url", ["/", "/crin/", "/analyzer/results/", "/crin/history/"])
+def test_header_keeps_only_the_dark_mode_toggle(url):
+    html = Client().get(url).content.decode("utf-8")
+    assert 'id="global-theme-toggle-btn"' in html
+    for gone in ('title="Search Knowledge Base"', 'title="Notifications"', 'title="System Settings"', ">person</span>",
+                 "triggerGlobalSearch"):
+        assert gone not in html, gone
