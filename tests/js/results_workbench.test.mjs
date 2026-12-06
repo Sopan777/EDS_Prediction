@@ -1,0 +1,132 @@
+/** Results workbench: grouping, search, and the detail pane built from live result values. */
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+const require = createRequire(import.meta.url);
+const W = require('../../static/js/results_workbench.js');
+
+const spectrum = (n, particle, page, extra = {}) => ({
+  label: `Particle #${particle} (Page ${page}) \u2014 Spectrum ${n}`, siteName: `Particle ${particle}`, page,
+  decision: 'identified', family: '~1.5 Mn plain carbon steel', familyCode: 'F1b', compatibilityPct: 95,
+  gradeHint: '16MnCr5-family / 1.5Mn steel', chemistryMeta: '1.5 Mn Steel', surfaceCoatingMeta: 'Nil',
+  composition: { C: 8.63, Fe: 89.61 }, metalBasisComposition: { Fe: 98.07 }, alloyTotalPct: 91.37,
+  candidateComponents: [
+    { name: 'Magnet Nut', confidence: 86, fingerprintQuality: 'HIGH', sampleCount: 15, notes: 'compatible' },
+    { name: 'NR Nut', compatibility: 0.71, fingerprintQuality: 'MEDIUM', sampleCount: 6 },
+    { name: 'Bushing', confidence: 40 },
+  ],
+  indirectSourcePrediction: {
+    decision: 'identified',
+    topIndirectSource: { partName: 'Magnet Nut Spanner', location: 'Dis-Assembly Bench', material: 'CS', compatibilityPct: 86, withinToleranceElements: ['Mn'] },
+    candidates: [{ partName: 'Magnet Nut Spanner', compatibilityPct: 86 }, { partName: 'IC Stud Tray', compatibilityPct: 70 }],
+  },
+  ...extra,
+});
+
+const SPECTRA = [spectrum(1, 1, 1), spectrum(2, 1, 1, { decision: 'ambiguous' }), spectrum(1, 2, 2, { family: 'Zn-phosphate coating' })];
+
+test('labels are split into particle, page and spectrum', () => {
+  const p = W.parseLabel(SPECTRA[0], 0);
+  assert.equal(p.particleTitle, 'Particle 1 (Page 1)');
+  assert.equal(p.title, 'Spectrum 1');
+  assert.equal(p.particleNo, 1);
+  const odd = W.parseLabel({ label: 'Some name', siteName: 'Site 1', page: 3 }, 4);
+  assert.equal(odd.title, 'Some name');
+  assert.match(odd.particleTitle, /Site 1 \(Page 3\)/);
+});
+
+test('spectra are grouped by particle and page in report order', () => {
+  const g = W.groupSpectra(SPECTRA);
+  assert.deepEqual(g.map((x) => x.title), ['Particle 1 (Page 1)', 'Particle 2 (Page 2)']);
+  assert.deepEqual(g[0].items.map((i) => i.idx), [0, 1]);
+  assert.deepEqual(W.groupSpectra(undefined), []);
+});
+
+test('search matches particle, family, component, station and element symbols', () => {
+  const g = W.groupSpectra(SPECTRA);
+  assert.equal(W.filterGroups(g, '').length, 2);
+  assert.deepEqual(W.filterGroups(g, 'particle 2').map((x) => x.items.length), [1]);
+  assert.equal(W.filterGroups(g, 'zn-phosphate')[0].items[0].idx, 2);
+  assert.equal(W.filterGroups(g, 'spanner').reduce((n, x) => n + x.items.length, 0), 3);
+  assert.deepEqual(W.filterGroups(g, 'nothing like this'), []);
+});
+
+test('status labels follow the existing pages', () => {
+  assert.equal(W.statusInfo('identified').label, 'Identified');
+  assert.equal(W.statusInfo('ambiguous').label, 'Candidate Pool');
+  assert.equal(W.statusInfo('unknown').label, 'Needs Review');
+  assert.equal(W.statusInfo(undefined).label, 'Needs Review');
+});
+
+test('list item subtitle: top component and short station name', () => {
+  assert.equal(W.itemSubtitle(SPECTRA[0]), 'Magnet Nut \u00b7 Magnet Nut Spanner');
+  assert.equal(W.shortStation('Station 11.1 (Pressing Unit & Seal Ring Socket)'), 'Station 11.1');
+});
+
+const ctx = { crin: false, editorOpen: false, supported: [{ symbol: 'Cu', name: 'Copper' }], indirectBox: () => '<div class="ind-box">box</div>' };
+
+test('detail shows family, compatibility, grade, every alternative and the indirect source', () => {
+  const html = W.buildDetailHtml(SPECTRA[0], 0, { particles: [] }, ctx);
+  assert.match(html, /Particle 1 \u00b7 Spectrum 1/);
+  assert.match(html, /F1b/);
+  assert.match(html, /~1\.5 Mn plain carbon steel/);
+  assert.match(html, /Compatibility: <strong>95%<\/strong> \u2022 Grade: 16MnCr5-family \/ 1\.5Mn steel/);
+  assert.match(html, /Magnet Nut<\/span><span class="wb-tile-score">\(86%\)/);
+  assert.match(html, /Also compatible: NR Nut, Bushing/);
+  assert.match(html, /Report Chemistry: <strong>1\.5 Mn Steel<\/strong>/);
+  assert.match(html, /Coating: <strong>Nil<\/strong>/);
+  assert.match(html, /Magnet Nut Spanner/);
+  assert.match(html, /Loc: Dis-Assembly Bench \u2022 In tol: Mn/);
+  assert.match(html, /Also plausible: IC Stud Tray \(70%\)/);
+  assert.match(html, /ind-box/);
+});
+
+test('element cards keep two decimals and the Non-alloy / Metal labels', () => {
+  const html = W.buildDetailHtml(SPECTRA[0], 0, {}, ctx);
+  assert.match(html, />8\.63%</);
+  assert.match(html, /Non-alloy/);
+  assert.match(html, /Metal: 98\.1%/);
+  assert.match(html, /Measured Total: <strong>98\.24%<\/strong> \u2022 Alloy Basis Signal: <strong>91\.37%<\/strong>/);
+});
+
+test('the CRIN wording is used for the CRIN workspace', () => {
+  const html = W.buildDetailHtml(SPECTRA[0], 0, {}, { ...ctx, crin: true });
+  assert.match(html, /Probable Direct Injector Source/);
+  assert.match(html, /Probable NaP Assembly Station/);
+  assert.match(html, /2\. Probable Direct Injector Component/);
+  assert.doesNotMatch(html, /Probable Indirect Source/);
+});
+
+test('detail follows the selected index: ids, editor and external source of that particle', () => {
+  const state = { particles: [
+    { spectrumIndices: [1, 2], externalSourcePrediction: { sources: [{ name: 'HPP', share: 0.58 }], noExternalShare: 0.11, basis: 'historic' } },
+    { spectrumIndices: [3], externalSourcePrediction: { sources: [{ name: 'Tanks', share: 0.3 }] } },
+  ] };
+  const a = W.buildDetailHtml(SPECTRA[1], 1, state, { ...ctx, editorOpen: true });
+  assert.match(a, /id="spectrum-card-1"/);
+  assert.match(a, /id="editor-panel-spec-1" class="el-editor-panel "/);
+  assert.match(a, /HPP <small>58%<\/small>/);
+  assert.match(a, /ruled out an external source in 11%/);
+  assert.doesNotMatch(a, /Tanks/);
+  const b = W.buildDetailHtml(SPECTRA[2], 2, state, ctx);
+  assert.match(b, /Tanks/);
+  assert.match(b, /class="el-editor-panel hidden"/);
+});
+
+test('values from the result are escaped', () => {
+  const evil = spectrum(1, 1, 1, { family: '<img src=x onerror=alert(1)>', candidateComponents: [{ name: '<script>x</script>', confidence: 1 }] });
+  const html = W.buildDetailHtml(evil, 0, {}, ctx) + W.buildListHtml(W.groupSpectra([evil]), 0, {}, '');
+  assert.doesNotMatch(html, /<img src=x/);
+  assert.doesNotMatch(html, /<script>x/);
+});
+
+test('list marks the selected spectrum and can collapse a particle', () => {
+  const groups = W.groupSpectra(SPECTRA);
+  const html = W.buildListHtml(groups, 2, {}, '');
+  assert.equal((html.match(/aria-current="true"/g) || []).length, 1);
+  assert.match(html, /data-idx="2" aria-current="true"/);
+  const collapsed = W.buildListHtml(groups, 2, { [groups[0].key]: true }, '');
+  assert.doesNotMatch(collapsed, /data-idx="0"/);
+  assert.match(collapsed, /data-idx="2"/);
+  assert.match(W.buildListHtml([], 0, {}, 'xyz'), /No spectrum matches "xyz"/);
+});
