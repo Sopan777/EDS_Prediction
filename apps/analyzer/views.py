@@ -1,6 +1,7 @@
 import json
 import logging
 import time
+from services.rules.labels import apply_labels
 from django.http import JsonResponse, HttpRequest, HttpResponse
 from django.shortcuts import render
 from django.views.decorators.csrf import csrf_exempt
@@ -333,6 +334,7 @@ class AnalyzeAPIView(View):
                 spectra_details=spectra_details,
                 report_metadata=report_metadata,
             )
+            result = apply_labels('cri', result)
             result['extracted_spectra'] = spectra_list
             result['extracted_elements'] = analysed_elements
             if source_type == 'file_upload':
@@ -385,6 +387,7 @@ class PredictSingleSpectrumAPIView(View):
                 surface_coating=spec_meta.get('surface_coating'),
                 location=spec_meta.get('location'),
             )
+            spec_result = apply_labels('cri', spec_result)
             # Also update session and AnalysisHistory DB record if present
             analysis_id = body.get('analysis_id') or body.get('analysisId')
             try:

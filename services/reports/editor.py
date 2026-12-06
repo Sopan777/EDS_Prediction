@@ -177,7 +177,8 @@ def _options(workspace: str):
         from rule_engine import historic_particle as HP
         comps = sorted(set(HP.component_names().values()) - {HP.NO_SOURCE_NAME})
         fams = sorted({HP.class_label(f) for f in list(HP._materials().get("families", {})) + ["CRMN"]})
-    return {"components": comps, "families": fams, "externalSources": sorted(SOURCES.values())}
+    from services.rules.labels import apply_labels
+    return apply_labels(workspace, {"components": comps, "families": fams, "externalSources": sorted(SOURCES.values())})
 
 
 def options(workspace: str) -> Dict[str, List[str]]:

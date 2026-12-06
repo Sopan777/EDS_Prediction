@@ -26,6 +26,8 @@ def users_view(request: HttpRequest) -> HttpResponse:
         except Exception:
             users, presets = [], []
     fps = load_fingerprints()
+    from services import settings_view as _SV
+    _rs = _SV.rule_summary('cri')
 
     active_techs = len([u for u in users if u['role'] == 'Lab Tech' and u['isActive']])
     total_techs = len([u for u in users if u['role'] == 'Lab Tech'])
@@ -50,6 +52,16 @@ def users_view(request: HttpRequest) -> HttpResponse:
         'inactive': inactive,
         'current_section': 'settings',
         'top_tab': 'dashboard',
+        **_SV.settings_context('cri', [
+            {'label': 'Active Rule Set', 'value': f"Version {_rs['version']}", 'sub': f"{_rs['name']} | {_rs['engine']}"},
+            {'label': 'Component Fingerprints', 'value': f"{len(fps)} Components", 'sub': '171 reference spectra', 'accent': True},
+            {'label': 'Alloy Presets Library', 'value': f"{len(presets)} Standard Presets", 'sub': 'Quick-load compositions'},
+            {'label': 'Laboratory Personnel', 'value': f"{len(users)} Active Accounts", 'sub': f"{metallurgists} Metallurgists Authorized"},
+        ], [
+            {'id': 'system', 'label': 'System & Engine'},
+            {'id': 'presets', 'label': f"Alloy Presets ({len(presets)})"},
+            {'id': 'personnel', 'label': f"Personnel ({len(users)})"},
+        ]),
     }
     return render(request, 'users/index.html', context)
 

@@ -483,7 +483,9 @@ def shipped_settings(workspace: str) -> Dict[str, Any]:
         abst = {"crin": {"identified_min_p": 0.70, "identified_min_margin": 0.35, "ambiguous_min_p": 0.45,
                          "ood_l1_pct": P.OOD_L1_PCT}}
         extra = {"location_prior_weight": P.LOCATION_PRIOR_WEIGHT}
-    return {"engine": SHIPPED_ENGINE[workspace], "families": fams, "abstention": abst, **extra}
+    from services.rules.labels import default_names
+    comp_names = {cid: {"display_name": n} for cid, n in default_names(workspace)[1].items()}
+    return {"engine": SHIPPED_ENGINE[workspace], "families": fams, "components": comp_names, "abstention": abst, **extra}
 
 
 def effective_settings(workspace: str, rules: EffectiveRules) -> Dict[str, Any]:
@@ -497,12 +499,17 @@ def effective_settings(workspace: str, rules: EffectiveRules) -> Dict[str, Any]:
             continue
         if "enabled" in spec:
             fam["enabled"] = bool(spec["enabled"])
+        if spec.get("label"):
+            fam["label"] = spec["label"]
         for el, band in (spec.get("element_bands") or {}).items():
             fam["element_bands"].setdefault(el, {"min": 0.0, "max": 100.0, "required": False}).update(band)
         if "components" in spec:
             fam["components"] = list(spec["components"])
         if "low_prior_components" in spec:
             fam["low_prior_components"] = list(spec["low_prior_components"])
+    for cid, spec in (o.get("components") or {}).items():
+        if cid in eff.get("components", {}) and spec.get("display_name"):
+            eff["components"][cid]["display_name"] = spec["display_name"]
     for k in ("location_prior_weight", "component_prior_weight"):
         if k in o:
             eff[k] = o[k]

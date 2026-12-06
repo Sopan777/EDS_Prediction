@@ -30,7 +30,10 @@ def knowledge_view(request: HttpRequest) -> HttpResponse:
     from rule_engine.component_fingerprints import load_fingerprints
     from rule_engine.real_data import load_spectra
 
-    families = get_all_families_mapped()
+    from django.urls import reverse
+    from services.knowledge.family_view import annotate_families
+    from services.rules.labels import apply_labels
+    families = apply_labels('cri', annotate_families(get_all_families_mapped(), 'cri', reverse('rule_settings_page')))
     selected_fid = request.GET.get('family', 'F4')
     active_family = None
     for f in families:
@@ -91,6 +94,7 @@ def knowledge_view(request: HttpRequest) -> HttpResponse:
             } for el, s in fp.elements.items()},
         })
 
+    components_list = apply_labels('cri', components_list)
     # Collect all ratio gates across families
     all_gates = []
     for fam in families:
@@ -128,6 +132,22 @@ def knowledge_view(request: HttpRequest) -> HttpResponse:
     indirect_kb = get_indirect_kb_payload()
 
     context = {
+        'workspace': 'cri',
+        'kb_eyebrow': 'Engineering Reference Library \u2022 Customizable',
+        'kb_title': 'Material, Component & Indirect Source Knowledge Base',
+        'kb_intro': (f"Inspect and customize Direct Material Families ({len(families)}), Indirect Cleaning-Area Sources "
+                     f"({len(indirect_kb.get('parts', []))} parts / {len(indirect_kb.get('families', []))} families), "
+                     f"Component Fingerprints ({len(components_list)}), Reference Spectra ({len(reference_spectra)}), "
+                     "and Stoichiometric Gates."),
+        'kb_tabs': [
+            {'id': 'families', 'label': 'Direct Material Families', 'count': len(families)},
+            {'id': 'indirect', 'label': 'Indirect Sources KB', 'count': len(indirect_kb.get('parts', []))},
+            {'id': 'components', 'label': 'Components', 'count': len(components_list)},
+            {'id': 'spectra', 'label': 'Reference Spectra', 'count': len(reference_spectra)},
+            {'id': 'gates', 'label': 'Ratio Gates', 'count': len(all_gates)},
+        ],
+        'kb_search_placeholder': ('Search across direct material families, indirect cleaning-area sources (SS 304, IC Stud Tray, '
+                                  'Durr Basket), components, element rules, and reference spectra...'),
         'families': families,
         'active_family': active_family,
         'components': components_list,

@@ -367,6 +367,10 @@ def crin_knowledge_view(request: HttpRequest) -> HttpResponse:
             'ratioGates': fdef.get('ratios', []),
         })
 
+    from django.urls import reverse
+    from services.knowledge.family_view import annotate_families
+    from services.rules.labels import apply_labels
+    families_list = apply_labels('crin', annotate_families(families_list, 'crin', reverse('crin:rule_settings')))
     selected_fid = request.GET.get('fam') or 'CRIN-F4'
     active_family = None
     for f in families_list:
@@ -447,6 +451,7 @@ def crin_knowledge_view(request: HttpRequest) -> HttpResponse:
             'components': [c.get('display_name', cid)],
         })
 
+    components_list = apply_labels('crin', components_list)
     selected_cid = request.GET.get('comp') or (components_list[0]['component_id'] if components_list else None)
     active_component = None
     for item in components_list:
@@ -458,7 +463,7 @@ def crin_knowledge_view(request: HttpRequest) -> HttpResponse:
 
     aliases_list = []
     for text_alias, target_cid in sorted(raw_aliases.items()):
-        target_name = raw_components.get(target_cid, {}).get('display_name', target_cid)
+        target_name = apply_labels('crin', raw_components.get(target_cid, {}).get('display_name', target_cid))
         aliases_list.append({
             'alias': text_alias,
             'canonical_id': target_cid,
@@ -517,6 +522,22 @@ def crin_knowledge_view(request: HttpRequest) -> HttpResponse:
     context = {
         'current_module': 'crin',
         'current_section': 'knowledge',
+        'workspace': 'crin',
+        'kb_eyebrow': 'Engineering Reference Library \u2022 CRIN Injector & NaP Stations',
+        'kb_title': 'Material, Injector Component & NaP Station Knowledge Base',
+        'kb_intro': (f"Inspect and customize Direct Material Families ({len(families_list)}), Injector Components "
+                     f"({len(components_list)}), NaP Assembly Stations ({len(stations)}), Reference Spectra (858), "
+                     f"Component Aliases ({len(aliases_list)}), and Stoichiometric Gates."),
+        'kb_tabs': [
+            {'id': 'families', 'label': 'Material Families', 'count': len(families_list)},
+            {'id': 'components', 'label': 'Injector Components', 'count': len(components_list)},
+            {'id': 'stations', 'label': 'NaP Stations KB', 'count': len(stations)},
+            {'id': 'spectra', 'label': 'Reference Spectra', 'count': 858},
+            {'id': 'aliases', 'label': 'Component Aliases', 'count': len(aliases_list)},
+            {'id': 'gates', 'label': 'Stoichiometric Gates', 'count': len(crin_rules)},
+        ],
+        'kb_search_placeholder': ('Search across material families (Bearing Steel, 16MnCr5, HSS), injector components '
+                                  '(Magnet Sleeve, Armature Plate, INP), NaP stations (Station 111, Station 10), and elemental bands...'),
         'families': families_list,
         'active_family': active_family,
         'families_json': json.dumps(families_list),
@@ -552,9 +573,24 @@ def crin_reports_view(request: HttpRequest) -> HttpResponse:
 
 
 def crin_settings_view(request: HttpRequest) -> HttpResponse:
-    """CRIN module settings."""
+    """CRIN module settings (same layout as the CRI settings page)."""
+    from services import settings_view as SV
+    rs = SV.rule_summary("crin")
+    try:
+        n_fam = len(load_crin_material_families().get("families", {}))
+        n_comp = len(load_crin_components().get("components", {}))
+        n_st = len(load_crin_nap_stations().get("stations", []))
+    except Exception:
+        n_fam = n_comp = n_st = 0
     context = {
         "current_module": "crin",
         "current_section": "settings",
+        **SV.settings_context("crin", [
+            {"label": "Active Rule Set", "value": f"Version {rs['version']}", "sub": f"{rs['name']} | {rs['engine']}"},
+            {"label": "Injector Components", "value": f"{n_comp} Components", "sub": "858 reference spectra", "accent": True},
+            {"label": "Material Families", "value": f"{n_fam} Families", "sub": f"{n_st} NaP stations"},
+            {"label": "Database", "value": "crin_lab.db", "sub": "Independent SQLite database, active"},
+        ], [{"id": "system", "label": "System & Engine"}]),
     }
     return render(request, "crin/settings.html", context)
+
