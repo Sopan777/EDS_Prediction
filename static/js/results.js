@@ -164,46 +164,43 @@ function renderTopBar() {
   const titleEl = document.getElementById('report-main-title');
   const stripEl = document.getElementById('report-metadata-strip');
   const countBadge = document.getElementById('summary-badge-count');
+  const crin = window.CRIN_MODE === true;
 
   const spectra = reportPredictionState.perSpectrum || [];
-  const fname = reportPredictionState.sourceFilename || 'Uploaded EDS Report';
+  const fname = reportPredictionState.sourceFilename || reportPredictionState.filename || 'Uploaded EDS Report';
   const rMeta = reportPredictionState.reportMetadata || {};
 
-  if (titleEl) {
+  // CRI shows the file name in the title; CRIN keeps its fixed title.
+  if (titleEl && !crin) {
     titleEl.textContent = `${fname} — All Spectrum Predictions (${spectra.length})`;
   }
   if (countBadge) {
-    countBadge.textContent = `${spectra.length} Spectrum${spectra.length === 1 ? '' : 's'} Analyzed`;
+    countBadge.textContent = spectra.length ? `(${spectra.length})` : '';
   }
 
   const sites = new Set(spectra.map(s => s.siteName || 'Site 1'));
   const pills = [];
+  const pill = (label, value, icon, iconCls) => pills.push(
+    `<span class="meta-pill">${icon ? `<span class="material-symbols-outlined text-[14px] ${iconCls || 'text-slate-500'}">${icon}</span> ` : ''}${label}: <strong>${escapeHtml(value)}</strong></span>`);
 
-  pills.push(`<span class="meta-pill"><span class="material-symbols-outlined text-[14px] text-slate-500">description</span> File: <strong>${escapeHtml(fname)}</strong></span>`);
-  pills.push(`<span class="meta-pill"><span class="material-symbols-outlined text-[14px] text-blue-600">layers</span> Sites / Tables: <strong>${sites.size}</strong></span>`);
-  pills.push(`<span class="meta-pill"><span class="material-symbols-outlined text-[14px] text-emerald-600">ssid_chart</span> Total Spectra: <strong>${spectra.length}</strong></span>`);
-
-  if (rMeta.report_no) {
-    pills.push(`<span class="meta-pill">Report No: <strong>${escapeHtml(rMeta.report_no)}</strong></span>`);
-  }
-  if (rMeta.complaint_no) {
-    pills.push(`<span class="meta-pill">Complaint: <strong>${escapeHtml(rMeta.complaint_no)}</strong></span>`);
-  }
-  if (rMeta.customer) {
-    pills.push(`<span class="meta-pill">Customer: <strong>${escapeHtml(rMeta.customer)}</strong></span>`);
-  }
-  if (rMeta.injector_no) {
-    pills.push(`<span class="meta-pill">Injector: <strong>${escapeHtml(rMeta.injector_no)}</strong></span>`);
-  }
-  if (rMeta.location) {
-    pills.push(`<span class="meta-pill">Location: <strong>${escapeHtml(rMeta.location)}</strong></span>`);
+  pill('File', fname, 'description');
+  if (!crin) pill('Sites / Tables', sites.size, 'layers', 'text-blue-600');
+  pill(crin ? 'Spectra Processed' : 'Total Spectra', spectra.length, 'ssid_chart', 'text-emerald-600');
+  if (rMeta.report_no) pill('Report No', String(rMeta.report_no).replace(/^[:\s]+/, ''));
+  if (rMeta.complaint_no) pill('Complaint', rMeta.complaint_no);
+  if (rMeta.customer) pill(crin ? 'Customer / Dept' : 'Customer', rMeta.customer);
+  if (rMeta.injector_no) pill('Injector', rMeta.injector_no);
+  if (rMeta.location) pill('Location', rMeta.location);
+  if (crin) {
+    const overall = reportPredictionState.overallDecision || reportPredictionState.status
+      || (spectra.length && spectra.every(s => String(s.decision).toLowerCase() === 'identified') ? 'identified' : '');
+    if (overall) pill('Overall Status', String(overall).charAt(0).toUpperCase() + String(overall).slice(1));
   }
 
   if (stripEl) {
     stripEl.innerHTML = pills.join('');
   }
 }
-
 /* =========================================================================
    2. Executive Summary Table of All Spectra
    ========================================================================= */
@@ -380,7 +377,7 @@ function buildIndirectCardBoxHtml(sp) {
     checksHtml = `<div class="flex flex-wrap gap-1 mt-2">${checkPills}</div>`;
   }
 
-  const indCandRowsHtml = indCands.slice(0, 4).map((c, cIdx) => `
+  const indCandRowsHtml = indCands.slice(0, 8).map((c, cIdx) => `
     <tr class="border-b border-blue-200/60 last:border-none text-xs">
       <td class="py-1.5 pr-2 font-mono-code font-bold text-slate-500">#${cIdx + 1}</td>
       <td class="py-1.5 px-2">
@@ -884,6 +881,14 @@ async function saveAndRepredictSingleSpectrum(specIdx) {
     }
 
     if (data.spectrumResult) {
+      // The server may not echo the report's particle/page naming; keep it so the spectrum stays in its group.
+      const prevSp = reportPredictionState.perSpectrum[specIdx] || {};
+      ['label', 'siteName', 'tableName', 'page', 'spectrumId'].forEach((k) => {
+        if (prevSp[k] !== undefined && prevSp[k] !== '') data.spectrumResult[k] = prevSp[k];
+      });
+      ['chemistryMeta', 'surfaceCoatingMeta'].forEach((k) => {
+        if (!data.spectrumResult[k] && prevSp[k]) data.spectrumResult[k] = prevSp[k];
+      });
       reportPredictionState.perSpectrum[specIdx] = data.spectrumResult;
       if (Array.isArray(reportPredictionState.allSpectra)) {
         reportPredictionState.allSpectra[specIdx] = data.spectrumResult.composition;
