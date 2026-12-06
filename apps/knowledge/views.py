@@ -4,7 +4,7 @@ import time
 from datetime import datetime
 from django.http import JsonResponse, HttpRequest, HttpResponse
 from django.shortcuts import render
-from django.views.decorators.csrf import csrf_exempt
+from django.views.decorators.csrf import csrf_exempt, ensure_csrf_cookie
 from django.views import View
 from django.utils.decorators import method_decorator
 
@@ -25,6 +25,7 @@ from indirect_engine.reference_loader import (
 from services.audit.logger import log_event
 
 
+@ensure_csrf_cookie
 def knowledge_view(request: HttpRequest) -> HttpResponse:
     from rule_engine.component_fingerprints import load_fingerprints
     from rule_engine.real_data import load_spectra
@@ -132,6 +133,7 @@ def knowledge_view(request: HttpRequest) -> HttpResponse:
 
     context = {
         'workspace': 'cri',
+        'rules_api_url': reverse('api_rules_settings'),
         'kb_eyebrow': 'Engineering Reference Library \u2022 Customizable',
         'kb_title': 'Material, Component & Indirect Source Knowledge Base',
         'kb_intro': (f"Inspect and customize Direct Material Families ({len(families)}), Indirect Cleaning-Area Sources "

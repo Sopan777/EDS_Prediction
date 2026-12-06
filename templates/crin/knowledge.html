@@ -397,6 +397,37 @@
       </div>
     </div>
 
+    <div class="space-y-2">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-bold text-slate-900 uppercase tracking-wider">Ratio gates by family (used by the rule engine)</h3>
+        <span class="text-xs font-mono-code text-slate-500">{{ all_gates|length }} gate{{ all_gates|length|pluralize }}</span>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead>
+            <tr class="border-b border-slate-200 bg-slate-50 text-slate-600 font-bold uppercase tracking-wider text-[11px]">
+              <th class="py-2.5 px-4">Material Family</th><th class="py-2.5 px-4">Formula</th>
+              <th class="py-2.5 px-4 text-right">Min</th><th class="py-2.5 px-4 text-right">Max</th>
+              <th class="py-2.5 px-4">Rationale</th><th class="py-2.5 px-4 text-right">Action</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100 font-mono-code">
+            {% for gate in all_gates %}
+              <tr class="hover:bg-slate-50 transition-colors rule-row" data-name="{{ gate.name }} {{ gate.family_name }}" data-target="{{ gate.family_code }}">
+                <td class="py-3 px-4 font-bold text-slate-900 font-sans"><span class="font-mono-code text-xs px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 mr-1.5">{{ gate.family_code }}</span>{{ gate.family_name }}</td>
+                <td class="py-3 px-4 font-bold text-[#ED0007]">{{ gate.numerator }} / {{ gate.denominator }}</td>
+                <td class="py-3 px-4 text-right">{{ gate.min|floatformat:2 }}</td>
+                <td class="py-3 px-4 text-right">{{ gate.max|floatformat:2 }}</td>
+                <td class="py-3 px-4 text-slate-600 font-sans max-w-sm">{{ gate.rationale }}</td>
+                <td class="py-3 px-4 text-right font-sans"><a href="{% url 'crin:knowledge' %}?tab=families&fam={{ gate.family_code|urlencode }}&edit=gates" class="px-2.5 py-1 text-xs font-semibold rounded-lg border border-slate-300 text-slate-700 bg-white hover:bg-slate-100 shadow-xs transition-colors inline-block">Edit Gate</a></td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="6" class="py-4 text-center text-slate-500 font-sans">No ratio gates configured. Open a material family and use "Edit Ratio Gates" to add one.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
     <div class="overflow-x-auto">
       <table class="w-full text-left border-collapse text-xs">
         <thead>
@@ -634,4 +665,8 @@
     switchKbTab(activeKbTab);
   });
 </script>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{% static 'js/kb_ratio_editor.js' %}?v={% now 'U' %}"></script>
 {% endblock %}

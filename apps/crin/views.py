@@ -9,6 +9,7 @@ Designed with 100% visual and functional parity with the CRI system.
 import json
 import logging
 from django.shortcuts import render, redirect
+from django.views.decorators.csrf import ensure_csrf_cookie
 from django.http import HttpRequest, HttpResponse, Http404
 
 from apps.crin.models import CRINAnalysisHistory, CRINAuditLog
@@ -314,6 +315,7 @@ def crin_history_view(request: HttpRequest) -> HttpResponse:
     return render(request, 'crin/history.html', context)
 
 
+@ensure_csrf_cookie
 def crin_knowledge_view(request: HttpRequest) -> HttpResponse:
     """Dedicated CRIN Knowledge Base explorer mirroring CRI knowledge base page with 5 tabs and customization workbench."""
     fam_kb = load_crin_material_families()
@@ -523,6 +525,7 @@ def crin_knowledge_view(request: HttpRequest) -> HttpResponse:
         'current_module': 'crin',
         'current_section': 'knowledge',
         'workspace': 'crin',
+        'rules_api_url': reverse('crin_api:api_crin_rules_settings'),
         'kb_eyebrow': 'Engineering Reference Library \u2022 CRIN Injector & NaP Stations',
         'kb_title': 'Material, Injector Component & NaP Station Knowledge Base',
         'kb_intro': (f"Inspect and customize Direct Material Families ({len(families_list)}), Injector Components "
@@ -551,6 +554,8 @@ def crin_knowledge_view(request: HttpRequest) -> HttpResponse:
         'aliases': aliases_list,
         'aliases_json': json.dumps(aliases_list),
         'crin_rules': crin_rules,
+        'all_gates': [{'family_code': f['code'], 'family_name': f['name'], **g}
+                      for f in families_list for g in f.get('ratioGates', [])],
         'dataset_elements': dataset_elements,
         'total_reference_spectra': 858,
     }
