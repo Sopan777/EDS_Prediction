@@ -91,10 +91,10 @@
           <button type="button" onclick="openCustomizeFamilyModal(false)" class="px-3.5 py-1.5 text-xs font-semibold rounded-lg border border-slate-300 text-slate-700 bg-white hover:bg-slate-50 flex items-center gap-1.5 transition-colors shadow-xs">
             <span class="material-symbols-outlined text-[15px]">edit</span><span>Customize Family &amp; Bands</span>
           </button>
-          <a id="btn-edit-profile" href="{% url 'gate_editor' fid=active_family.code %}" class="px-3.5 py-1.5 text-xs font-semibold rounded-lg border border-slate-300 text-slate-700 bg-white hover:bg-slate-50 flex items-center gap-1.5 transition-colors shadow-xs">
-            <span class="material-symbols-outlined text-[15px]">calculate</span><span>Edit Ratio Gates</span>
-          </a>
           {% endif %}
+          <button type="button" id="btn-edit-profile" data-open-gate-editor class="px-3.5 py-1.5 text-xs font-semibold rounded-lg border border-slate-300 text-slate-700 bg-white hover:bg-slate-50 flex items-center gap-1.5 transition-colors shadow-xs">
+            <span class="material-symbols-outlined text-[15px]">calculate</span><span>Edit Ratio Gates</span>
+          </button>
         </div>
       </div>
     </div>
@@ -175,13 +175,14 @@
         <div class="flex items-center gap-2">
           <span class="material-symbols-outlined text-[20px] text-slate-700">calculate</span>
           <h3 class="text-sm font-bold text-slate-900 uppercase tracking-wider">Stoichiometric Gates for This Family</h3>
+          {% if active_family.ratiosEdited %}<span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-blue-100 text-blue-800" title="Changed in the active rule set">Edited</span>{% endif %}
         </div>
-        {% if workspace == 'cri' %}
-        <a id="link-calibrate-gates" href="{% url 'gate_editor' fid=active_family.code %}" class="text-xs font-semibold text-[#ED0007] hover:underline flex items-center gap-1">
-          <span class="material-symbols-outlined text-[15px]">tune</span><span>Calibrate Gates</span>
-        </a>
-        {% endif %}
+        <button type="button" id="btn-edit-gates" data-open-gate-editor data-fid="{{ active_family.code }}" data-api="{{ rules_api_url }}" data-return="{{ family_url }}{{ active_family.code|urlencode }}"
+                class="text-xs font-semibold text-[#ED0007] hover:underline flex items-center gap-1">
+          <span class="material-symbols-outlined text-[15px]">tune</span><span>Edit Ratio Gates</span>
+        </button>
       </div>
+      <div id="gate-editor" class="hidden"></div>
       <div id="family-ratio-gates-list" class="space-y-3">
         {% for gate in active_family.ratioGates %}
           <div class="p-4 bg-slate-50 border border-slate-200 rounded-lg flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">

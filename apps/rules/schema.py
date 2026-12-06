@@ -40,6 +40,10 @@ CRI_ABSTENTION = {
     "component_min_margin": (0.0, 1.0, "probability"),
 }
 
+MAX_RATIOS = 12
+MAX_NOTE = 300
+
+
 RULESET_SCHEMA: Dict[str, Any] = {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "title": "DHATU BODH prediction rule set (sparse overrides)",
@@ -57,6 +61,18 @@ RULESET_SCHEMA: Dict[str, Any] = {
                 "properties": {
                     "enabled": {"type": "boolean"},
                     "label": {"type": "string", "minLength": 1, "maxLength": 80},
+                    "ratios": {
+                        "type": "array", "maxItems": MAX_RATIOS,
+                        "description": "ratio gates of the family (replaces the shipped list)",
+                        "items": {
+                            "type": "object", "additionalProperties": False,
+                            "required": ["num", "den", "min", "max"],
+                            "properties": {"num": {"type": "string"}, "den": {"type": "string"},
+                                           "min": {"type": "number", "minimum": 0, "maximum": 1000},
+                                           "max": {"type": "number", "minimum": 0, "maximum": 1000},
+                                           "note": {"type": "string", "maxLength": 300}},
+                        },
+                    },
                     "element_bands": {
                         "type": "object",
                         "additionalProperties": {
@@ -156,6 +172,41 @@ def _check_name(value: Any) -> str:
     return check_name(value)
 
 
+def _check_ratios(errors, path: str, ratios: Any, elements) -> None:
+    """Ratio gates of one family: element pairs with a [min, max] band and an optional note."""
+    if not isinstance(ratios, list):
+        errors.append(_err(path, "invalid_type", "ratios must be a list"))
+        return
+    if len(ratios) > MAX_RATIOS:
+        errors.append(_err(path, "too_many", f"a family can have at most {MAX_RATIOS} ratio gates"))
+    seen = set()
+    for i, r in enumerate(ratios):
+        p = f"{path}[{i}]"
+        if not isinstance(r, dict):
+            errors.append(_err(p, "invalid_type", "a ratio gate must be an object"))
+            continue
+        _check_unknown(errors, p, r, ("num", "den", "min", "max", "note"))
+        ok_terms = True
+        for k in ("num", "den"):
+            if r.get(k) not in elements:
+                errors.append(_err(f"{p}.{k}", "unknown_element", f"'{r.get(k)}' is not an element symbol"))
+                ok_terms = False
+        if ok_terms and r["num"] == r["den"]:
+            errors.append(_err(p, "same_element", "numerator and denominator must be different elements"))
+        elif ok_terms:
+            key = (r["num"], r["den"])
+            if key in seen:
+                errors.append(_err(p, "duplicate_ratio", f"{r['num']}/{r['den']} is listed twice"))
+            seen.add(key)
+        lo_ok = _check_number(errors, f"{p}.min", r.get("min"), 0, 1000)
+        hi_ok = _check_number(errors, f"{p}.max", r.get("max"), 0, 1000)
+        if lo_ok and hi_ok and r["min"] > r["max"]:
+            errors.append(_err(p, "min_gt_max", f"{r['num']}/{r['den']}: min {r['min']} is greater than max {r['max']}"))
+        note = r.get("note", "")
+        if "note" in r and (not isinstance(note, str) or len(note) > MAX_NOTE or any(c in note for c in "<>")):
+            errors.append(_err(f"{p}.note", "invalid_name", f"the note must be text of at most {MAX_NOTE} characters without < or >"))
+
+
 def _check_unknown(errors, prefix, obj: Dict, allowed) -> None:
     for k in obj:
         if k not in allowed:
@@ -196,7 +247,9 @@ def validate_overrides(workspace: str, payload: Any, check_effective: bool = Tru
         if not isinstance(spec, dict):
             errors.append(_err(base, "invalid_type", "family settings must be an object"))
             continue
-        _check_unknown(errors, base, spec, ("enabled", "label", "element_bands", "components", "low_prior_components"))
+        _check_unknown(errors, base, spec, ("enabled", "label", "ratios", "element_bands", "components", "low_prior_components"))
+        if "ratios" in spec:
+            _check_ratios(errors, f"{base}.ratios", spec["ratios"], elements)
         if "label" in spec:
             why = _check_name(spec["label"])
             if why:
