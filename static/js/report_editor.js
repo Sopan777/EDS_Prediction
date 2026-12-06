@@ -5,12 +5,12 @@
  *
  * Predictions are applied by default. For every field that has a prediction different from the
  * report's own text, a switch ("Apply") is on; switching it off cancels that change and keeps the
- * report's text. Editing a value by hand makes it a custom value. "Cancel all changes" and "Apply
+ * report's text. Editing a value by hand makes it a custom value. "Reset changes" and "Apply
  * all predictions" in the toolbar act on every field at once. What the editor shows is exactly
  * what is written into the Word file on download.
  *
- * Layout: sticky toolbar with the change counter, a particle navigator, a filter box, and one
- * collapsible card per particle (editor on the left, report text and prediction on the right).
+ * Layout: a toolbar (reviewer, apply/reset all, filter), a particle navigator, and one collapsible
+ * card per particle: a table with Field, Original report, Report output and Apply.
  *
  * Pure helpers are exported under Node for tests/js/report_editor.test.mjs; the DOM code runs
  * only in the browser.
@@ -132,6 +132,15 @@
 
   function removeItem(list, index) { return list.filter((_, i) => i !== index); }
 
+  /** Move the item at `from` so that it ends up at index `to` (drag and drop). */
+  function reorderItem(list, from, to) {
+    if (from === to || from < 0 || to < 0 || from >= list.length || to >= list.length) return list;
+    const out = list.slice();
+    const [item] = out.splice(from, 1);
+    out.splice(to, 0, item);
+    return out;
+  }
+
   function moveItem(list, index, delta) {
     const j = index + delta;
     if (j < 0 || j >= list.length) return list;
@@ -157,20 +166,12 @@
   }
 
   const api = { FIELDS, initialState, hasChange, isChanged, changeCount, setMode, setValue, setAll, fieldStatus,
-    originalValue, predictedValue, normalize, addItem, removeItem, moveItem, hasValue, downloadPayload, escapeHtml };
+    originalValue, predictedValue, normalize, addItem, removeItem, moveItem, reorderItem, hasValue, downloadPayload, escapeHtml };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.ReportEditor = api;
 
   // ------------------------------------------------------------------ browser only
   if (typeof document === 'undefined') return;
-
-  const STATUS = {
-    applied: ['Change applied', 'bg-blue-50 text-blue-800 border-blue-200'],
-    cancelled: ['Change cancelled', 'bg-slate-100 text-slate-600 border-slate-300'],
-    custom: ['Edited by you', 'bg-amber-50 text-amber-800 border-amber-300'],
-    same: ['No change', 'bg-emerald-50 text-emerald-800 border-emerald-200'],
-    empty: ['Empty', 'bg-white text-slate-400 border-slate-200'],
-  };
 
   let form = null;
   let state = [];
@@ -192,97 +193,126 @@
     el.classList.toggle('hidden', !msg);
   }
 
-  function badge(p, key) {
-    const [text, cls] = STATUS[fieldStatus(p, key)] || STATUS.empty;
-    return `<span class="inline-flex items-center px-1.5 py-0.5 rounded border text-[10px] font-semibold uppercase tracking-wide ${cls}">${text}</span>`;
+  const FIELD_INPUT = 'w-full rounded-md border px-3 py-1.5 text-sm outline-none focus:ring-2 focus:ring-[#ED0007] focus:border-[#ED0007]';
+
+  /** Colour of an output control: blue = prediction applied, amber = edited by hand, white = report text. */
+  function tone(p, key) {
+    const s = fieldStatus(p, key);
+    if (s === 'applied') return 'bg-blue-50 border-blue-200 text-blue-900';
+    if (s === 'custom') return 'bg-amber-50 border-amber-300 text-slate-900';
+    return 'bg-white border-slate-300 text-slate-900';
   }
+
+  const showValue = (v) => escapeHtml(Array.isArray(v) ? v.join(', ') : v);
 
   /** The Apply switch: only for fields where the prediction differs from the report (or was edited). */
   function toggleHtml(p, pi, key) {
-    const canToggle = hasChange(p, key);
-    if (!canToggle) return '';
+    if (!hasChange(p, key)) return '';
     const on = p.modes[key] === 'prediction';
     return `<button type="button" role="switch" aria-checked="${on}" aria-label="Apply the predicted change"
+        title="${on ? 'Applied: click to keep the report text' : 'Cancelled: click to apply the prediction'}"
         data-act="switch" data-p="${pi}" data-f="${key}"
-        class="inline-flex items-center gap-2 text-[11px] font-semibold ${on ? 'text-blue-800' : 'text-slate-500'}">
-        <span>${on ? 'Apply' : 'Cancelled'}</span>
-        <span class="relative inline-block w-9 h-5 rounded-full transition-colors ${on ? 'bg-blue-600' : 'bg-slate-300'}">
-          <span class="absolute top-0.5 ${on ? 'left-[18px]' : 'left-0.5'} w-4 h-4 rounded-full bg-white shadow transition-all"></span>
-        </span>
+        class="relative inline-block w-11 h-6 rounded-full transition-colors ${on ? 'bg-blue-600' : 'bg-slate-300'}">
+        <span class="absolute top-0.5 ${on ? 'left-[22px]' : 'left-0.5'} w-5 h-5 rounded-full bg-white shadow transition-all"></span>
       </button>`;
   }
 
-  function listChips(p, pi, f) {
-    const items = (p.values[f.key] || []).map((v, i) => `<span class="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-slate-50 pl-2.5 pr-1 py-1 text-xs text-slate-800">
-        <span class="text-[10px] font-bold text-slate-400">${i + 1}</span>
-        <span>${escapeHtml(v)}</span>
-        <span class="inline-flex items-center">
-          <button type="button" title="Move up" aria-label="Move up" data-act="up" data-p="${pi}" data-f="${f.key}" data-i="${i}" class="px-0.5 text-[10px] text-slate-400 hover:text-slate-800">&#9650;</button>
-          <button type="button" title="Move down" aria-label="Move down" data-act="down" data-p="${pi}" data-f="${f.key}" data-i="${i}" class="px-0.5 text-[10px] text-slate-400 hover:text-slate-800">&#9660;</button>
-          <button type="button" title="Remove" aria-label="Remove" data-act="remove" data-p="${pi}" data-f="${f.key}" data-i="${i}" class="px-1 text-sm leading-none text-slate-400 hover:text-red-600">&times;</button>
-        </span>
-      </span>`).join('');
-    return `<div class="flex flex-wrap gap-1.5">${items || '<span class="text-xs text-slate-400">Nothing selected.</span>'}</div>
-      <div class="flex gap-1.5 mt-2">
-        <input type="text" list="${f.options || ''}" class="flex-1 min-w-0 border border-slate-300 rounded-md px-2.5 py-1.5 text-xs focus:ring-2 focus:ring-[#ED0007] focus:border-[#ED0007] outline-none" placeholder="Type to add..." data-add-input="${pi}:${f.key}">
-        <button type="button" class="btn-outline text-xs shrink-0" data-act="add" data-p="${pi}" data-f="${f.key}">
-          <span class="material-symbols-outlined text-[15px]">add</span><span>Add</span>
-        </button>
-      </div>`;
+  /** Line under an output control: the prediction that was cancelled, or links back from a custom value. */
+  function hintHtml(p, pi, key) {
+    if (!hasChange(p, key)) return '';
+    const m = p.modes[key];
+    if (m === 'original') {
+      return `<span class="text-slate-500">Prediction not applied: ${showValue(predictedValue(p, key))}</span>`;
+    }
+    if (m === 'custom') {
+      return `<span class="text-slate-500">Prediction: ${showValue(predictedValue(p, key))}</span>
+        <button type="button" class="ml-2 underline font-semibold text-blue-800" data-act="use-pred" data-p="${pi}" data-f="${key}">Use prediction</button>
+        <button type="button" class="ml-2 underline font-semibold text-slate-600" data-act="use-orig" data-p="${pi}" data-f="${key}">Keep report text</button>`;
+    }
+    return '';
   }
 
-  function textInput(p, pi, f) {
-    const cls = 'border border-slate-300 rounded-md px-2.5 py-1.5 text-xs w-full focus:ring-2 focus:ring-[#ED0007] focus:border-[#ED0007] outline-none';
+  function originalHtml(p, f) {
+    const v = originalValue(p, f.key);
+    if (!hasValue(v)) return `<div class="${FIELD_INPUT} bg-white border-slate-300 min-h-[34px] text-slate-400">&nbsp;</div>`;
+    if (f.list) {
+      return `<div class="flex flex-wrap gap-1.5">${v.map((x) => `<span class="inline-flex items-center rounded-md border border-slate-300 bg-white px-2 py-1 text-xs text-slate-700">${escapeHtml(x)}</span>`).join('')}</div>`;
+    }
+    return `<div class="${FIELD_INPUT} bg-white border-slate-300 text-slate-700 min-h-[34px] break-words whitespace-pre-wrap">${escapeHtml(v)}</div>`;
+  }
+
+  function listOutput(p, pi, f) {
+    const chips = (p.values[f.key] || []).map((v, i) => `<span draggable="true" data-chip="${pi}:${f.key}:${i}"
+        class="inline-flex items-center gap-1 rounded-md border border-blue-200 bg-white pl-1 pr-1.5 py-1 text-xs font-medium text-blue-900 shadow-sm">
+        <button type="button" data-act="grip" data-p="${pi}" data-f="${f.key}" data-i="${i}" title="Drag to reorder, or press the arrow keys" aria-label="Reorder ${escapeHtml(v)}"
+                class="cursor-grab text-slate-400 hover:text-slate-700 leading-none"><span class="material-symbols-outlined text-[14px] align-middle">drag_indicator</span></button>
+        <span>${escapeHtml(v)}</span>
+        <button type="button" title="Remove" aria-label="Remove ${escapeHtml(v)}" data-act="remove" data-p="${pi}" data-f="${f.key}" data-i="${i}" class="px-0.5 text-sm leading-none text-slate-400 hover:text-red-600">&times;</button>
+      </span>`).join('');
+    return `<div class="rounded-md border p-2 ${tone(p, f.key)}" data-box="${pi}:${f.key}">
+      <div class="flex flex-wrap gap-1.5">${chips || '<span class="text-xs text-slate-400 px-1 py-1">Nothing selected.</span>'}</div>
+      <div class="flex items-center gap-2 mt-2">
+        <input type="text" list="${f.options || ''}" class="flex-1 min-w-0 bg-white border border-slate-300 rounded-md px-2.5 py-1.5 text-xs focus:ring-2 focus:ring-[#ED0007] focus:border-[#ED0007] outline-none" placeholder="Type to add..." aria-label="Add to ${escapeHtml(f.label)}" data-add-input="${pi}:${f.key}">
+        <button type="button" class="text-xs font-semibold text-slate-700 hover:text-[#ED0007] shrink-0" data-act="add" data-p="${pi}" data-f="${f.key}">+ Add</button>
+      </div>
+    </div>`;
+  }
+
+  function textOutput(p, pi, f) {
+    const cls = `${FIELD_INPUT} ${tone(p, f.key)}`;
     if (f.multiline) {
-      return `<textarea rows="2" class="${cls}" data-text="${pi}:${f.key}">${escapeHtml(p.values[f.key])}</textarea>`;
+      return `<textarea rows="2" placeholder="Enter remarks (optional)" class="${cls}" data-text="${pi}:${f.key}">${escapeHtml(p.values[f.key])}</textarea>`;
     }
     return `<input type="text" ${f.options ? `list="${f.options}"` : ''} class="${cls}" value="${escapeHtml(p.values[f.key])}" data-text="${pi}:${f.key}">`;
   }
 
-  function referencePanel(p, pi, f) {
-    const orig = originalValue(p, f.key);
-    const pred = predictedValue(p, f.key);
-    const show = (v) => escapeHtml(Array.isArray(v) ? v.join(', ') : v);
-    const origHtml = `<div class="text-slate-600"><span class="font-semibold">In report:</span> ${hasValue(orig) ? show(orig) : '<span class="text-slate-400">empty</span>'}</div>`;
-    const predHtml = hasValue(pred)
-      ? `<div class="text-blue-800"><span class="font-semibold">Prediction:</span> ${show(pred)}</div>` : '';
-    const custom = p.modes[f.key] === 'custom' && hasChange(p, f.key)
-      ? `<div class="pt-1 flex gap-3">
-           <button type="button" class="underline font-semibold text-blue-800" data-act="use-pred" data-p="${pi}" data-f="${f.key}">Use prediction</button>
-           <button type="button" class="underline font-semibold text-slate-600" data-act="use-orig" data-p="${pi}" data-f="${f.key}">Keep report text</button>
-         </div>` : '';
-    if (!hasValue(orig) && !hasValue(pred)) return '';
-    return `<div class="rounded-md bg-slate-50 border border-slate-200 px-2.5 py-2 text-[11px] leading-relaxed space-y-1">${origHtml}${predHtml}${custom}</div>`;
-  }
+  const GRID = 'md:grid-cols-[220px_minmax(0,1fr)_minmax(0,1.2fr)_64px]';
 
   function fieldHtml(p, pi, f) {
-    return `<div class="grid lg:grid-cols-[minmax(0,1fr)_280px] gap-3 px-4 py-3 border-t border-slate-100" data-field="${f.key}">
-      <div class="min-w-0">
-        <div class="flex items-center gap-2 mb-1.5">
-          <span class="material-symbols-outlined text-[16px] text-slate-400">${f.icon}</span>
-          <span class="text-xs font-semibold text-slate-800">${escapeHtml(f.label)}</span>
-          <span data-status="${pi}:${f.key}">${badge(p, f.key)}</span>
-          <span class="ml-auto" data-switch="${pi}:${f.key}">${toggleHtml(p, pi, f.key)}</span>
-        </div>
-        ${f.list ? listChips(p, pi, f) : textInput(p, pi, f)}
+    // An empty remarks row is one wide input, as in the report.
+    const wide = f.multiline && !hasValue(originalValue(p, f.key));
+    return `<div class="grid ${GRID} gap-x-4 gap-y-2 items-start px-4 py-3 border-t border-slate-200" data-field="${f.key}">
+      <div class="flex items-start gap-2.5 pt-1.5">
+        <span class="material-symbols-outlined text-[18px] text-slate-500">${f.icon}</span>
+        <span class="text-sm font-semibold text-slate-800 leading-snug">${escapeHtml(f.label)}</span>
       </div>
-      <div data-ref="${pi}:${f.key}">${referencePanel(p, pi, f)}</div>
+      ${wide ? '' : `<div><span class="md:hidden text-[10px] font-semibold uppercase text-slate-400">Original report</span>${originalHtml(p, f)}</div>`}
+      <div class="${wide ? 'md:col-span-2' : ''}">
+        <span class="md:hidden text-[10px] font-semibold uppercase text-slate-400">Report output</span>
+        ${f.list ? listOutput(p, pi, f) : textOutput(p, pi, f)}
+        <div class="mt-1 text-[11px] leading-relaxed" data-hint="${pi}:${f.key}">${hintHtml(p, pi, f.key)}</div>
+      </div>
+      <div class="md:text-center pt-1.5" data-switch="${pi}:${f.key}">${toggleHtml(p, pi, f.key)}</div>
     </div>`;
+  }
+
+  function countPill(n) {
+    return n ? `${n} change${n > 1 ? 's' : ''} selected` : 'no changes';
+  }
+
+  function countClass(n) {
+    return `ml-auto text-xs font-semibold rounded-full px-3 py-1 border ${n ? 'text-blue-800 bg-blue-50 border-blue-200' : 'text-slate-500 bg-white border-slate-200'}`;
   }
 
   function particleCard(p, pi) {
     const n = changeCount(state, pi);
+    const open = !collapsed[pi];
     return `<section class="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden" data-particle="${pi}" id="re-particle-${pi}">
-      <header class="flex flex-wrap items-center gap-3 px-4 py-3 bg-slate-50 border-b border-slate-200 cursor-pointer"
-              role="button" tabindex="0" aria-expanded="${collapsed[pi] ? 'false' : 'true'}" data-act="toggle" data-p="${pi}">
-        <span class="material-symbols-outlined text-slate-400 text-[20px]">${collapsed[pi] ? 'chevron_right' : 'expand_more'}</span>
-        <span class="text-sm font-bold text-slate-900">${escapeHtml(p.label || `Particle ${pi + 1}`)}</span>
-        ${p.decision ? `<span class="text-[11px] text-slate-600 bg-white border border-slate-200 rounded-full px-2 py-0.5">${escapeHtml(p.decision)}</span>` : ''}
-        <span class="text-[11px] ${p.inReportTable ? 'text-emerald-700' : 'text-amber-700'}">
+      <header class="flex flex-wrap items-center gap-3 px-4 py-3.5 cursor-pointer"
+              role="button" tabindex="0" aria-expanded="${open}" data-act="toggle" data-p="${pi}">
+        <span class="material-symbols-outlined text-slate-500 text-[22px]">${open ? 'expand_more' : 'chevron_right'}</span>
+        <span class="text-lg font-bold text-slate-900">${escapeHtml(p.label || `Particle ${pi + 1}`)}</span>
+        ${p.decision ? `<span class="text-[11px] text-slate-600 bg-slate-50 border border-slate-200 rounded-full px-2.5 py-0.5">${escapeHtml(p.decision)}</span>` : ''}
+        <span class="text-xs font-medium ${p.inReportTable ? 'text-emerald-700' : 'text-amber-700'}">
           ${p.inReportTable ? 'fills its Particle Details table' : 'summary table at the end'}</span>
-        <span class="ml-auto text-[11px] font-semibold rounded-full px-2 py-0.5 border ${n ? 'text-blue-800 bg-blue-50 border-blue-200' : 'text-slate-500 bg-white border-slate-200'}">${n ? `${n} change${n > 1 ? 's' : ''}` : 'no changes'}</span>
+        <span class="${countClass(n)}" data-count="${pi}">${countPill(n)}</span>
       </header>
-      <div class="${collapsed[pi] ? 'hidden' : ''}">${collapsed[pi] ? '' : FIELDS.map((f) => fieldHtml(p, pi, f)).join('')}</div>
+      ${open ? `<div class="border-t border-slate-200">
+        <div class="hidden md:grid ${GRID} gap-x-4 px-4 py-2 bg-slate-50 text-xs font-semibold text-slate-600">
+          <span>Field</span><span>Original report</span><span>Report output</span><span class="text-center">Apply</span>
+        </div>
+        ${FIELDS.map((f) => fieldHtml(p, pi, f)).join('')}
+      </div>` : ''}
     </section>`;
   }
 
@@ -332,19 +362,20 @@
     if (dl) dl.disabled = !state.length;
   }
 
-  /** Redraw one field's badge, switch and reference panel without losing the text cursor. */
+  /** Redraw one field's switch, hint and colour without losing the text cursor. */
   function refreshField(pi, key) {
-    const f = def(key);
+    const p = state[pi];
     const set = (sel, html) => { const el = document.querySelector(`[${sel}="${pi}:${key}"]`); if (el) el.innerHTML = html; };
-    set('data-status', badge(state[pi], key));
-    set('data-switch', toggleHtml(state[pi], pi, key));
-    set('data-ref', referencePanel(state[pi], pi, f));
+    set('data-switch', toggleHtml(p, pi, key));
+    set('data-hint', hintHtml(p, pi, key));
+    const inp = document.querySelector(`[data-text="${pi}:${key}"]`);
+    if (inp) inp.className = `${FIELD_INPUT} ${tone(p, key)}`;
     updateCounters();
-    const count = document.querySelector(`#re-particle-${pi} header .ml-auto`);
+    const count = document.querySelector(`[data-count="${pi}"]`);
     if (count) {
       const n = changeCount(state, pi);
-      count.textContent = n ? `${n} change${n > 1 ? 's' : ''}` : 'no changes';
-      count.className = `ml-auto text-[11px] font-semibold rounded-full px-2 py-0.5 border ${n ? 'text-blue-800 bg-blue-50 border-blue-200' : 'text-slate-500 bg-white border-slate-200'}`;
+      count.textContent = countPill(n);
+      count.className = countClass(n);
     }
   }
 
@@ -357,6 +388,7 @@
     const b = ev.target.closest('button[data-act], header[data-act]');
     if (!b) return;
     const act = b.dataset.act;
+    if (act === 'grip') return;
     if (act === 'toggle') { toggleParticle(Number(b.dataset.p)); return; }
     const pi = Number(b.dataset.p);
     const key = b.dataset.f;
@@ -367,8 +399,6 @@
     if (act === 'use-pred') setMode(p, key, 'prediction');
     if (act === 'use-orig') setMode(p, key, 'original');
     if (act === 'remove') setValue(p, key, removeItem(list, i));
-    if (act === 'up') setValue(p, key, moveItem(list, i, -1));
-    if (act === 'down') setValue(p, key, moveItem(list, i, 1));
     if (act === 'add') {
       const inp = document.querySelector(`[data-add-input="${pi}:${key}"]`);
       setValue(p, key, addItem(list, inp ? inp.value : ''));
@@ -394,7 +424,54 @@
     refreshField(Number(pi), key);
   }
 
+  let dragFrom = null;
+
+  function onDragStart(ev) {
+    const chip = ev.target.closest && ev.target.closest('[data-chip]');
+    if (!chip) return;
+    dragFrom = chip.dataset.chip;
+    if (ev.dataTransfer) { ev.dataTransfer.effectAllowed = 'move'; ev.dataTransfer.setData('text/plain', dragFrom); }
+  }
+
+  function onDragOver(ev) {
+    const chip = ev.target.closest && ev.target.closest('[data-chip]');
+    if (chip && dragFrom) ev.preventDefault();
+  }
+
+  function onDrop(ev) {
+    const chip = ev.target.closest && ev.target.closest('[data-chip]');
+    if (!chip || !dragFrom) return;
+    ev.preventDefault();
+    const [pa, ka, ia] = dragFrom.split(':');
+    const [pb, kb, ib] = chip.dataset.chip.split(':');
+    dragFrom = null;
+    if (pa !== pb || ka !== kb) return;
+    const p = state[Number(pa)];
+    setValue(p, ka, reorderItem(p.values[ka], Number(ia), Number(ib)));
+    render();
+  }
+
+  function onGripKey(ev) {
+    const g = ev.target.closest && ev.target.closest('button[data-act="grip"]');
+    if (!g) return false;
+    const delta = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 }[ev.key];
+    if (!delta) return false;
+    ev.preventDefault();
+    const pi = Number(g.dataset.p);
+    const key = g.dataset.f;
+    const i = Number(g.dataset.i);
+    const p = state[pi];
+    const moved = moveItem(p.values[key], i, delta);
+    if (moved === p.values[key]) return true;
+    setValue(p, key, moved);
+    render();
+    const again = document.querySelector(`button[data-act="grip"][data-p="${pi}"][data-f="${key}"][data-i="${i + delta}"]`);
+    if (again) again.focus();
+    return true;
+  }
+
   function onKey(ev) {
+    if (onGripKey(ev)) return;
     if ((ev.key === 'Enter' || ev.key === ' ') && ev.target && ev.target.dataset && ev.target.dataset.act === 'toggle') {
       ev.preventDefault();
       toggleParticle(Number(ev.target.dataset.p));
@@ -462,8 +539,6 @@
     if (f) f.textContent = form.filename || '';
     const rw = document.getElementById('re-reviewer-wrap');
     if (rw && form.reviewerFromSignIn) rw.classList.add('hidden');
-    const ex = document.getElementById('re-explain');
-    if (ex) ex.classList.remove('hidden');
     status('', '');
     render();
   }
@@ -500,6 +575,15 @@
     host.addEventListener('click', onClick);
     host.addEventListener('input', onInput);
     host.addEventListener('keydown', onKey);
+    host.addEventListener('dragstart', onDragStart);
+    host.addEventListener('dragover', onDragOver);
+    host.addEventListener('drop', onDrop);
+    const xt = document.getElementById('re-explain-toggle');
+    if (xt) xt.addEventListener('click', () => {
+      const ex = document.getElementById('re-explain');
+      const open = ex.classList.toggle('hidden') === false;
+      xt.setAttribute('aria-expanded', String(open));
+    });
     document.getElementById('re-tabs').addEventListener('click', onNav);
     document.getElementById('re-download').addEventListener('click', () => { download().catch((e) => status(String(e), 'error')); });
     document.getElementById('re-cancel-all').addEventListener('click', () => { setAll(state, 'original'); render(); });
