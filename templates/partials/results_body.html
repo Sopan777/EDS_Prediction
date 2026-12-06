@@ -1,0 +1,63 @@
+{% comment %}Empty state, tabs (Spectrum details, All spectra, Historic analyst reports) and their panes. Shared by the
+   results pages and the History pages. Context: rs_empty_text, rs_empty_url, rs_empty_label, rs_col1..3, rs_indep, rs_all_title.{% endcomment %}
+<div id="results-empty-state" class="hidden bg-white border border-slate-200 rounded-xl p-12 text-center shadow-xs">
+  <span class="material-symbols-outlined text-[36px] text-slate-400">science</span>
+  <h2 class="text-base font-bold text-slate-800 mt-2">{{ rs_empty_title|default:"No Spectrum Predictions Loaded" }}</h2>
+  <p class="text-xs text-slate-500 mt-1 max-w-md mx-auto">{{ rs_empty_text|safe }}</p>
+  <div class="mt-4"><a href="{{ rs_empty_url }}" class="btn-red">{{ rs_empty_label }}</a></div>
+</div>
+
+<div id="results-main-content" class="space-y-4">
+  <div class="wb-tabs" role="tablist" aria-label="Results sections">
+    <button type="button" class="wb-tab" role="tab" id="wb-tab-details" data-pane="details" aria-selected="true" aria-controls="wb-pane-details">Spectrum details</button>
+    <button type="button" class="wb-tab" role="tab" id="wb-tab-all" data-pane="all" aria-selected="false" aria-controls="wb-pane-all">All spectra<span class="wb-count" id="summary-badge-count"></span></button>
+    <button type="button" class="wb-tab" role="tab" id="wb-tab-historic" data-pane="historic" aria-selected="false" aria-controls="wb-pane-historic">Historic analyst reports</button>
+  </div>
+
+  <div class="wb-panes">
+    <section id="wb-pane-details" role="tabpanel" aria-labelledby="wb-tab-details">
+      <div class="flex flex-wrap items-baseline justify-between gap-2 mb-3">
+        <h2 class="text-sm font-black text-slate-900 uppercase tracking-wider">Detailed Per-Spectrum Predictions &amp; Interactive Value Editor</h2>
+        <span class="wb-muted">{{ rs_indep }}</span>
+      </div>
+      <div class="wb-layout">
+        <aside class="wb-list-card" aria-label="Spectra by particle">
+          <div class="wb-search">
+            <span class="material-symbols-outlined">search</span>
+            <input type="search" id="wb-search" placeholder="Find spectrum" aria-label="Find spectrum" autocomplete="off">
+          </div>
+          <div id="wb-list" class="wb-list" role="listbox" aria-label="Spectra"></div>
+        </aside>
+        <div id="wb-detail" class="wb-detail" aria-live="polite"></div>
+      </div>
+      {# kept for older scripts that look these containers up #}
+      <div id="per-spectrum-cards-container" hidden></div>
+    </section>
+
+    <section id="wb-pane-all" role="tabpanel" aria-labelledby="wb-tab-all" hidden>
+      <div class="wb-all-card">
+        <div class="px-5 py-3 border-b border-slate-200">
+          <h2 class="text-sm font-black text-slate-900 uppercase tracking-wider">{{ rs_all_title }}</h2>
+          <p class="wb-muted">Click "Edit Values" on any spectrum to modify elemental wt% and re-run prediction.</p>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="summary-table">
+            <thead>
+              <tr>
+                <th>#</th><th>Site / Spectrum</th><th>Measured Elemental Composition (wt%)</th>
+                <th>{{ rs_col1 }}</th><th>{{ rs_col2 }}</th><th>{{ rs_col3 }}</th>
+                <th>Status</th><th style="text-align: right;">Action</th>
+              </tr>
+            </thead>
+            <tbody id="all-spectra-summary-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="wb-pane-historic" role="tabpanel" aria-labelledby="wb-tab-historic" hidden>
+      <div id="particle-panel" class="hidden bg-white border border-slate-200 rounded-xl p-5 shadow-xs"></div>
+      <p id="wb-historic-empty" class="hidden wb-muted bg-white border border-slate-200 rounded-xl p-5">Particle analysis is not available for this result.</p>
+    </section>
+  </div>
+</div>
