@@ -192,7 +192,11 @@
     h.classList.remove('hidden');
     h.innerHTML = '<p class="text-xs text-slate-500">Loading the current gates...</p>';
     const r = await call(c.url, 'GET');
-    if (!r.ok) { h.innerHTML = `<p class="text-xs text-rose-700">Could not load the rule set (${r.status}).</p>`; return; }
+    if (!r.ok) {
+      const why = r.status === 401 || r.status === 403 ? 'Your account is not allowed to change the rules.' : `Could not load the rule set (${r.status}).`;
+      h.innerHTML = `<p class="text-xs text-rose-700">${why}</p>`;
+      return;
+    }
     overrides = r.data.overrides || {};
     const eff = ((r.data.effective || {}).families || {})[c.fid] || {};
     const def = ((r.data.defaults || {}).families || {})[c.fid] || {};
@@ -220,7 +224,9 @@
     busy = false;
     if (r.ok) { location.href = c.ret || location.pathname; return; }
     const errs = (r.data.errors || []).map((e) => ({ ...locateError(e, c.fid), message: e.message || e.code }));
-    render(errs.length ? 'The rule set was not saved. See the messages.' : (r.data.error || `The rule set was not saved (${r.status}).`), 'error');
+    const denied = r.status === 401 || r.status === 403;
+    render(errs.length ? 'The rule set was not saved. See the messages.'
+      : (denied ? 'Your account is not allowed to change the rules.' : (r.data.error || `The rule set was not saved (${r.status}).`)), 'error');
     showErrors(errs.length ? errs : []);
   }
 
