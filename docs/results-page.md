@@ -32,3 +32,15 @@ Printing shows the selected spectrum, the overview table and the particle analys
 `tests/test_results_pages.py` (shared shell, labels per workspace). Browser check: select every spectrum
 and compare the detail with the stored result, search, tabs, edit and re-predict, saved analysis, no
 horizontal scroll at 1440 px and 820 px.
+
+## History pages
+
+`templates/partials/history_shell.html` (CRI `/history/`, CRIN `/crin/history/`) uses the same results body.
+It has three tabs: *Saved Analysis Results*, *Analyst Feedback*, *Audit Trail*.
+
+- **Saved runs** is a filterable table (timestamp, file, spectra, status; CRIN adds location and match %). Click a row or
+  **Load Results** to open that run below, in the same tabs and spectrum list as the results page. The table can be hidden.
+- The run header keeps **Re-Predict All Spectra**, **Export JSON** and **Print**. Editing a spectrum and re-predicting it
+  works on a saved run as before. `?id=<analysis id>` opens a given run.
+- Code: `static/js/history_page.js` (table, filter, tabs, loading a run), `results.js`, `results_workbench.js`.
+- Browser check: load each run, filter, the three tabs, select spectra, edit and re-predict, deep link, no horizontal scroll at 820 px.
