@@ -377,7 +377,7 @@ function buildIndirectCardBoxHtml(sp) {
     checksHtml = `<div class="flex flex-wrap gap-1 mt-2">${checkPills}</div>`;
   }
 
-  const indCandRowsHtml = indCands.slice(0, 8).map((c, cIdx) => `
+  const indCandRowsHtml = indCands.slice(0, 4).map((c, cIdx) => `
     <tr class="border-b border-blue-200/60 last:border-none text-xs">
       <td class="py-1.5 pr-2 font-mono-code font-bold text-slate-500">#${cIdx + 1}</td>
       <td class="py-1.5 px-2">
