@@ -485,7 +485,7 @@
     });
     const q = $('wb-search');
     if (q) q.addEventListener('input', () => { wb.query = q.value; renderList(); });
-    document.querySelectorAll('.wb-tab').forEach((t) => t.addEventListener('click', () => setPane(t.dataset.pane)));
+    document.querySelectorAll('.wb-tab[data-pane]').forEach((t) => t.addEventListener('click', () => setPane(t.dataset.pane)));
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wire);

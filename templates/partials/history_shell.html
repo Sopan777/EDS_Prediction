@@ -1,0 +1,187 @@
+{% comment %}History page body, shared by CRI and CRIN (static/js/history_page.js, results.js, results_workbench.js).
+   Context: hs_ws, hs_eyebrow, hs_title, hs_what, hs_db, hs_new_url, hs_new_label, hs_badge, hs_run_eyebrow, hs_run_title, hs_run_subtitle,
+   hs_feedback_title, hs_audit_title, hs_audit_empty, rs_* for results_body.html; history_records, feedback_records, logs, selected_history_id.{% endcomment %}
+<div id="history-screen-container" class="results-shell" data-workspace="{{ hs_ws }}">
+
+  <div class="bg-white border border-slate-200 rounded-xl p-6 shadow-xs fluid-card">
+    <div class="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4">
+      <div class="max-w-3xl">
+        <div class="flex items-center gap-2 mb-1">
+          <span class="w-2.5 h-2.5 rounded-full bg-[#ED0007]"></span>
+          <span class="text-[11px] font-bold uppercase tracking-[0.16em] text-slate-500">{{ hs_eyebrow }}</span>
+        </div>
+        <h1 class="text-2xl font-black text-slate-900 tracking-tight">{{ hs_title }}</h1>
+        <p class="text-xs text-slate-500 mt-0.5">
+          Every {{ hs_what }} analysis run is automatically persisted in SQLite (<code class="font-mono-code font-bold text-slate-700">{{ hs_db }}</code>). Select any saved run below to view and interact with its full Results view.
+        </p>
+      </div>
+      <a href="{{ hs_new_url }}" class="btn-red shrink-0">
+        <span class="material-symbols-outlined text-[16px]">add_circle</span><span>{{ hs_new_label }}</span>
+      </a>
+    </div>
+  </div>
+
+  <div class="wb-tabs" role="tablist" aria-label="History sections">
+    <button type="button" class="wb-tab" role="tab" id="tab-btn-analyses" data-hist-tab="analyses" aria-selected="true">Saved Analysis Results <span class="wb-count">({{ history_records|length }})</span></button>
+    <button type="button" class="wb-tab" role="tab" id="tab-btn-feedback" data-hist-tab="feedback" aria-selected="false">Analyst Feedback <span class="wb-count">({{ feedback_records|length }})</span></button>
+    <button type="button" class="wb-tab" role="tab" id="tab-btn-audit" data-hist-tab="audit" aria-selected="false">Audit Trail <span class="wb-count">({{ logs|length }})</span></button>
+  </div>
+
+  {# ---------------- tab 1: saved runs and the selected run ---------------- #}
+  <div id="view-history-analyses" class="space-y-4">
+
+    <div id="saved-runs-selector-bar" class="hr-panel">
+      <div class="hr-bar">
+        <div class="hr-bar-title">
+          <span class="material-symbols-outlined text-[18px] text-[#ED0007]">history</span>
+          <span>Active Saved Run</span>
+          <span class="hr-count" id="hr-visible-count">{{ history_records|length }} saved</span>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="wb-search" style="margin:0;width:240px">
+            <span class="material-symbols-outlined">search</span>
+            <input type="search" id="history-search-input" placeholder="Filter saved runs..." aria-label="Filter saved runs" autocomplete="off">
+          </div>
+          <button type="button" id="hr-toggle" class="btn-outline" style="padding: 6px 11px; font-size: 11.5px;" aria-expanded="true">
+            <span class="material-symbols-outlined text-[15px]">list</span>
+            <span id="btn-toggle-runs-label">Hide Saved Runs Table ({{ history_records|length }})</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="saved-runs-list-panel" class="hr-table-wrap">
+        <table class="hr-table">
+          <thead>
+            <tr>
+              <th>Timestamp</th>
+              <th>{% if hs_ws == 'crin' %}Case Reference / File{% else %}Report / File Name{% endif %}</th>
+              {% if hs_ws == 'crin' %}<th>Location</th>{% endif %}
+              <th class="c">Spectra</th>
+              {% if hs_ws == 'crin' %}<th class="c">Match %</th>{% endif %}
+              <th class="c">Status</th>
+              <th class="r">Action</th>
+            </tr>
+          </thead>
+          <tbody id="analyses-table-body">
+            {% for r in history_records %}
+              <tr id="history-row-{{ r.id }}" class="analysis-row{% if r.id == selected_history_id %} history-run-active{% endif %}" data-id="{{ r.id }}"
+                  data-family="{% if hs_ws == 'crin' %}{{ r.primary_component }}{% else %}{{ r.material_family }}{% endif %}" data-decision="{{ r.decision }}"
+                  data-source="{{ r.filename|default:r.source_type }}" tabindex="0">
+                <td class="mono">{{ r.timestamp }}</td>
+                <td>
+                  <span class="hr-file">{% if hs_ws == 'crin' %}{{ r.filename|default:r.case_reference|default:r.source_type }}{% else %}{{ r.filename|default:r.source_type }}{% endif %}</span>
+                  <span class="hr-id">{{ r.id }}</span>
+                </td>
+                {% if hs_ws == 'crin' %}<td class="muted">{{ r.particle_location|default:"General" }}</td>{% endif %}
+                <td class="c mono strong">{{ r.spectra_count }}</td>
+                {% if hs_ws == 'crin' %}<td class="c mono strong">{{ r.compatibility_pct }}%</td>{% endif %}
+                <td class="c">
+                  {% if r.decision == 'identified' or r.decision == 'IDENTIFIED' %}<span class="wb-badge identified">Identified</span>
+                  {% elif r.decision == 'ambiguous' or r.decision == 'AMBIGUOUS' %}<span class="wb-badge ambiguous">Candidate Pool</span>
+                  {% else %}<span class="wb-badge unknown">Needs Review</span>{% endif %}
+                </td>
+                <td class="r">
+                  <button type="button" class="hr-load" data-load="{{ r.id }}">Load Results</button>
+                </td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="{% if hs_ws == 'crin' %}7{% else %}5{% endif %}" class="hr-none">No past {% if hs_ws == 'crin' %}CRIN {% endif %}analysis records logged yet.</td></tr>
+            {% endfor %}
+            <tr id="hr-no-match" class="hidden"><td colspan="{% if hs_ws == 'crin' %}7{% else %}5{% endif %}" class="hr-none">No saved run matches the filter.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="results-topbar" id="results-topbar-card">
+      <div class="flex flex-col lg:flex-row lg:items-start justify-between gap-4">
+        <div class="min-w-0">
+          <div class="flex flex-wrap items-center gap-3">
+            <span class="px-2.5 py-1 rounded bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-mono-code font-bold flex items-center gap-1">
+              <span class="material-symbols-outlined text-[14px]">database</span><span>{{ hs_badge }}</span>
+            </span>
+            <span class="text-[11px] font-bold uppercase tracking-[0.16em] text-[#ED0007]">{{ hs_run_eyebrow }}</span>
+          </div>
+          <h2 id="report-main-title" class="text-2xl font-black text-slate-900 tracking-tight mt-2">{{ hs_run_title }}</h2>
+          <p id="report-subtitle" class="text-xs text-slate-500 mt-0.5">{{ hs_run_subtitle }}</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+          <button type="button" onclick="repredictAllSpectra()" id="btn-repredict-all" class="btn-red">
+            <span class="material-symbols-outlined text-[16px]">autorenew</span><span id="repredict-all-text">Re-Predict All Spectra</span>
+          </button>
+          <button type="button" onclick="exportPredictionsJSON()" class="btn-outline">
+            <span class="material-symbols-outlined text-[16px]">download</span><span>Export JSON</span>
+          </button>
+          <button type="button" onclick="window.print()" class="btn-outline">
+            <span class="material-symbols-outlined text-[16px]">print</span><span>Print</span>
+          </button>
+        </div>
+      </div>
+      <div id="report-metadata-strip" class="results-meta-strip"></div>
+    </div>
+
+    {% include 'partials/results_body.html' %}
+  </div>
+
+  {# ---------------- tab 2: analyst feedback ---------------- #}
+  <div id="view-history-feedback" class="hidden hr-panel" style="padding:20px">
+    <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+      <h2 class="text-base font-bold text-slate-900">{{ hs_feedback_title }}</h2>
+      <span class="text-xs text-slate-500 font-mono-code">{{ feedback_records|length }} Total Feedback Events</span>
+    </div>
+    <div class="overflow-x-auto mt-3">
+      <table class="hr-table">
+        <thead>
+          <tr><th>Timestamp</th><th>Analyst</th><th>Predicted Target</th><th>Confirmed Specification</th><th class="c">Status</th><th>Notes / Metallurgical Rationale</th></tr>
+        </thead>
+        <tbody>
+          {% for fb in feedback_records %}
+            <tr>
+              <td class="mono">{{ fb.timestamp }}</td>
+              <td class="strong">{{ fb.analyst_name }}</td>
+              <td><div class="strong">{{ fb.predicted_family }}</div><div class="muted">{{ fb.predicted_component|default:"None" }}</div></td>
+              <td><div class="strong" style="color:#ED0007">{{ fb.confirmed_family }}</div><div class="muted">{{ fb.confirmed_component|default:"None" }}</div></td>
+              <td class="c">{% if fb.status == 'confirmed' %}<span class="wb-badge identified">Confirmed</span>{% else %}<span class="wb-badge" style="background:#DBEAFE;color:#1E40AF;border-color:#BFDBFE">Corrected</span>{% endif %}</td>
+              <td class="muted" style="max-width:380px">{{ fb.notes|default:"Verified against reference standards." }}</td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="6" class="hr-none">No analyst feedback or corrections recorded yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  {# ---------------- tab 3: audit trail ---------------- #}
+  <div id="view-history-audit" class="hidden hr-panel" style="padding:20px">
+    <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+      <h2 class="text-base font-bold text-slate-900">{{ hs_audit_title }}</h2>
+      <span class="text-xs text-slate-500 font-mono-code">{{ logs|length }} Audit Records</span>
+    </div>
+    <div class="overflow-x-auto mt-3">
+      <table class="hr-table">
+        <thead>
+          <tr><th>Timestamp</th><th>Personnel</th><th>Action Event</th><th>Category</th><th>Entity</th><th class="c">Impact</th></tr>
+        </thead>
+        <tbody>
+          {% for log in logs %}
+            <tr>
+              <td class="mono">{{ log.timestamp }}</td>
+              <td><div class="strong">{{ log.user }}</div><div class="muted">{{ log.userRole }}</div></td>
+              <td class="strong" style="max-width:420px">{{ log.action }}</td>
+              <td><span class="wb-badge unknown">{{ log.actionType }}</span></td>
+              <td class="muted">{{ log.familyCode }}</td>
+              <td class="c">
+                {% if log.impactType == 'positive' %}<span class="wb-badge identified">Positive</span>
+                {% elif log.impactType == 'negative' %}<span class="wb-badge" style="background:#FFE4E6;color:#9F1239;border-color:#FECDD3">Critical</span>
+                {% else %}<span class="wb-badge unknown">Neutral</span>{% endif %}
+              </td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="6" class="hr-none">{{ hs_audit_empty }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
