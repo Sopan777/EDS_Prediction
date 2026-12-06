@@ -147,6 +147,11 @@
             <label class="font-semibold text-slate-700 mb-1 block">Display name <span class="font-normal text-slate-400">(shipped: ${esc(((server.defaults.families || {})[fid] || {}).label)})</span></label>
             <input type="text" maxlength="80" value="${esc(f.label)}" class="fam-label w-full max-w-xl border border-slate-300 rounded px-2 py-1" data-fid="${esc(fid)}" aria-label="Display name of ${esc(fid)}">
           </div>
+          <div class="md:col-span-2 text-slate-600" data-field="families.${esc(fid)}.ratios">
+            <span class="font-semibold text-slate-700">Ratio gates:</span>
+            ${(f.ratios || []).map((r) => `<span class="inline-block font-mono mr-2">${esc(r.num)}/${esc(r.den)} [${esc(r.min)}, ${esc(r.max)}]</span>`).join('') || '<span class="text-slate-400">none</span>'}
+            <span class="text-slate-400">(edit them on the Knowledge Base page)</span>
+          </div>
           <div><div class="font-semibold text-slate-700 mb-1">Element bands (wt%, metal basis)</div>
             <table class="text-xs">${bands || '<tr><td class="text-slate-400">no bands</td></tr>'}</table></div>
           <div><div class="font-semibold text-slate-700 mb-1">Components (supported tier, in ranking order)</div>
@@ -253,6 +258,8 @@
         }
       });
       if (Object.keys(bands).length) o.element_bands = bands;
+      // Ratio gates are edited on the Knowledge Base page; keep them when this page saves.
+      if (!same(f.ratios || [], df.ratios || [])) o.ratios = f.ratios || [];
       if (!same(f.components || [], df.components || []) || !same(f.low_prior_components || [], df.low_prior_components || [])) {
         o.components = f.components || [];
         o.low_prior_components = f.low_prior_components || [];
@@ -288,6 +295,7 @@
     Object.entries(o.families || {}).forEach(([fid, f]) => {
       if ('enabled' in f) lines.push(`${fid}: ${f.enabled ? 'enabled' : 'DISABLED'}`);
       if ('label' in f) lines.push(`${fid}: name → ${f.label}`);
+      if ('ratios' in f) lines.push(`${fid} ratio gates: ${f.ratios.map((r) => `${r.num}/${r.den} [${r.min}, ${r.max}]`).join(', ') || 'none'}`);
       Object.entries(f.element_bands || {}).forEach(([el, b]) => lines.push(`${fid}.${el}: [${b.min}, ${b.max}]${'required' in b ? (b.required ? ' required' : ' optional') : ''}`));
       if (f.components) lines.push(`${fid} components: ${f.components.join(', ') || '-'}${f.low_prior_components.length ? ' | low prior: ' + f.low_prior_components.join(', ') : ''}`);
     });

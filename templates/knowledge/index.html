@@ -328,7 +328,7 @@
               <td class="py-3 px-4 text-right">{{ gate.max|floatformat:2 }}</td>
               <td class="py-3 px-4 text-slate-600 font-sans text-xs max-w-sm">{{ gate.rationale }}</td>
               <td class="py-3 px-4 text-right font-sans">
-                <a href="{% url 'gate_editor' fid=gate.family_code %}" class="px-2.5 py-1 text-xs font-semibold rounded-lg border border-slate-300 text-slate-700 bg-white hover:bg-slate-100 shadow-xs transition-colors inline-block">
+                <a href="{% url 'knowledge_page' %}?family={{ gate.family_code|urlencode }}&edit=gates" class="px-2.5 py-1 text-xs font-semibold rounded-lg border border-slate-300 text-slate-700 bg-white hover:bg-slate-100 shadow-xs transition-colors inline-block">
                   Edit Gate
                 </a>
               </td>
@@ -389,4 +389,5 @@
 
 {% block extra_scripts %}
 <script src="{% static 'js/knowledge.js' %}?v=2.2"></script>
+<script src="{% static 'js/kb_ratio_editor.js' %}?v={% now 'U' %}"></script>
 {% endblock %}

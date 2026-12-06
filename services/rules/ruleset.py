@@ -194,6 +194,28 @@ def _cri_fp_names() -> Dict[str, str]:
     return {cid: fp.get("display_name", cid) for cid, fp in (data.get("components") or data).items()}
 
 
+def cri_ratio_entry(r: Dict[str, Any]) -> Dict[str, Any]:
+    """Rule-set ratio ({num, den, min, max, note}) in the shape of materials.json."""
+    return {"ratio": f"{r['num']}/{r['den']}", "min": float(r["min"]), "max": float(r["max"]),
+            "rationale": str(r.get("note") or "")}
+
+
+def normalize_ratios(workspace: str, raw: Any) -> List[Dict[str, Any]]:
+    """Shipped ratios of a family as the common {num, den, min, max, note} list."""
+    out: List[Dict[str, Any]] = []
+    for r in raw or []:
+        if not isinstance(r, dict):
+            continue
+        if workspace == "cri":
+            num, _, den = str(r.get("ratio", "")).partition("/")
+            note = r.get("rationale", "")
+        else:
+            num, den, note = r.get("num", ""), r.get("den", ""), r.get("note", "")
+        out.append({"num": num.strip(), "den": den.strip(), "min": r.get("min", 0.0),
+                    "max": r.get("max", 999.0), "note": note or ""})
+    return out
+
+
 def build_cri_kb_data(overrides: Dict[str, Any]) -> Dict[str, Any]:
     data = copy.deepcopy(_materials())
     fams = data.get("families", {})
@@ -205,6 +227,8 @@ def build_cri_kb_data(overrides: Dict[str, Any]) -> Dict[str, Any]:
             del fams[fid]
             continue
         fam = fams[fid]
+        if "ratios" in spec:
+            fam["ratios"] = [cri_ratio_entry(r) for r in spec["ratios"]]
         for el, band in (spec.get("element_bands") or {}).items():
             cur = fam.setdefault("elements", {}).setdefault(el, {"band_wt": [0.0, 100.0], "required": False})
             lo, hi = cur.get("band_wt", [0.0, 100.0])
@@ -300,6 +324,8 @@ def _crin_families_cached(checksum: str, overrides_json: str) -> Dict[str, Any]:
             del fams[fid]
             continue
         fam = fams[fid]
+        if "ratios" in spec:
+            fam["ratios"] = [dict(r) for r in spec["ratios"]]
         for el, band in (spec.get("element_bands") or {}).items():
             cur = fam.setdefault("element_bands", {}).setdefault(el, {"min": 0.0, "max": 100.0})
             if "min" in band:
@@ -469,7 +495,8 @@ def shipped_settings(workspace: str) -> Dict[str, Any]:
                      for el, b in f.get("element_bands", {}).items()}
             comps = list(f.get("components", []))
         fams[fid] = {"label": f.get("label", fid), "grade_hint": f.get("grade_hint", ""), "enabled": True,
-                     "element_bands": bands, "components": comps, "low_prior_components": list(f.get("low_prior_components", []))}
+                     "element_bands": bands, "components": comps, "low_prior_components": list(f.get("low_prior_components", [])),
+                     "ratios": normalize_ratios(workspace, f.get("ratios"))}
     if workspace == "cri":
         from rule_engine.scoring import current_params
 
@@ -501,6 +528,8 @@ def effective_settings(workspace: str, rules: EffectiveRules) -> Dict[str, Any]:
             fam["enabled"] = bool(spec["enabled"])
         if spec.get("label"):
             fam["label"] = spec["label"]
+        if "ratios" in spec:
+            fam["ratios"] = copy.deepcopy(spec["ratios"])
         for el, band in (spec.get("element_bands") or {}).items():
             fam["element_bands"].setdefault(el, {"min": 0.0, "max": 100.0, "required": False}).update(band)
         if "components" in spec:
