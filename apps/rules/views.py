@@ -18,6 +18,7 @@ from django.http import HttpRequest, JsonResponse
 from django.shortcuts import render
 from django.urls import reverse
 from django.views import View
+from django.views.decorators.csrf import ensure_csrf_cookie
 
 from apps.rules.schema import ENGINES, RULESET_SCHEMA, known_components, validate_overrides
 from services.rules import ruleset as R
@@ -95,6 +96,7 @@ class RuleSettingsAPIView(View):
         return JsonResponse({"error": "unknown action"}, status=404)
 
 
+@ensure_csrf_cookie
 def rule_settings_page(request: HttpRequest, workspace: str = "cri"):
     """Settings page for one workspace (templates/rules/settings.html)."""
     if workspace == "crin":

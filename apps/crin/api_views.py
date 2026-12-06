@@ -7,6 +7,7 @@ All persistence operations are routed exclusively to crin_lab.db.
 """
 
 import json
+from services.rules.labels import apply_labels
 from pathlib import Path
 from django.http import JsonResponse, HttpRequest
 from django.views import View
@@ -60,6 +61,7 @@ class CRINAnalyzeAPIView(View):
                     source_type='file',
                     file_metadata=metadata,
                 )
+                result = apply_labels('crin', result)
                 result['reportSource'] = keep_report_source(result.get('analysisId'), 'crin', uploaded_file.name, file_bytes)
                 return JsonResponse(result)
 
@@ -105,6 +107,7 @@ class CRINAnalyzeAPIView(View):
                 source_type=body.get('source_type', 'manual'),
                 file_metadata=file_metadata,
             )
+            result = apply_labels('crin', result)
             return JsonResponse(result)
 
         except Exception as err:
@@ -163,6 +166,7 @@ class CRINPredictSingleSpectrumAPIView(View):
                 meta=meta,
                 location_hint=body.get('location') or meta.get('location'),
             )
+            spec_result = apply_labels('crin', spec_result)
 
             if analysis_id:
                 try:
