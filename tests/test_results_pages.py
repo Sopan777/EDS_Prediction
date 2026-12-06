@@ -36,3 +36,27 @@ def test_stylesheet_is_served_with_the_workbench_rules():
     css = open(path, encoding="utf-8").read()
     for cls in (".wb-layout", ".wb-tile", ".wb-el", ".btn-red", ".summary-table", ".el-editor-panel"):
         assert cls in css
+
+
+HISTORY = {
+    "cri": ("/history/", ["Saved Analysis History & Spectrum Predictions", "spectral_lab.db", "New Analysis", "Report / File Name",
+                          "System Traceability Audit Log", "Analyst Confirmations & Corrections"]),
+    "crin": ("/crin/history/", ["Saved Analysis History & CRIN Spectrum Predictions", "crin_lab.db", "New CRIN Analysis",
+                                "Case Reference / File", "Match %", "CRIN System Traceability Audit Log", "CRIN_MODE = true"]),
+}
+
+
+@pytest.mark.parametrize("ws", sorted(HISTORY))
+def test_history_page_uses_the_shared_pieces(ws):
+    url, own = HISTORY[ws]
+    html = Client().get(url).content.decode("utf-8")
+    for text in own + ["Saved Analysis Results", "Analyst Feedback", "Audit Trail", 'id="saved-runs-list-panel"',
+                       'id="history-search-input"', "Re-Predict All Spectra", 'id="wb-list"', 'id="wb-detail"',
+                       "Spectrum details", "All spectra", "Historic analyst reports",
+                       "js/results_workbench.js", "js/history_page.js", "css/results.css"]:
+        assert text in html, f"{ws}: missing {text!r}"
+
+
+def test_history_workspaces_do_not_leak_into_each_other():
+    cri = Client().get(HISTORY["cri"][0]).content.decode("utf-8")
+    assert "CRIN_MODE = true" not in cri and "crin_lab.db" not in cri
