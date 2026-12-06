@@ -72,6 +72,12 @@ test('download payload carries the values to write', () => {
   assert.equal(body.particles[0].fields.chemistry, '1.5 Mn Steel');
   assert.equal(body.particles[0].key, 1);
 });
+test('reorderItem moves an item to a new place', () => {
+  assert.deepEqual(RE.reorderItem(['A', 'B', 'C'], 0, 2), ['B', 'C', 'A']);
+  assert.deepEqual(RE.reorderItem(['A', 'B', 'C'], 2, 0), ['C', 'A', 'B']);
+  assert.deepEqual(RE.reorderItem(['A', 'B'], 1, 5), ['A', 'B']);
+});
+
 test('escapeHtml escapes markup', () => {
   assert.equal(RE.escapeHtml('<b>"x"</b>'), '&lt;b&gt;&quot;x&quot;&lt;/b&gt;');
 });
@@ -105,8 +111,9 @@ test('editor renders a card per particle with origin badges and a reference pane
   assert.match(html, /Particle 1/);
   assert.match(html, /Apply/);
   assert.match(html, /role=\"switch\"/);
-  assert.match(html, /In report:/);
-  assert.match(html, /Prediction:/);
+  assert.match(html, /Original report/);
+  assert.match(html, /Report output/);
+  assert.match(html, /1 change selected|\d+ changes selected/);
   assert.match(html, /fills its Particle Details table/);
   assert.match(html, /summary table at the end/);
   assert.match(page.dom.byId.get('re-changes-count').textContent, /\d+ changes? will be written/);

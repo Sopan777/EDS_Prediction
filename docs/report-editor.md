@@ -20,7 +20,7 @@ One card per particle of the report, with the fields of the analyst's "Particle 
 
 Predicted changes are **applied by default**. A field whose prediction differs from the report's text
 shows an **Apply** switch (on). Switch it off to cancel that change and keep the report's exact cell text,
-including placeholders such as `??`. **Cancel all changes** restores every field; **Apply all predictions**
+including placeholders such as `??`. **Reset changes** restores every field; **Apply all predictions**
 applies them again. Fields without a prediction (surface coating, pump source, remarks, unknown or abstained
 material) always keep the report's text. Typing in a field marks it *edited*. The panel on the right of a field shows
 the report's text and the prediction. Component and source lists can be reordered,
