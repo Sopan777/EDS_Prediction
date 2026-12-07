@@ -97,10 +97,11 @@ def settings_context(workspace, cards, tabs):
     return {
         'st_eyebrow': 'System Configuration' if workspace == 'cri' else 'Workspace Isolation \u2022 Engine Configuration',
         'st_title': 'System Settings & Reference Data' if workspace == 'cri' else 'CRIN Module Settings & Preferences',
-        'st_intro': ('Rule engine calibration parameters, standard alloy presets, and laboratory personnel access controls.'
+        'st_intro': ('Appearance, the active rule set, standard alloy presets and laboratory personnel.'
                      if workspace == 'cri' else
-                     'Prediction thresholds, rule set, database status and appearance of the CRIN workspace.'),
-        'st_rules_url': reverse('rule_settings_page' if workspace == 'cri' else 'crin:rule_settings'),
+                     'Appearance, the active rule set and the database status of the CRIN workspace.'),
+        # Prediction rules are edited in the Knowledge Base (Prediction Rules tab)
+        'st_rules_url': reverse('knowledge_page' if workspace == 'cri' else 'crin:knowledge') + '?tab=rules',
         'st_tabs': tabs,
         'st_cards': cards,
         'st_rule': rule_summary(workspace),

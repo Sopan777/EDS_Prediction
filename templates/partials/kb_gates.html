@@ -1,0 +1,67 @@
+{% comment %}Ratio Gates tab of the Knowledge Base, the same on CRI and CRIN.
+   Context: all_gates ([{family_code, family_name, name, numerator, denominator, min, max, rationale}]),
+   fixed_rules (CRIN: descriptive rules built into the engine, optional).{% endcomment %}
+<div id="kb-view-gates" class="hidden space-y-4">
+  <div class="ui-panel">
+    <div class="ui-panel-head">
+      <div>
+        <h2 class="ui-h2">Ratio gates by material family</h2>
+        <p class="ui-muted mt-0.5">Gates the rule engine uses now (shipped gates with the active rule set applied). A measured ratio outside [min, max] contradicts the family.</p>
+      </div>
+      <span class="ui-badge">{{ all_gates|length }} gate{{ all_gates|length|pluralize }}</span>
+    </div>
+    <div class="ui-table-wrap">
+      <table class="ui-table">
+        <thead>
+          <tr><th>Material family</th><th>Ratio</th><th class="r">Min</th><th class="r">Max</th><th>Rationale</th><th class="r">Action</th></tr>
+        </thead>
+        <tbody id="all-gates-tbody">
+          {% for gate in all_gates %}
+            <tr class="gate-row rule-row" data-fam="{{ gate.family_name }}" data-code="{{ gate.family_code }}" data-name="{{ gate.name }} {{ gate.family_name }}" data-target="{{ gate.family_code }}">
+              <td><span class="ui-code">{{ gate.family_code }}</span> <span class="strong">{{ gate.family_name }}</span></td>
+              <td class="ui-mono strong" style="color:#ED0007;white-space:nowrap">{{ gate.numerator }} / {{ gate.denominator }}</td>
+              <td class="num">{{ gate.min|floatformat:2 }}</td>
+              <td class="num">{{ gate.max|floatformat:2 }}</td>
+              <td class="muted" style="max-width:460px">{{ gate.rationale }}</td>
+              <td class="r"><button type="button" class="ui-btn sm" data-edit-rules="{{ gate.family_code }}" data-section="ratios">
+                <span class="material-symbols-outlined" style="font-size:14px">edit</span>Edit</button></td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="6" class="none">No ratio gates. Open a family in Prediction Rules and use "+ Add ratio gate".</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  {% if fixed_rules %}
+  <div class="ui-panel">
+    <div class="ui-panel-head">
+      <div>
+        <h2 class="ui-h2">Fixed decision rules</h2>
+        <p class="ui-muted mt-0.5">Built into the CRIN engine and shown for reference. They are not part of the editable rule set.</p>
+      </div>
+    </div>
+    <div class="ui-table-wrap">
+      <table class="ui-table">
+        <thead><tr><th>Rule</th><th>Applies to</th><th>Condition</th><th>Rationale</th><th class="c">Severity</th></tr></thead>
+        <tbody>
+          {% for r in fixed_rules %}
+            <tr class="rule-row" data-name="{{ r.name }}" data-target="{{ r.target }}">
+              <td class="strong">{{ r.name }}</td>
+              <td class="strong" style="color:#ED0007">{{ r.target }}</td>
+              <td class="ui-mono">{{ r.formula }}</td>
+              <td class="muted" style="max-width:420px">{{ r.rationale }}</td>
+              <td class="c">
+                {% if r.severity == 'Critical' %}<span class="ui-badge red">Critical</span>
+                {% elif r.severity == 'Firm' %}<span class="ui-badge green">Firm</span>
+                {% else %}<span class="ui-badge blue">Gate</span>{% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% endif %}
+</div>

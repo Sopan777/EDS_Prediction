@@ -18,7 +18,6 @@ from django.http import HttpRequest, JsonResponse
 from django.shortcuts import render
 from django.urls import reverse
 from django.views import View
-from django.views.decorators.csrf import ensure_csrf_cookie
 
 from apps.rules.schema import ENGINES, RULESET_SCHEMA, known_components, validate_overrides
 from services.rules import ruleset as R
@@ -96,21 +95,15 @@ class RuleSettingsAPIView(View):
         return JsonResponse({"error": "unknown action"}, status=404)
 
 
-@ensure_csrf_cookie
 def rule_settings_page(request: HttpRequest, workspace: str = "cri"):
-    """Settings page for one workspace (templates/rules/settings.html)."""
-    if workspace == "crin":
-        api = reverse("crin_api:api_crin_rules_settings")
-        ctx = {"current_module": "crin", "current_section": "settings", "workspace": "crin",
-               "workspace_label": "CRIN direct injector", "rules_api_url": api,
-               "back_url": reverse("crin:settings")}
-        template = "rules/settings.html"
-    else:
-        api = reverse("api_rules_settings")
-        ctx = {"current_module": "cri", "current_section": "settings", "workspace": "cri",
-               "workspace_label": "CRI", "rules_api_url": api, "back_url": reverse("settings_page")}
-        template = "rules/settings.html"
-    return render(request, template, ctx)
+    """Prediction rules are edited in the Knowledge Base now (Prediction Rules tab). Old links keep working."""
+    from django.http import HttpResponseRedirect
+    from urllib.parse import urlencode
+    url = reverse("crin:knowledge" if workspace == "crin" else "knowledge_page")
+    params = {"tab": "rules"}
+    if request.GET.get("family"):
+        params["rfam"] = request.GET["family"]
+    return HttpResponseRedirect(f"{url}?{urlencode(params)}")
 
 
 # ---------------------------------------------------------------------------
