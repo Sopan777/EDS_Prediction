@@ -1,0 +1,92 @@
+{% comment %}Prediction Rules tab of the Knowledge Base, the same on CRI and CRIN (static/js/rules_editor.js).
+   Context: workspace ("cri" | "crin"), rules_api_url, rules_label.{% endcomment %}
+<div id="kb-view-rules" class="hidden">
+  <div id="rules-settings-root" class="space-y-4" data-workspace="{{ workspace }}" data-api="{{ rules_api_url }}">
+
+    <div class="ui-panel">
+      <div class="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4">
+        <div class="max-w-3xl">
+          <div class="ui-eyebrow">Rule engine configuration</div>
+          <h2 class="ui-h2 mt-1">Prediction rules &mdash; {{ rules_label }}</h2>
+          <p class="ui-muted mt-1">
+            Choose the engine, set the thresholds, and edit each material family: on or off, display name, element bands,
+            ratio gates and components. Every save creates a new version; the shipped knowledge files are never changed,
+            and each prediction records the version it used.
+          </p>
+        </div>
+        <div class="ui-stat shrink-0" style="min-width:250px">
+          <div class="ui-stat-label">Active rule set</div>
+          <div id="active-meta" class="ui-muted mt-1">Loading&hellip;</div>
+        </div>
+      </div>
+    </div>
+
+    <div id="rules-status" class="hidden ui-note" role="status"></div>
+
+    <div class="ui-panel">
+      <div class="ui-panel-head"><h3 class="ui-h3">Engine</h3></div>
+      <div id="engine-options" class="grid gap-3 md:grid-cols-3" data-field="engine"></div>
+      <p class="text-xs text-red-600 mt-1" data-error-for="engine"></p>
+    </div>
+
+    <div class="ui-panel">
+      <div class="ui-panel-head"><h3 class="ui-h3">Weights and abstention thresholds</h3></div>
+      <div id="threshold-fields" class="grid gap-4 md:grid-cols-3"></div>
+    </div>
+
+    <div class="ui-panel">
+      <div class="ui-panel-head">
+        <div>
+          <h3 class="ui-h3">Material families</h3>
+          <p class="ui-muted-sm mt-1">Open a family to change its name, element bands, ratio gates and components.</p>
+        </div>
+        <div class="ui-search" style="width:240px"><span class="material-symbols-outlined">search</span>
+          <input id="family-filter" type="search" class="ui-input sm" placeholder="Filter families" aria-label="Filter families"></div>
+      </div>
+      <p class="text-xs text-red-600" data-error-for="families"></p>
+      <div id="family-table" class="space-y-2"></div>
+    </div>
+
+    <div class="ui-panel">
+      <div class="ui-panel-head">
+        <div>
+          <h3 class="ui-h3">Component names</h3>
+          <p class="ui-muted-sm mt-1">Change the name shown for a component. Ids, aliases and matching stay the same. Clear a box to go back to the shipped name.</p>
+        </div>
+        <div class="ui-search" style="width:240px"><span class="material-symbols-outlined">search</span>
+          <input id="component-filter" type="search" class="ui-input sm" placeholder="Filter components" aria-label="Filter components"></div>
+      </div>
+      <p class="text-xs text-red-600" data-error-for="components"></p>
+      <div id="component-table" class="grid gap-2 md:grid-cols-2 xl:grid-cols-3"></div>
+    </div>
+
+    <div class="ui-panel rx-actions" style="position:sticky;bottom:12px;z-index:5;box-shadow:0 8px 24px rgba(15,23,42,0.10)">
+      <div class="flex flex-wrap items-center gap-3">
+        <span id="rules-dirty" class="ui-badge">No unsaved changes</span>
+        <input id="ruleset-name" type="text" maxlength="128" class="ui-input sm" style="width:260px" placeholder="Version name (optional)" aria-label="Version name">
+        <span class="flex-1"></span>
+        <button type="button" id="btn-discard" class="ui-btn" disabled>Discard changes</button>
+        <button type="button" id="btn-reset" class="ui-btn">Reset to defaults</button>
+        <button type="button" id="btn-validate" class="ui-btn">Validate</button>
+        <button type="button" id="btn-save" class="ui-btn primary">
+          <span class="material-symbols-outlined">save</span><span>Save as new version</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="grid gap-4 lg:grid-cols-2">
+      <div class="ui-panel">
+        <div class="ui-panel-head"><h3 class="ui-h3">Changes from the shipped defaults</h3></div>
+        <div id="diff-view" class="text-xs ui-mono space-y-1"></div>
+      </div>
+      <div class="ui-panel">
+        <div class="ui-panel-head"><h3 class="ui-h3">Version history</h3></div>
+        <div id="version-list" class="space-y-2"></div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+  window.RULES_API_URL = "{{ rules_api_url }}";
+  window.RULES_WORKSPACE = "{{ workspace }}";
+</script>

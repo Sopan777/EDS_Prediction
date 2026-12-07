@@ -105,7 +105,7 @@ from the environment (see `.env.example`); set both, and restrict `ALLOWED_HOSTS
 | `/analyzer/` | `/crin/analyze/` | Upload a report or enter compositions, then predict |
 | `/history/` | `/crin/history/` | Past analyses |
 | `/knowledge/` | `/crin/knowledge/` | Material families, components, ratio gates |
-| `/settings/rules/` | `/crin/settings/rules/` | Prediction rule sets (versioned; changes apply in memory, the knowledge files are not edited) |
+| `/knowledge/?tab=rules` | `/crin/knowledge/?tab=rules` | Prediction rule sets in the Knowledge Base (versioned; changes apply in memory, the knowledge files are not edited). `/settings/rules/` redirects here |
 | `/reports/` | `/crin/reports/` | Reports |
 
 The REST API is described in [docs/api.md](docs/api.md).

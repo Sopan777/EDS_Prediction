@@ -4,11 +4,12 @@ services/knowledge/family_view.py
 One shape for a material family on the CRI and the CRIN Knowledge Base page, so both sites
 render the same markup (templates/partials/kb_families.html).
 
-The shipped names and ids are never changed here. The helpers only add display flags:
+The Knowledge Base shows the rules the engine uses now: the shipped knowledge with the active rule set
+applied (element bands, ratio gates, components, on/off). Ids are never changed. Display flags:
 
-* ``ruleEdited``   - the active rule set changes this family (bands, components or on/off).
+* ``ruleEdited``   - the active rule set changes this family.
 * ``ruleDisabled`` - the active rule set switches this family off.
-* ``rulesUrl``     - the prediction-rules page of the workspace, opened on this family.
+* ``ratiosEdited`` / ``bandsEdited`` / ``componentsEdited`` - which part is changed.
 """
 from __future__ import annotations
 
@@ -30,12 +31,16 @@ def normalize_gate(gate: Dict[str, Any]) -> Dict[str, Any]:
     }
 
 
-def _family_overrides(workspace: str) -> Dict[str, Any]:
+def _rules(workspace: str):
+    """(family overrides, effective family settings, component id -> shown name); empty on a fresh install."""
     try:
-        from services.rules.ruleset import get_active_ruleset
-        return get_active_ruleset(workspace).overrides.get("families") or {}
+        from services.rules import ruleset as R
+        from services.rules.labels import display_labels
+        rules = R.get_active_ruleset(workspace)
+        eff = R.effective_settings(workspace, rules)
+        return rules.overrides.get("families") or {}, eff.get("families") or {}, display_labels(workspace)[1]
     except Exception:  # no database yet (fresh install): the shipped rules apply
-        return {}
+        return {}, {}, {}
 
 
 def rules_version(workspace: str) -> int:
@@ -46,39 +51,52 @@ def rules_version(workspace: str) -> int:
         return 0
 
 
-def _effective_ratios(workspace: str) -> Dict[str, List[Dict[str, Any]]]:
-    """family id -> the ratio gates the engine really uses (shipped list with the active rule set applied)."""
-    try:
-        from services.rules import ruleset as R
-        eff = R.effective_settings(workspace, R.get_active_ruleset(workspace))
-        return {fid: f.get("ratios", []) for fid, f in eff["families"].items()}
-    except Exception:
-        return {}
-
-
 def gate_from_ratio(r: Dict[str, Any]) -> Dict[str, Any]:
     num, den = r.get("num", ""), r.get("den", "")
     return normalize_gate({"name": f"{num} / {den} Ratio Gate", "numerator": num, "denominator": den,
                            "min": r.get("min", 0.0), "max": r.get("max", 0.0), "rationale": r.get("note", "")})
 
 
-def annotate_families(families: Iterable[Dict[str, Any]], workspace: str, rules_url: str) -> List[Dict[str, Any]]:
-    """Return the families with the common fields filled in (existing values are kept)."""
-    ov = _family_overrides(workspace)
-    ratios = _effective_ratios(workspace)
+def _band_row(el: str, band: Dict[str, Any], old: Dict[str, Any], discriminators) -> Dict[str, Any]:
+    lo, hi = float(band.get("min", 0.0) or 0.0), float(band.get("max", 0.0) or 0.0)
+    keep_mean = old and float(old.get("min_wt_pct", -1)) == lo and float(old.get("max_wt_pct", -1)) == hi
+    mean = float(old.get("mean_wt_pct")) if keep_mean and old.get("mean_wt_pct") is not None else round((lo + hi) / 2.0, 2)
+    role = "Required" if band.get("required") else ((old or {}).get("role") if (old or {}).get("role") not in (None, "Required") else "Allowed")
+    return {**(old or {}), "element": el, "role": role, "required": bool(band.get("required")),
+            "isDiscriminator": el in discriminators, "min_wt_pct": lo, "max_wt_pct": hi, "mean_wt_pct": mean,
+            "rangeMin": lo, "rangeMax": hi, "barWidthPct": min(100, max(5, int(mean)))}
+
+
+def annotate_families(families: Iterable[Dict[str, Any]], workspace: str, rules_url: str = "") -> List[Dict[str, Any]]:
+    """Return the families with the rule-set view applied (bands, gates, components, flags)."""
+    ov, eff, names = _rules(workspace)
     out: List[Dict[str, Any]] = []
     for fam in families:
-        spec = ov.get(fam.get("code")) or {}
+        code = fam.get("code")
+        spec = ov.get(code) or {}
+        e = eff.get(code) or {}
         fam = dict(fam)
-        # The gates shown are the ones the engine uses (shipped list with the active rule set applied).
-        if fam.get("code") in ratios:
-            fam["ratioGates"] = [gate_from_ratio(r) for r in ratios[fam["code"]]]
+        discriminators = set(fam.get("discriminators") or [])
+        # ratio gates the engine uses
+        if "ratios" in e:
+            fam["ratioGates"] = [gate_from_ratio(r) for r in e["ratios"]]
         else:
             fam["ratioGates"] = [normalize_gate(g) for g in (fam.get("ratioGates") or [])]
+        # element bands the engine uses
+        if "element_bands" in spec and e.get("element_bands"):
+            old = {b.get("element"): b for b in (fam.get("elementBands") or [])}
+            fam["elementBands"] = [_band_row(el, b, old.get(el) or {}, discriminators) for el, b in e["element_bands"].items()]
+        # components in ranking order, supported first, with the shown names
+        if "components" in spec or "low_prior_components" in spec:
+            ids = list(e.get("components") or []) + list(e.get("low_prior_components") or [])
+            if ids:
+                fam["components"] = [names.get(c, c) for c in ids]
+                fam["component_ids"] = ids
         fam["ratiosEdited"] = "ratios" in spec
+        fam["bandsEdited"] = "element_bands" in spec
+        fam["componentsEdited"] = "components" in spec or "low_prior_components" in spec
         fam.setdefault("foreign_elements", [])
         fam["ruleEdited"] = bool(spec)
         fam["ruleDisabled"] = spec.get("enabled") is False
-        fam["rulesUrl"] = f"{rules_url}?family={fam.get('code')}"
         out.append(fam)
     return out

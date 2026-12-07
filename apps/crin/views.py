@@ -521,6 +521,8 @@ def crin_knowledge_view(request: HttpRequest) -> HttpResponse:
     ]
 
     dataset_elements = get_dataset_supported_elements()
+    all_gates = [{'family_code': f['code'], 'family_name': f['name'], **g}
+                 for f in families_list for g in f.get('ratioGates', [])]
     context = {
         'current_module': 'crin',
         'current_section': 'knowledge',
@@ -537,7 +539,8 @@ def crin_knowledge_view(request: HttpRequest) -> HttpResponse:
             {'id': 'stations', 'label': 'NaP Stations KB', 'count': len(stations)},
             {'id': 'spectra', 'label': 'Reference Spectra', 'count': 858},
             {'id': 'aliases', 'label': 'Component Aliases', 'count': len(aliases_list)},
-            {'id': 'gates', 'label': 'Stoichiometric Gates', 'count': len(crin_rules)},
+            {'id': 'gates', 'label': 'Ratio Gates', 'count': len(all_gates)},
+            {'id': 'rules', 'label': 'Prediction Rules', 'count': None},
         ],
         'kb_search_placeholder': ('Search across material families (Bearing Steel, 16MnCr5, HSS), injector components '
                                   '(Magnet Sleeve, Armature Plate, INP), NaP stations (Station 111, Station 10), and elemental bands...'),
@@ -554,8 +557,7 @@ def crin_knowledge_view(request: HttpRequest) -> HttpResponse:
         'aliases': aliases_list,
         'aliases_json': json.dumps(aliases_list),
         'crin_rules': crin_rules,
-        'all_gates': [{'family_code': f['code'], 'family_name': f['name'], **g}
-                      for f in families_list for g in f.get('ratioGates', [])],
+        'all_gates': all_gates,
         'dataset_elements': dataset_elements,
         'total_reference_spectra': 858,
     }
@@ -591,9 +593,9 @@ def crin_settings_view(request: HttpRequest) -> HttpResponse:
         "current_module": "crin",
         "current_section": "settings",
         **SV.settings_context("crin", [
-            {"label": "Active Rule Set", "value": f"Version {rs['version']}", "sub": f"{rs['name']} | {rs['engine']}"},
-            {"label": "Injector Components", "value": f"{n_comp} Components", "sub": "858 reference spectra", "accent": True},
-            {"label": "Material Families", "value": f"{n_fam} Families", "sub": f"{n_st} NaP stations"},
+            {"label": "Active rule set", "value": f"Version {rs['version']}", "sub": f"{rs['name']} \u00b7 {rs['engine']}"},
+            {"label": "Injector components", "value": f"{n_comp} components", "sub": "858 reference spectra", "accent": True},
+            {"label": "Material families", "value": f"{n_fam} families", "sub": f"{n_st} NaP stations"},
             {"label": "Database", "value": "crin_lab.db", "sub": "Independent SQLite database, active"},
         ], [{"id": "system", "label": "System & Engine"}]),
     }

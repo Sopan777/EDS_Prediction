@@ -146,6 +146,7 @@ def knowledge_view(request: HttpRequest) -> HttpResponse:
             {'id': 'components', 'label': 'Components', 'count': len(components_list)},
             {'id': 'spectra', 'label': 'Reference Spectra', 'count': len(reference_spectra)},
             {'id': 'gates', 'label': 'Ratio Gates', 'count': len(all_gates)},
+            {'id': 'rules', 'label': 'Prediction Rules', 'count': None},
         ],
         'kb_search_placeholder': ('Search across direct material families, indirect cleaning-area sources (SS 304, IC Stud Tray, '
                                   'Durr Basket), components, element rules, and reference spectra...'),
