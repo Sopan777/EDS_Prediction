@@ -11,6 +11,10 @@ one, and ``changed`` says whether that differs from the report's own text. A fie
 prediction (surface coating, pump source, remarks, or a material the model is not sure about)
 keeps the report's text. The editor lets the user cancel any change, which restores
 ``original``. The editor's values replace every cell on download (services/eds/report_writer.py).
+
+The two list fields (injector source, external source) also carry ``candidates``: every predicted
+name the Results page lists (up to CANDIDATE_LIMIT, best first, with its score). The SELECTED best
+ones are the prediction; the user can tick any other candidate to add it.
 """
 from __future__ import annotations
 
@@ -34,20 +38,61 @@ def _split(text: str) -> List[str]:
     return [p.strip(" .") for p in re.split(r"[,;\n]|\s\d\.\s", text or "") if p.strip(" .")]
 
 
-def _names(cands, limit=3) -> List[str]:
-    out = []
+CANDIDATE_LIMIT = 6  # list fields offer up to this many predicted names to pick from
+SELECTED = 3         # the most compatible ones that start selected (written to the report)
+
+
+def _component_candidates(cands, limit=CANDIDATE_LIMIT) -> List[Dict[str, Any]]:
+    """[{name, pct, kind}] of the predicted injector components, best first.
+
+    ``pct`` is the number the Results page shows for the candidate: its match score
+    (``compatibilityPct``, ``confidence`` or ``compatibility`` x 100, kind "match"), else its share
+    of the historic analyst reports (kind "share", as the Particle panel shows it), else None.
+    Candidates without any support (share and compatibility 0) are left out.
+    """
+    num = lambda v: isinstance(v, (int, float)) and not isinstance(v, bool)  # noqa: E731
+    out, seen = [], set()
     for c in cands or []:
         if not isinstance(c, dict):
             continue
         n = c.get("name") or c.get("display_name")
-        if not n or n in out:
+        if not n or n in seen:
             continue
         if c.get("share") == 0.0 and c.get("compatibility", 0) in (0, 0.0, None):
             continue
-        out.append(n)
+        pct, kind = None, None
+        if num(c.get("compatibilityPct")):
+            pct, kind = c["compatibilityPct"], "match"
+        elif num(c.get("confidence")):
+            pct, kind = c["confidence"], "match"
+        elif num(c.get("compatibility")):
+            pct, kind = 100 * c["compatibility"], "match"
+        elif num(c.get("share")):
+            pct, kind = 100 * c["share"], "share"
+        seen.add(n)
+        out.append({"name": n, "pct": None if pct is None else round(pct), "kind": kind})
         if len(out) >= limit:
             break
     return out
+
+
+def _external_candidates(sources, limit=CANDIDATE_LIMIT) -> List[Dict[str, Any]]:
+    """[{name, pct}] of the probable external sources, as on the Results page: sources whose share
+    rounds to 0% are left out (``pct`` is None when the source has no share)."""
+    out, seen = [], set()
+    for s in sources or []:
+        if not isinstance(s, dict) or not s.get("name") or s["name"] in seen:
+            continue
+        share = s.get("share")
+        pct = round(100 * share) if isinstance(share, (int, float)) else None
+        if pct is not None and pct < 1:
+            continue
+        seen.add(s["name"])
+        out.append({"name": s["name"], "pct": pct, "kind": None if pct is None else "share"})
+        if len(out) >= limit:
+            break
+    return out
+
 
 
 def _chemistry(block: Dict[str, Any]) -> str:
@@ -59,17 +104,21 @@ def _chemistry(block: Dict[str, Any]) -> str:
 
 
 def _predicted(block: Dict[str, Any], payload: Dict[str, Any]) -> Dict[str, Any]:
-    ext = [s.get("name") for s in ((block.get("externalSourcePrediction") or {}).get("sources") or [])[:3] if s.get("name")]
+    """Predicted value of every field. List fields hold the SELECTED best names; all candidates
+    (up to CANDIDATE_LIMIT, with their score) are under the ``_candidates`` key."""
+    ext = _external_candidates((block.get("externalSourcePrediction") or {}).get("sources"))
     ind = ((payload.get("indirectSourcePrediction") or {}).get("topIndirectSource") or {}).get("partName") or ""
     external_material = bool(block.get("isExternal"))
+    comps = [] if external_material else _component_candidates(block.get("candidateComponents"))
     return {
         "chemistry": _chemistry(block),
         "surface_coating": "",
-        "injector_source": ["Nil"] if external_material else _names(block.get("candidateComponents")),
+        "injector_source": ["Nil"] if external_material else [c["name"] for c in comps[:SELECTED]],
         "indirect_source": ind,
         "pump_source": "",
-        "external_source": ext,
+        "external_source": [s["name"] for s in ext[:SELECTED]],
         "remarks": "",
+        "_candidates": {"injector_source": comps, "external_source": ext},
     }
 
 
@@ -145,6 +194,7 @@ def _norm(value) -> str:
 
 def _entry(key, label, decision, predicted, report, in_table) -> Dict[str, Any]:
     fields = {}
+    candidates = predicted.get("_candidates") or {}
     for f in FIELD_KEYS:
         rep = (report.get(f) or "").strip()
         pred = predicted.get(f, [] if f in LIST_FIELDS else "")
@@ -157,6 +207,8 @@ def _entry(key, label, decision, predicted, report, in_table) -> Dict[str, Any]:
         origin = "prediction" if changed else ("report" if _norm(original) else "empty")
         fields[f] = {"value": value, "predicted": pred, "report": rep, "original": original,
                      "changed": changed, "origin": origin}
+        if f in LIST_FIELDS:
+            fields[f]["candidates"] = list(candidates.get(f) or [])
     return {"key": key if in_table else None, "label": label, "decision": decision, "inReportTable": bool(in_table),
             "fields": fields}
 
