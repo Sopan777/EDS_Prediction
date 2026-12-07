@@ -156,3 +156,33 @@ test('list marks the selected spectrum and can collapse a particle', () => {
   assert.match(collapsed, /data-idx="2"/);
   assert.match(W.buildListHtml([], 0, {}, 'xyz'), /No spectrum matches "xyz"/);
 });
+
+const EXT = { basis: 'historic analyst reports for this material', noExternalShare: 0.114, sources: [
+  { name: 'High Pressure Connector', share: 0.927 }, { name: 'Inlet Connector', share: 0.056 },
+  { name: 'Jigs, Fixtures, Tables & Tools', share: 0.015 }, { name: 'High Pressure Pipe (HPP)', share: 0.002 },
+  { name: 'Cotton, Tissue, Filter Paper & Threads', share: 0.001 },
+] };
+for (const crin of [false, true]) {
+  test(`external source panel hides 0% entries, explains the shares and keeps the rule-out sentence (crin=${crin})`, () => {
+    const html = W.buildDetailHtml(SPECTRA[0], 0, { particles: [{ spectrumIndices: [1, 2, 3], externalSourcePrediction: EXT }] }, { ...ctx, crin });
+    assert.match(html, /High Pressure Connector <small>93%<\/small>/);
+    assert.match(html, /Inlet Connector <small>6%<\/small>/);
+    assert.match(html, /Tables &amp; Tools <small>2%<\/small>/);
+    assert.doesNotMatch(html, /High Pressure Pipe/);
+    assert.doesNotMatch(html, /Cotton/);
+    assert.doesNotMatch(html, /<small>0%<\/small>/);
+    assert.match(html, /Percentages are shares among the external sources listed\./);
+    assert.match(html, /Analysts ruled out an external source in 11% of comparable historic particles\./);
+    assert.match(html, /<span class="wb-ext-basis">\(historic analyst reports for this material\)<\/span>/);
+    assert.doesNotMatch(html, /wb-ext-basis"[^>]*style=/);
+  });
+  test(`external source panel keeps entries without a share and drops an all-0% panel (crin=${crin})`, () => {
+    const c = { ...ctx, crin };
+    const noShare = W.buildDetailHtml(SPECTRA[0], 0, { particles: [{ spectrumIndices: [1, 2, 3], externalSourcePrediction: { sources: [{ name: 'Tanks' }] } }] }, c);
+    assert.match(noShare, /Probable external source/);
+    assert.match(noShare, /<span class="wb-chip">Tanks<\/span>/);
+    assert.doesNotMatch(noShare, /Percentages are shares/);
+    const allZero = W.buildDetailHtml(SPECTRA[0], 0, { particles: [{ spectrumIndices: [1, 2, 3], externalSourcePrediction: { noExternalShare: 0.3, sources: [{ name: 'A', share: 0.004 }, { name: 'B', share: 0.001 }] } }] }, c);
+    assert.doesNotMatch(allZero, /Probable external source/);
+  });
+}

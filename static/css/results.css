@@ -554,12 +554,15 @@ html.dark .btn-outline:hover {
 .wb-ext-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .wb-chip { display: inline-flex; align-items: center; gap: 6px; border: 1px solid #E2E8F0; background: #F8FAFC; border-radius: 9999px; padding: 3px 10px; font-size: 12px; font-weight: 700; color: #0F172A; }
 .wb-chip small { color: #64748B; font-weight: 600; }
+.wb-ext-basis { font-weight: 500; text-transform: none; letter-spacing: 0; color: #64748B; }
 
 .wb-all-card { background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 12px; overflow: hidden; }
 .wb-panes > [hidden] { display: none !important; }
 
 html.dark .wb-list-card, html.dark .wb-panel, html.dark .wb-tile, html.dark .wb-item, html.dark .wb-all-card { background: #131A2A !important; border-color: #273752 !important; }
 html.dark .wb-el { background: #182236 !important; border-color: #273752 !important; }
+html.dark .wb-chip { background: #182236 !important; border-color: #273752 !important; color: #F8FAFC !important; }
+html.dark .wb-chip small, html.dark .wb-ext-basis { color: #94A3B8 !important; }
 html.dark .wb-item[aria-current="true"] { background: #14233F !important; border-color: #3B82F6 !important; }
 html.dark .wb-head h2, html.dark .wb-tile .wb-tile-name, html.dark .wb-el .wb-el-val, html.dark .wb-el .wb-el-top,
 html.dark .wb-item .wb-item-title, html.dark .wb-group-head, html.dark .wb-panel h3, html.dark .wb-table .num { color: #F8FAFC !important; }
