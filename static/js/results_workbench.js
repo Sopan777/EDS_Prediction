@@ -285,12 +285,16 @@
 
   function externalPanel(x) {
     if (!x) return '';
-    const chips = arr(x.sources).slice(0, 8).map((s) => `<span class="wb-chip">${esc(s.name)}${typeof s.share === 'number' ? ` <small>${esc(Math.round(s.share * 100))}%</small>` : ''}</span>`).join('');
+    const list = arr(x.sources).filter((s) => typeof s.share !== 'number' || Math.round(s.share * 100) >= 1).slice(0, 8);
+    if (!list.length) return '';
+    const chips = list.map((s) => `<span class="wb-chip">${esc(s.name)}${typeof s.share === 'number' ? ` <small>${esc(Math.round(s.share * 100))}%</small>` : ''}</span>`).join('');
+    const basis = list.some((s) => typeof s.share === 'number')
+      ? '<div class="wb-muted-sm mt-2">Percentages are shares among the external sources listed.</div>' : '';
     const none = typeof x.noExternalShare === 'number'
       ? `<div class="wb-muted-sm mt-2">Analysts ruled out an external source in ${esc(Math.round(x.noExternalShare * 100))}% of comparable historic particles.</div>` : '';
     return `<div class="wb-panel">
-      <h3>Probable external source ${x.basis ? `<span style="font-weight:500;text-transform:none;letter-spacing:0;color:#64748B">(${esc(x.basis)})</span>` : ''}</h3>
-      <div class="wb-ext-list">${chips}</div>${none}</div>`;
+      <h3>Probable external source ${x.basis ? `<span class="wb-ext-basis">(${esc(x.basis)})</span>` : ''}</h3>
+      <div class="wb-ext-list">${chips}</div>${basis}${none}</div>`;
   }
 
   /**
