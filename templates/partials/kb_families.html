@@ -84,17 +84,10 @@
         </div>
 
         <div class="flex flex-wrap sm:flex-col items-end gap-2 shrink-0">
-          <a href="{{ active_family.rulesUrl }}" class="px-3.5 py-2 text-xs font-bold rounded-lg bg-[#ED0007] text-white hover:bg-[#c90006] flex items-center gap-1.5 transition-colors shadow-xs">
-            <span class="material-symbols-outlined text-[16px]">tune</span><span>Edit rules for this family</span>
-          </a>
-          {% if workspace == 'cri' %}
-          <button type="button" onclick="openCustomizeFamilyModal(false)" class="px-3.5 py-1.5 text-xs font-semibold rounded-lg border border-slate-300 text-slate-700 bg-white hover:bg-slate-50 flex items-center gap-1.5 transition-colors shadow-xs">
-            <span class="material-symbols-outlined text-[15px]">edit</span><span>Customize Family &amp; Bands</span>
+          <button type="button" class="ui-btn primary" data-edit-rules="{{ active_family.code }}">
+            <span class="material-symbols-outlined">tune</span><span>Edit rules for this family</span>
           </button>
-          {% endif %}
-          <button type="button" id="btn-edit-profile" data-open-gate-editor class="px-3.5 py-1.5 text-xs font-semibold rounded-lg border border-slate-300 text-slate-700 bg-white hover:bg-slate-50 flex items-center gap-1.5 transition-colors shadow-xs">
-            <span class="material-symbols-outlined text-[15px]">calculate</span><span>Edit Ratio Gates</span>
-          </button>
+          <p class="ui-muted-sm text-right" style="max-width:220px">Name, bands, ratio gates and components are edited in Prediction Rules.</p>
         </div>
       </div>
     </div>
@@ -104,11 +97,11 @@
       <div class="flex items-center justify-between pb-3 border-b border-slate-100">
         <div class="flex items-center gap-2">
           <span class="material-symbols-outlined text-[20px] text-slate-700">tune</span>
-          <h3 class="text-sm font-bold text-slate-900 uppercase tracking-wider">Elemental Concentration Bands (Metal-Basis wt%)</h3>
+          <h3 class="text-sm font-bold text-slate-900 uppercase tracking-wider">Elemental Concentration Bands (Metal-Basis wt%)</h3>{% if active_family.bandsEdited %}<span class="ui-badge blue" title="Changed in the active rule set">Edited</span>{% endif %}
         </div>
-        <a href="{{ active_family.rulesUrl }}" class="text-xs font-semibold text-[#ED0007] hover:underline flex items-center gap-1">
-          <span class="material-symbols-outlined text-[15px]">edit</span><span>Edit Element Bands</span>
-        </a>
+        <button type="button" class="ui-btn link" data-edit-rules="{{ active_family.code }}" data-section="bands">
+          <span class="material-symbols-outlined" style="font-size:15px">edit</span><span>Edit Element Bands</span>
+        </button>
       </div>
       <div class="overflow-x-auto">
         <table class="w-full text-left border-collapse text-xs">
@@ -149,12 +142,12 @@
       <div class="flex items-center justify-between pb-3 border-b border-slate-100">
         <div class="flex items-center gap-2">
           <span class="material-symbols-outlined text-[20px] text-slate-700">precision_manufacturing</span>
-          <h3 class="text-sm font-bold text-slate-900 uppercase tracking-wider">Associated Components in Reference Library</h3>
+          <h3 class="text-sm font-bold text-slate-900 uppercase tracking-wider">Associated Components in Reference Library</h3>{% if active_family.componentsEdited %}<span class="ui-badge blue" title="Changed in the active rule set">Edited</span>{% endif %}
           <span id="family-components-count" class="px-2 py-0.5 rounded-full text-xs font-mono-code font-bold bg-slate-100 text-slate-700">{{ active_family.components|length }} parts</span>
         </div>
-        <a href="{{ active_family.rulesUrl }}" class="text-xs font-semibold text-[#ED0007] hover:underline flex items-center gap-1">
-          <span class="material-symbols-outlined text-[15px]">edit</span><span>Add / Edit Components</span>
-        </a>
+        <button type="button" class="ui-btn link" data-edit-rules="{{ active_family.code }}" data-section="components">
+          <span class="material-symbols-outlined" style="font-size:15px">edit</span><span>Add / Edit Components</span>
+        </button>
       </div>
       <div id="family-components-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5 text-xs">
         {% for comp in active_family.components %}
@@ -175,14 +168,12 @@
         <div class="flex items-center gap-2">
           <span class="material-symbols-outlined text-[20px] text-slate-700">calculate</span>
           <h3 class="text-sm font-bold text-slate-900 uppercase tracking-wider">Stoichiometric Gates for This Family</h3>
-          {% if active_family.ratiosEdited %}<span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-blue-100 text-blue-800" title="Changed in the active rule set">Edited</span>{% endif %}
+          {% if active_family.ratiosEdited %}<span class="ui-badge blue" title="Changed in the active rule set">Edited</span>{% endif %}
         </div>
-        <button type="button" id="btn-edit-gates" data-open-gate-editor data-fid="{{ active_family.code }}" data-api="{{ rules_api_url }}" data-return="{{ family_url }}{{ active_family.code|urlencode }}"
-                class="text-xs font-semibold text-[#ED0007] hover:underline flex items-center gap-1">
-          <span class="material-symbols-outlined text-[15px]">tune</span><span>Edit Ratio Gates</span>
+        <button type="button" class="ui-btn link" data-edit-rules="{{ active_family.code }}" data-section="ratios">
+          <span class="material-symbols-outlined" style="font-size:15px">tune</span><span>Edit Ratio Gates</span>
         </button>
       </div>
-      <div id="gate-editor" class="hidden"></div>
       <div id="family-ratio-gates-list" class="space-y-3">
         {% for gate in active_family.ratioGates %}
           <div class="p-4 bg-slate-50 border border-slate-200 rounded-lg flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">

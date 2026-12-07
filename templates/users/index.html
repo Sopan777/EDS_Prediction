@@ -4,120 +4,59 @@
 {% block title %}Settings & Reference Data — DHATU BODH EDAX{% endblock %}
 
 {% block content %}
-<div id="settings-screen-container" class="space-y-6 pb-12">
+<div id="settings-screen-container" class="space-y-4 pb-12">
   {% include 'partials/settings_header.html' %}
   {% include 'partials/settings_system.html' %}
-  <!-- =========================================================================
-       TAB 2: STANDARD ALLOY PRESETS
-       ========================================================================= -->
-  <div id="settings-view-presets" class="hidden bg-white border border-slate-200 rounded-xl p-6 shadow-xs space-y-4">
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-100">
+  <div id="settings-view-presets" class="hidden ui-panel">
+    <div class="ui-panel-head">
       <div>
-        <h2 class="text-lg font-bold text-slate-900">Standard Metallurgical Alloy Presets</h2>
-        <p class="text-xs text-slate-500 mt-0.5">
-          Pre-calibrated elemental wt% formulations available in the Analyzer screen.
-        </p>
+        <h2 class="ui-h2">Standard metallurgical alloy presets</h2>
+        <p class="ui-muted mt-0.5">Elemental wt% formulations available on the Analyzer page.</p>
       </div>
-
-      <button type="button" onclick="openAddPresetModal()" class="px-3.5 py-1.5 text-xs font-bold rounded-lg bg-[#ED0007] text-white hover:bg-[#c90006] shadow-xs flex items-center gap-1.5 transition-colors">
-        <span class="material-symbols-outlined text-[16px]">add</span>
-        <span>New Alloy Preset</span>
-      </button>
+      <button type="button" onclick="openAddPresetModal()" class="ui-btn primary"><span class="material-symbols-outlined">add</span><span>New alloy preset</span></button>
     </div>
-
-    <div class="overflow-x-auto">
-      <table class="w-full text-left border-collapse text-xs">
-        <thead>
-          <tr class="border-b border-slate-200 bg-slate-50 text-slate-600 font-bold uppercase tracking-wider">
-            <th class="py-2.5 px-4">Preset Name</th>
-            <th class="py-2.5 px-4">Category</th>
-            <th class="py-2.5 px-4">Nominal Composition (wt%)</th>
-            <th class="py-2.5 px-4">Author</th>
-            <th class="py-2.5 px-4 text-right">Created</th>
-          </tr>
-        </thead>
-        <tbody class="divide-y divide-slate-100">
+    <div class="ui-table-wrap" style="max-height:560px">
+      <table class="ui-table">
+        <thead><tr><th>Preset</th><th>Category</th><th>Nominal composition (wt%)</th><th>Author</th><th class="r">Created</th></tr></thead>
+        <tbody>
           {% for p in presets %}
-            <tr class="hover:bg-slate-50 transition-colors font-mono-code">
-              <td class="py-3 px-4 font-sans font-bold text-slate-900">{{ p.name }}</td>
-              <td class="py-3 px-4 font-sans">
-                <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-slate-100 text-slate-700">
-                  {{ p.category }}
-                </span>
-              </td>
-              <td class="py-3 px-4 text-slate-700 max-w-md">
-                {% for el, val in p.composition.items %}
-                  <span class="mr-2">{{ el }}: <strong>{{ val }}%</strong></span>
-                {% endfor %}
-              </td>
-              <td class="py-3 px-4 font-sans text-slate-600">{{ p.created_by }}</td>
-              <td class="py-3 px-4 text-right text-slate-500">{{ p.created_at }}</td>
+            <tr>
+              <td class="strong">{{ p.name }}</td>
+              <td><span class="ui-badge">{{ p.category }}</span></td>
+              <td class="ui-mono" style="font-size:11.5px">{% for el, val in p.composition.items %}<span class="mr-2 whitespace-nowrap">{{ el }} <strong>{{ val }}</strong></span>{% endfor %}</td>
+              <td class="muted">{{ p.created_by }}</td>
+              <td class="r ui-mono muted">{{ p.created_at }}</td>
             </tr>
           {% empty %}
-            <tr>
-              <td colspan="5" class="py-6 text-center text-slate-500 font-sans">No alloy presets configured.</td>
-            </tr>
+            <tr><td colspan="5" class="none">No alloy presets configured.</td></tr>
           {% endfor %}
         </tbody>
       </table>
     </div>
   </div>
 
-  <!-- =========================================================================
-       TAB 3: PERSONNEL & ROLE MANAGEMENT
-       ========================================================================= -->
-  <div id="settings-view-personnel" class="hidden bg-white border border-slate-200 rounded-xl p-6 shadow-xs space-y-4">
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-100">
+  <div id="settings-view-personnel" class="hidden ui-panel">
+    <div class="ui-panel-head">
       <div>
-        <h2 class="text-lg font-bold text-slate-900">Laboratory Personnel & Permissions</h2>
-        <p class="text-xs text-slate-500 mt-0.5">
-          Authorized analysts and spectrometer operators for the EDS microanalysis system.
-        </p>
+        <h2 class="ui-h2">Laboratory personnel and permissions</h2>
+        <p class="ui-muted mt-0.5">Analysts and spectrometer operators of the EDS microanalysis system.</p>
       </div>
-
-      <button type="button" onclick="openAddPersonnelModal()" class="px-3.5 py-1.5 text-xs font-bold rounded-lg bg-slate-900 text-white hover:bg-slate-800 shadow-xs flex items-center gap-1.5 transition-colors">
-        <span class="material-symbols-outlined text-[16px]">person_add</span>
-        <span>Add Personnel</span>
-      </button>
+      <button type="button" onclick="openAddPersonnelModal()" class="ui-btn dark"><span class="material-symbols-outlined">person_add</span><span>Add personnel</span></button>
     </div>
-
-    <div class="overflow-x-auto">
-      <table class="w-full text-left border-collapse text-xs">
-        <thead>
-          <tr class="border-b border-slate-200 bg-slate-50 text-slate-600 font-bold uppercase tracking-wider">
-            <th class="py-2.5 px-4">Member</th>
-            <th class="py-2.5 px-4">Role</th>
-            <th class="py-2.5 px-4">Department</th>
-            <th class="py-2.5 px-4">Authorization</th>
-            <th class="py-2.5 px-4 text-center">Status</th>
-          </tr>
-        </thead>
-        <tbody class="divide-y divide-slate-100">
+    <div class="ui-table-wrap" style="max-height:560px">
+      <table class="ui-table">
+        <thead><tr><th>Member</th><th>Role</th><th>Department</th><th>Authorization</th><th class="c">Status</th></tr></thead>
+        <tbody>
           {% for u in users %}
-            <tr class="hover:bg-slate-50 transition-colors">
-              <td class="py-3 px-4">
-                <div class="font-bold text-slate-900">{{ u.name }}</div>
-                <div class="text-[11px] text-slate-500 font-mono-code">{{ u.email }}</div>
-              </td>
-              <td class="py-3 px-4 font-medium text-slate-800">{{ u.role }}</td>
-              <td class="py-3 px-4 text-slate-600">{{ u.department }}</td>
-              <td class="py-3 px-4">
-                <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-slate-100 text-slate-700">
-                  {{ u.permissions }}
-                </span>
-              </td>
-              <td class="py-3 px-4 text-center">
-                {% if u.isActive %}
-                  <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-emerald-100 text-emerald-800">Active</span>
-                {% else %}
-                  <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-slate-100 text-slate-600">Inactive</span>
-                {% endif %}
-              </td>
+            <tr>
+              <td><div class="strong">{{ u.name }}</div><div class="muted ui-mono">{{ u.email }}</div></td>
+              <td>{{ u.role }}</td>
+              <td class="muted" style="font-size:12px">{{ u.department }}</td>
+              <td><span class="ui-badge">{{ u.permissions }}</span></td>
+              <td class="c">{% if u.isActive %}<span class="ui-badge green">Active</span>{% else %}<span class="ui-badge">Inactive</span>{% endif %}</td>
             </tr>
           {% empty %}
-            <tr>
-              <td colspan="5" class="py-6 text-center text-slate-500 font-sans">No personnel accounts registered.</td>
-            </tr>
+            <tr><td colspan="5" class="none">No personnel accounts registered.</td></tr>
           {% endfor %}
         </tbody>
       </table>
@@ -127,16 +66,12 @@
 
 <script>
   function switchSettingsTab(tab) {
-    document.getElementById('settings-view-system').classList.toggle('hidden', tab !== 'system');
-    document.getElementById('settings-view-presets').classList.toggle('hidden', tab !== 'presets');
-    document.getElementById('settings-view-personnel').classList.toggle('hidden', tab !== 'personnel');
-
-    const activeClass = 'px-4 py-1.5 rounded-md bg-white text-slate-900 shadow-sm transition-all font-bold';
-    const inactiveClass = 'px-4 py-1.5 rounded-md text-slate-600 hover:text-slate-900 transition-all font-semibold';
-
-    document.getElementById('tab-btn-system').className = tab === 'system' ? activeClass : inactiveClass;
-    document.getElementById('tab-btn-presets').className = tab === 'presets' ? activeClass : inactiveClass;
-    document.getElementById('tab-btn-personnel').className = tab === 'personnel' ? activeClass : inactiveClass;
+    document.querySelectorAll('[data-settings-tab]').forEach((btn) => {
+      const t = btn.dataset.settingsTab;
+      const view = document.getElementById(`settings-view-${t}`);
+      if (view) view.classList.toggle('hidden', t !== tab);
+      btn.setAttribute('aria-selected', String(t === tab));
+    });
   }
 
   function openAddPresetModal() {

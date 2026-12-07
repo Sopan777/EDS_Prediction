@@ -9,7 +9,6 @@
   {% include 'partials/kb_header.html' %}
 
   {% url 'knowledge_page' as kb_page %}
-  {% url 'rule_settings_page' as kb_rules %}
   {% include 'partials/kb_families.html' with workspace='cri' family_url=kb_page|add:'?family=' %}
 
   <!-- =========================================================================
@@ -286,63 +285,9 @@
     </div>
   </div>
 
-  <!-- =========================================================================
-       TAB 5: ELEMENT RULES & RATIO GATES
-       ========================================================================= -->
-  <div id="kb-view-gates" class="hidden bg-white border border-slate-200 rounded-xl p-6 shadow-xs space-y-4">
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-100">
-      <div>
-        <h2 class="text-lg font-bold text-slate-900">Stoichiometric Ratio Gates &amp; Validation Logic</h2>
-        <p class="text-xs text-slate-500 mt-0.5">
-          Deterministic phase stability and metallurgical element ratio gates across all alloy specifications.
-        </p>
-      </div>
-      <div class="text-xs font-mono-code text-slate-600 bg-slate-50 px-3 py-1.5 rounded-lg border border-slate-200">
-        Total Gates: <strong>{{ all_gates|length }}</strong>
-      </div>
-    </div>
+  {% include 'partials/kb_gates.html' %}
 
-    <div class="overflow-x-auto">
-      <table class="w-full text-left border-collapse text-xs">
-        <thead>
-          <tr class="border-b border-slate-200 bg-slate-50 text-slate-600 font-bold uppercase tracking-wider text-[11px]">
-            <th class="py-2.5 px-4">Material Family</th>
-            <th class="py-2.5 px-4">Gate Name</th>
-            <th class="py-2.5 px-4">Formula</th>
-            <th class="py-2.5 px-4 text-right">Min Threshold</th>
-            <th class="py-2.5 px-4 text-right">Max Threshold</th>
-            <th class="py-2.5 px-4">Stoichiometric Rationale</th>
-            <th class="py-2.5 px-4 text-right">Action</th>
-          </tr>
-        </thead>
-        <tbody id="all-gates-tbody" class="divide-y divide-slate-100 font-mono-code">
-          {% for gate in all_gates %}
-            <tr class="gate-row hover:bg-slate-50 transition-colors" data-fam="{{ gate.family_name }}" data-code="{{ gate.family_code }}" data-name="{{ gate.name }}">
-              <td class="py-3 px-4 font-bold text-slate-900 font-sans">
-                <span class="font-mono-code text-xs px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 mr-1.5">{{ gate.family_code }}</span>
-                {{ gate.family_name }}
-              </td>
-              <td class="py-3 px-4 font-bold text-slate-900 font-sans">{{ gate.name }}</td>
-              <td class="py-3 px-4 font-bold text-[#ED0007]">{{ gate.numerator }} / {{ gate.denominator }}</td>
-              <td class="py-3 px-4 text-right">{{ gate.min|floatformat:2 }}</td>
-              <td class="py-3 px-4 text-right">{{ gate.max|floatformat:2 }}</td>
-              <td class="py-3 px-4 text-slate-600 font-sans text-xs max-w-sm">{{ gate.rationale }}</td>
-              <td class="py-3 px-4 text-right font-sans">
-                <a href="{% url 'knowledge_page' %}?family={{ gate.family_code|urlencode }}&edit=gates" class="px-2.5 py-1 text-xs font-semibold rounded-lg border border-slate-300 text-slate-700 bg-white hover:bg-slate-100 shadow-xs transition-colors inline-block">
-                  Edit Gate
-                </a>
-              </td>
-            </tr>
-          {% empty %}
-            <tr>
-              <td colspan="7" class="py-4 text-center text-slate-500 font-sans">No ratio gates configured.</td>
-            </tr>
-          {% endfor %}
-        </tbody>
-      </table>
-    </div>
-  </div>
-
+  {% include 'partials/kb_rules.html' with rules_label='CRI' %}
 </div>
 
 <!-- =========================================================================
@@ -389,5 +334,12 @@
 
 {% block extra_scripts %}
 <script src="{% static 'js/knowledge.js' %}?v=2.2"></script>
-<script src="{% static 'js/kb_ratio_editor.js' %}?v={% now 'U' %}"></script>
+<script src="{% static 'js/rules_editor.js' %}?v={% now 'U' %}"></script>
+<script>
+  // Open the tab named in the address (?tab=rules after a save, links from Settings).
+  (function () {
+    var tab = new URLSearchParams(location.search).get('tab');
+    if (tab && document.getElementById('kb-view-' + tab)) switchKbTab(tab);
+  })();
+</script>
 {% endblock %}
