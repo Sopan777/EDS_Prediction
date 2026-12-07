@@ -298,6 +298,8 @@ class AnalyzeAPIView(View):
             or (body.get('location') if isinstance(body, dict) else None)
             or file_meta.get('location')
             or (file_meta.get('report_metadata') or {}).get('location')
+            or ((body.get('report_metadata') or {}).get('location')
+                if isinstance(body, dict) and isinstance(body.get('report_metadata'), dict) else None)
         )
         spectra_details = (
             file_meta.get('spectra_details')

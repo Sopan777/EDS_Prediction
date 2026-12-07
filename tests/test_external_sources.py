@@ -91,3 +91,24 @@ def test_api_returns_external_sources_for_cri_and_crin(client):
     r = client.post("/api/crin/analyze", data=json.dumps({"spectra": two, "spectra_details": details}),
                     content_type="application/json").json()
     assert all("externalSourcePrediction" in p for p in r["particles"])
+
+
+def test_cri_json_repredict_keeps_the_report_location(client):
+    """Re-predict posts the location only inside report_metadata; it must still reach the external-source model."""
+    if not X.load("cri"):
+        pytest.skip("external model not built")
+    s = [{"Fe": 98.1, "Mn": 1.5, "Si": 0.3}, {"Fe": 98.0, "Mn": 1.55, "Si": 0.3}]
+
+    def run(payload):
+        r = client.post("/api/analyze", data=json.dumps(payload), content_type="application/json")
+        assert r.status_code == 200
+        return r.json()["externalSourcePrediction"]
+
+    def key(x):
+        return x["noExternalShare"], [(i["id"], i["share"]) for i in x["sources"]]
+
+    direct = run({"spectra": s, "location": "IC Stud"})
+    via_meta = run({"spectra": s, "report_metadata": {"location": "IC Stud"}})
+    none = run({"spectra": s})
+    assert key(via_meta) == key(direct)
+    assert none["noExternalShare"] != direct["noExternalShare"]
