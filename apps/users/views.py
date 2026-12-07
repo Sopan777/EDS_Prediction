@@ -53,10 +53,10 @@ def users_view(request: HttpRequest) -> HttpResponse:
         'current_section': 'settings',
         'top_tab': 'dashboard',
         **_SV.settings_context('cri', [
-            {'label': 'Active Rule Set', 'value': f"Version {_rs['version']}", 'sub': f"{_rs['name']} | {_rs['engine']}"},
-            {'label': 'Component Fingerprints', 'value': f"{len(fps)} Components", 'sub': '171 reference spectra', 'accent': True},
-            {'label': 'Alloy Presets Library', 'value': f"{len(presets)} Standard Presets", 'sub': 'Quick-load compositions'},
-            {'label': 'Laboratory Personnel', 'value': f"{len(users)} Active Accounts", 'sub': f"{metallurgists} Metallurgists Authorized"},
+            {'label': 'Active rule set', 'value': f"Version {_rs['version']}", 'sub': f"{_rs['name']} \u00b7 {_rs['engine']}"},
+            {'label': 'Component fingerprints', 'value': f"{len(fps)} components", 'sub': '171 reference spectra', 'accent': True},
+            {'label': 'Alloy presets', 'value': f"{len(presets)} presets", 'sub': 'Quick-load compositions'},
+            {'label': 'Laboratory personnel', 'value': f"{len(users)} accounts", 'sub': f"{metallurgists} metallurgists authorized"},
         ], [
             {'id': 'system', 'label': 'System & Engine'},
             {'id': 'presets', 'label': f"Alloy Presets ({len(presets)})"},

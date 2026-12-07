@@ -27,6 +27,7 @@
   </script>
   <link rel="stylesheet" href="{% static 'css/tailwind.css' %}?v=2.1">
   <link rel="stylesheet" href="{% static 'css/fluid_motion.css' %}?v=2.3">
+  <link rel="stylesheet" href="{% static 'css/ui.css' %}?v={% now 'U' %}">
 
   <!-- Early Theme Detection to prevent theme flicker before paint -->
   <script>
@@ -461,39 +462,21 @@
       const label = document.getElementById('theme-toggle-label');
 
       if (badge) {
-        badge.textContent = isDark ? 'Dark Mode Active' : 'Light Mode Active';
-        badge.className = isDark
-          ? 'px-2.5 py-0.5 rounded-full text-[11px] font-bold font-mono-code bg-red-950/60 text-red-300 border border-red-800/40'
-          : 'px-2.5 py-0.5 rounded-full text-[11px] font-bold font-mono-code bg-slate-100 text-slate-700';
+        badge.textContent = isDark ? 'Dark mode active' : 'Light mode active';
+        badge.className = isDark ? 'ui-badge red' : 'ui-badge';
       }
 
       if (checkbox) checkbox.checked = isDark;
-      if (label) label.textContent = isDark ? 'ON' : 'OFF';
+      if (label) label.textContent = isDark ? 'On' : 'Off';
 
+      // Settings > Appearance: the selected card gets the "on" state of the shared .ui-choice style
       if (cardLight && cardDark) {
-        if (isDark) {
-          cardDark.className = 'text-left p-4 rounded-xl border-2 transition-all flex items-start gap-3.5 group cursor-pointer border-[#ED0007] bg-red-950/20';
-          cardLight.className = 'text-left p-4 rounded-xl border-2 transition-all flex items-start gap-3.5 group cursor-pointer border-slate-700 hover:border-slate-600 bg-[#131A2A]';
-          if (checkDark) {
-            checkDark.classList.remove('text-transparent');
-            checkDark.classList.add('text-[#ED0007]');
-          }
-          if (checkLight) {
-            checkLight.classList.add('text-transparent');
-            checkLight.classList.remove('text-[#ED0007]');
-          }
-        } else {
-          cardLight.className = 'text-left p-4 rounded-xl border-2 transition-all flex items-start gap-3.5 group cursor-pointer border-[#ED0007] bg-rose-50/20';
-          cardDark.className = 'text-left p-4 rounded-xl border-2 transition-all flex items-start gap-3.5 group cursor-pointer border-slate-200 hover:border-slate-300 bg-white';
-          if (checkLight) {
-            checkLight.classList.remove('text-transparent');
-            checkLight.classList.add('text-[#ED0007]');
-          }
-          if (checkDark) {
-            checkDark.classList.add('text-transparent');
-            checkDark.classList.remove('text-[#ED0007]');
-          }
-        }
+        cardLight.className = 'ui-choice w-full text-left' + (isDark ? '' : ' on');
+        cardDark.className = 'ui-choice w-full text-left' + (isDark ? ' on' : '');
+        cardLight.setAttribute('aria-pressed', String(!isDark));
+        cardDark.setAttribute('aria-pressed', String(isDark));
+        if (checkLight) checkLight.style.visibility = isDark ? 'hidden' : 'visible';
+        if (checkDark) checkDark.style.visibility = isDark ? 'visible' : 'hidden';
       }
     }
 

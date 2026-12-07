@@ -89,17 +89,47 @@ def test_save_through_the_api_and_back(ws, url, fid):
     assert bad.status_code == 400 and bad.json()["errors"][0]["field"].startswith(f"families.{fid}.ratios[0]")
 
 
+KB = {"cri": ("/knowledge/?family=F4", "/api/rules/settings", "F4"),
+      "crin": ("/crin/knowledge/?tab=families&fam=CRIN-F3", "/api/crin/rules/settings", "CRIN-F3")}
+
+
+@pytest.mark.parametrize("ws", ["cri", "crin"])
+def test_both_knowledge_bases_have_the_same_rules_editor(ws):
+    """One editor, the same on CRI and CRIN: a Prediction Rules tab, the same gates tab and the same edit buttons."""
+    url, api, fid = KB[ws]
+    html = Client().get(url).content.decode("utf-8")
+    for text in ('id="tab-btn-rules"', 'id="kb-view-rules"', 'id="rules-settings-root"', f'data-api="{api}"',
+                 "js/rules_editor.js", 'id="tab-btn-gates"', "Ratio gates by material family",
+                 f'data-edit-rules="{fid}"', 'data-section="ratios"', 'data-section="bands"', 'data-section="components"',
+                 "Edit rules for this family"):
+        assert text in html, f"{ws}: missing {text!r}"
+    for gone in ("kb_ratio_editor.js", 'id="gate-editor"', "/settings/rules/", "/gates/", "Customize Family &amp; Bands",
+                 "Stoichiometric Gates ("):
+        assert gone not in html, f"{ws}: still has {gone!r}"
+
+
 def test_knowledge_pages_show_the_gates_the_engine_uses():
     c = Client()
     html = c.get("/knowledge/?family=F4").content.decode("utf-8")
-    assert 'id="btn-edit-gates"' in html and 'id="gate-editor"' in html and "js/kb_ratio_editor.js" in html
-    assert 'data-api="/api/rules/settings"' in html and "Cr / Ni" in html
-    assert "/gates/F4/" not in html  # the old separate page is no longer linked
+    assert "Cr / Ni" in html
     R.save_ruleset("cri", {"families": {"F4": {"ratios": [_gate("Cr", "Ni", 1.4, 3.2, "kept"), _gate("Cr", "Mn", 0.5, 2.5, "edited here")]}}}, user="t")
     html = c.get("/knowledge/?family=F4").content.decode("utf-8")
     assert "Cr / Mn" in html and "edited here" in html and "Edited" in html
-    crin = c.get("/crin/knowledge/?tab=families&fam=CRIN-F3").content.decode("utf-8")
-    assert 'id="btn-edit-gates"' in crin and 'data-api="/api/crin/rules/settings"' in crin and "js/kb_ratio_editor.js" in crin
+
+
+def test_knowledge_pages_show_edited_bands_and_components():
+    """The Families tab shows what the engine uses after a rule-set change, on both sites."""
+    c = Client()
+    R.save_ruleset("crin", {"families": {"CRIN-F3": {"element_bands": {"Cr": {"min": 1.11, "max": 9.99}}}}}, user="t")
+    html = c.get("/crin/knowledge/?tab=families&fam=CRIN-F3").content.decode("utf-8")
+    assert "1.11%" in html and "9.99%" in html
+    shipped = R.shipped_settings("cri")["families"]["F4"]["components"]
+    R.save_ruleset("cri", {"families": {"F4": {"components": list(reversed(shipped)), "low_prior_components": []}}}, user="t")
+    html = c.get("/knowledge/?family=F4").content.decode("utf-8")
+    grid = html.split('id="family-components-grid"', 1)[1].split("</div>\n    </div>", 1)[0]
+    from services.rules.labels import display_labels
+    names = display_labels("cri")[1]
+    assert grid.index(names[shipped[-1]]) < grid.index(names[shipped[0]])
 
 
 def test_a_gate_that_a_discriminator_needs_cannot_be_removed():
@@ -107,8 +137,7 @@ def test_a_gate_that_a_discriminator_needs_cannot_be_removed():
     assert errors and "discriminator" in errors[0]["message"] and "Cr/Ni" in errors[0]["message"]
 
 
-def test_rules_page_keeps_edited_gates_when_it_saves_again():
-    """The rules page rebuilds the overrides from its state; the gates must survive that."""
-    import pathlib
-    js = (pathlib.Path(__file__).resolve().parents[1] / "static/js/rules_settings.js").read_text(encoding="utf-8")
-    assert "o.ratios = f.ratios" in js
+def test_settings_points_to_the_knowledge_base_for_rules():
+    for url, kb in (("/settings/", "/knowledge/?tab=rules"), ("/crin/settings/", "/crin/knowledge/?tab=rules")):
+        html = Client().get(url).content.decode("utf-8")
+        assert f'href="{kb}"' in html and "/settings/rules/" not in html

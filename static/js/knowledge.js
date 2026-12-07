@@ -17,18 +17,13 @@ let activeIndirectFamilyFilter = 'ALL';
 
 function switchKbTab(tab) {
   activeKbTab = tab;
-
-  const tabs = ['families', 'indirect', 'components', 'spectra', 'gates'];
-  const activeClass = 'px-3 py-1.5 rounded-md bg-white text-slate-900 shadow-xs transition-all font-bold';
-  const inactiveClass = 'px-3 py-1.5 rounded-md text-slate-600 hover:text-slate-900 transition-all font-medium';
-
-  tabs.forEach(t => {
+  // Tabs come from the page (templates/partials/kb_header.html), so both workspaces share this logic.
+  document.querySelectorAll('[data-kb-tab]').forEach((btn) => {
+    const t = btn.dataset.kbTab;
     const viewEl = document.getElementById(`kb-view-${t}`);
-    const btnEl = document.getElementById(`tab-btn-${t}`);
     if (viewEl) viewEl.classList.toggle('hidden', t !== tab);
-    if (btnEl) btnEl.className = t === tab ? activeClass : inactiveClass;
+    btn.setAttribute('aria-selected', String(t === tab));
   });
-
   const searchInput = document.getElementById('kb-search-input');
   if (searchInput && searchInput.value) {
     handleKbSearch(searchInput.value);

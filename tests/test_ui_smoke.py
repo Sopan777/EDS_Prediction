@@ -6,9 +6,9 @@ import pytest
 from django.test import Client
 
 CRI_ROUTES = ["/", "/dashboard/", "/analyzer/", "/analyzer/results/", "/knowledge/", "/history/", "/users/",
-              "/settings/", "/settings/rules/", "/reports/"]
+              "/settings/", "/reports/"]
 CRIN_ROUTES = ["/crin/", "/crin/dashboard/", "/crin/analyze/", "/crin/results/", "/crin/history/",
-               "/crin/knowledge/", "/crin/reports/", "/crin/settings/", "/crin/settings/rules/"]
+               "/crin/knowledge/", "/crin/reports/", "/crin/settings/"]
 INTERNAL = re.compile(r'(?:href|src)="(/[^"#?]*)')
 
 
@@ -32,6 +32,14 @@ def test_route_loads(route, seed):
     assert r.status_code == 200, route
     html = r.content.decode("utf-8", "replace")
     assert "TemplateSyntaxError" not in html and "Traceback (most recent call last)" not in html
+
+
+def test_old_rules_pages_redirect_to_the_knowledge_base():
+    c = Client()
+    r = c.get("/settings/rules/?family=F4")
+    assert r.status_code == 302 and r["Location"] == "/knowledge/?tab=rules&rfam=F4"
+    r = c.get("/crin/settings/rules/")
+    assert r.status_code == 302 and r["Location"] == "/crin/knowledge/?tab=rules"
 
 
 def test_gate_editor_pages_load():
@@ -78,7 +86,8 @@ def test_onclick_functions_are_defined_in_loaded_scripts():
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     c = Client()
     missing = []
-    for route in ["/crin/results/", "/analyzer/results/", "/crin/history/", "/settings/rules/", "/crin/settings/rules/"]:
+    for route in ["/crin/results/", "/analyzer/results/", "/crin/history/", "/knowledge/", "/crin/knowledge/",
+                  "/settings/", "/crin/settings/"]:
         html = c.get(route).content.decode("utf-8", "replace")
         code = html
         for src in re.findall(r'<script[^>]+src="/static/([^"?]+)', html):
