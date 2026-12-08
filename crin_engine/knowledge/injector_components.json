@@ -675,7 +675,7 @@
       "raw_name": "Cap Nut",
       "material_body": "Unknown",
       "material_grade": "ETG 100 / Resulphurised Steel",
-      "family_class": "Free-Cutting Steel (ETG 100)",
+      "family_class": "1.5 Mn Free-Cutting Steel (ETG 100)",
       "sample_count": 2,
       "fingerprint_quality": "LOW",
       "discriminator_elements": [
@@ -793,7 +793,7 @@
       "raw_name": "DGV Bushing",
       "material_body": "ETG 100",
       "material_grade": "ETG 100",
-      "family_class": "Free-Cutting Steel (ETG 100)",
+      "family_class": "1.5 Mn Free-Cutting Steel (ETG 100)",
       "sample_count": 91,
       "fingerprint_quality": "HIGH",
       "discriminator_elements": [
@@ -1026,7 +1026,7 @@
       "raw_name": "Grub Screw",
       "material_body": "Polished",
       "material_grade": "Polished",
-      "family_class": "Free-Cutting Steel (ETG 100)",
+      "family_class": "1.5 Mn Free-Cutting Steel (ETG 100)",
       "sample_count": 2,
       "fingerprint_quality": "LOW",
       "discriminator_elements": [
@@ -1706,7 +1706,7 @@
       "raw_name": "Magnet Nut",
       "material_body": "ETG 100",
       "material_grade": "ETG 100",
-      "family_class": "Free-Cutting Steel (ETG 100)",
+      "family_class": "1.5 Mn Free-Cutting Steel (ETG 100)",
       "sample_count": 2,
       "fingerprint_quality": "LOW",
       "discriminator_elements": [

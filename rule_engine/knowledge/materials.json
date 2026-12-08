@@ -1216,7 +1216,7 @@
     },
     "F1b": {
       "label": "~1.5 Mn plain carbon steel",
-      "grade_hint": "16MnCr5-family / 1.5Mn steel",
+      "grade_hint": "1.5 Mn steel / ETG 100 resulphurised",
       "discriminators": [
         "Mn"
       ],
