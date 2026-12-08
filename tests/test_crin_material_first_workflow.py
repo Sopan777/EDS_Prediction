@@ -151,7 +151,7 @@ class TestMaterialFirstPredictionWorkflow:
         raw = {"Fe": 97.06, "Mn": 1.29, "C": 1.64}
         pred = predict_crin_spectrum(raw)
 
-        # Phase 1: Free-Cutting Steel (ETG 100) (CRIN-F1c)
+        # Phase 1: 1.5 Mn Free-Cutting Steel (ETG 100) (CRIN-F1c)
         assert pred["familyCode"] == "CRIN-F1c"
         assert "ETG 100" in pred["material_grade"]
         assert pred["component_id"] in ["DGV_BUSHING", "MAGNET_NUT", "GRUB_SCREW", "CAP_NUT"]
