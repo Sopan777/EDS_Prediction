@@ -886,8 +886,8 @@
 
 <!-- Inline Server State -->
 <script>
-  window.PRESETS_DATA = {{ presets|safe }};
-  window.ACTIVE_FAMILY = {{ active_family|safe }};
+  window.PRESETS_DATA = {{ presets_json|safe }};
+  window.ACTIVE_FAMILY = {{ active_family_json|safe }};
   window.DATASET_ELEMENTS = {{ dataset_elements_json|safe }};
 </script>
 {% include 'analyzer/processing_status.html' %}
