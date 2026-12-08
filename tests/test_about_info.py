@@ -13,6 +13,14 @@ def test_settings_about_names_qmm8_and_the_owner(client, url):
 
 
 @pytest.mark.django_db(databases="__all__")
+@pytest.mark.parametrize("url", ["/analyzer/report-editor/", "/crin/report-editor/"])
+def test_report_editor_offers_the_reviewers(client, url):
+    html = client.get(url).content.decode()
+    for name in ("Jaywant Nagrale", "Amit Darade"):
+        assert f'data-reviewer="{name}"' in html
+
+
+@pytest.mark.django_db(databases="__all__")
 @pytest.mark.parametrize("url", ["/analyzer/", "/crin/analyze/", "/analyzer/report-editor/"])
 def test_footer_names_qmm8_and_the_owner(client, url):
     html = client.get(url).content.decode()

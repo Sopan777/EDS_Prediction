@@ -38,10 +38,15 @@
 
   {# ---------------- toolbar ---------------- #}
   <div class="ui-panel flex flex-wrap items-center gap-x-4 gap-y-3" style="padding:12px 16px">
-    <label id="re-reviewer-wrap" class="inline-flex items-center gap-2">
-      <span class="ui-label" style="margin:0">Reviewed by</span>
-      <input id="re-reviewer" type="text" maxlength="128" placeholder="Enter reviewer name" class="ui-input sm" style="width:13rem">
-    </label>
+    <div id="re-reviewer-wrap" class="inline-flex flex-wrap items-center gap-2">
+      <label for="re-reviewer" class="ui-label" style="margin:0">Reviewed by</label>
+      <input id="re-reviewer" type="text" maxlength="128" placeholder="Pick or enter reviewer name" class="ui-input sm" style="width:15rem">
+      {% for name in reviewers %}
+        <button type="button" class="re-cand" role="checkbox" aria-checked="false" data-reviewer="{{ name }}" title="Add or remove {{ name }}">
+          <span class="material-symbols-outlined">check_box_outline_blank</span><span>{{ name }}</span>
+        </button>
+      {% endfor %}
+    </div>
     <button type="button" id="re-apply-all" class="ui-btn sm" title="Apply the prediction to every field">
       <span class="material-symbols-outlined">auto_fix_high</span><span>Apply all predictions</span>
     </button>

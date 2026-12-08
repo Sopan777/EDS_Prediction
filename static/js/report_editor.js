@@ -174,6 +174,19 @@
     else setValue(p, key, next);
   }
 
+  /** Names in the "Reviewed by" text (comma or "and" separated). */
+  function reviewerNames(text) {
+    return String(text || '').split(/,|\band\b|&/i).map((s) => s.trim()).filter(Boolean);
+  }
+
+  /** Add a reviewer name to the "Reviewed by" text, or remove it when it is already there. */
+  function toggleReviewer(text, name) {
+    const names = reviewerNames(text);
+    const n = normalize(name);
+    const next = names.some((x) => normalize(x) === n) ? names.filter((x) => normalize(x) !== n) : names.concat([String(name).trim()]);
+    return next.join(', ');
+  }
+
   /** Status of a field: applied | cancelled | custom | same | empty. */
   function fieldStatus(p, key) {
     if (p.modes[key] === 'custom') return isChanged(p, key) ? 'custom' : 'same';
@@ -192,7 +205,7 @@
 
   const api = { FIELDS, initialState, hasChange, isChanged, changeCount, setMode, setValue, setAll, fieldStatus,
     originalValue, predictedValue, normalize, addItem, removeItem, moveItem, reorderItem, hasValue, downloadPayload, escapeHtml,
-    candidatesOf, isPicked, togglePick };
+    candidatesOf, isPicked, togglePick, reviewerNames, toggleReviewer };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.ReportEditor = api;
 
@@ -546,6 +559,19 @@
     put('re-opt-external', opts.externalSources);
   }
 
+  /** Tick the reviewer quick picks whose name is in the "Reviewed by" field. */
+  function syncReviewers() {
+    const inp = document.getElementById('re-reviewer');
+    const names = reviewerNames(inp ? inp.value : '').map(normalize);
+    document.querySelectorAll('[data-reviewer]').forEach((b) => {
+      const on = names.includes(normalize(b.dataset.reviewer));
+      b.setAttribute('aria-checked', String(on));
+      b.classList.toggle('on', on);
+      const icon = b.querySelector('.material-symbols-outlined');
+      if (icon) icon.textContent = on ? 'check_box' : 'check_box_outline_blank';
+    });
+  }
+
   function rootEl() { return document.getElementById('report-editor-root'); }
 
   function latestResult() {
@@ -640,6 +666,17 @@
     document.getElementById('re-cancel-all').addEventListener('click', () => { setAll(state, 'original'); render(); });
     document.getElementById('re-apply-all').addEventListener('click', () => { setAll(state, 'prediction'); render(); });
     document.getElementById('re-filter').addEventListener('input', render);
+    const rv = document.getElementById('re-reviewer');
+    const rw = document.getElementById('re-reviewer-wrap');
+    if (rv && rw) {
+      rw.addEventListener('click', (ev) => {
+        const b = ev.target.closest && ev.target.closest('[data-reviewer]');
+        if (!b) return;
+        rv.value = toggleReviewer(rv.value, b.dataset.reviewer);
+        syncReviewers();
+      });
+      rv.addEventListener('input', syncReviewers);
+    }
     const up = document.getElementById('re-upload-file');
     if (up) up.addEventListener('change', () => { if (up.files[0]) prefill(up.files[0]).catch((e) => status(String(e), 'error')); });
     if (!latestResult().analysisId) {

@@ -121,6 +121,16 @@ test('editor lists every candidate with its score, ticked ones checked', async (
   assert.deepEqual(page.errors, []);
 });
 
+test('reviewer quick picks add and remove names in the Reviewed by text', () => {
+  let v = RE.toggleReviewer('', 'Jaywant Nagrale');
+  assert.equal(v, 'Jaywant Nagrale');
+  v = RE.toggleReviewer(v, 'Amit Darade');
+  assert.equal(v, 'Jaywant Nagrale, Amit Darade');
+  assert.equal(RE.toggleReviewer(v, 'jaywant  nagrale'), 'Amit Darade');
+  assert.equal(RE.toggleReviewer('Asha and Amit Darade', 'Amit Darade'), 'Asha');
+  assert.deepEqual(RE.reviewerNames(' A ,B '), ['A', 'B']);
+});
+
 test('escapeHtml escapes markup', () => {
   assert.equal(RE.escapeHtml('<b>"x"</b>'), '&lt;b&gt;&quot;x&quot;&lt;/b&gt;');
 });
