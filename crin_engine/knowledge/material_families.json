@@ -138,7 +138,7 @@
     },
     "CRIN-F1c": {
       "family_id": "CRIN-F1c",
-      "label": "Free-Cutting Steel (ETG 100)",
+      "label": "1.5 Mn Free-Cutting Steel (ETG 100)",
       "grade_hint": "ETG 100 / Resulphurised Steel",
       "discriminators": [
         "Mn",
@@ -510,7 +510,7 @@
     "CRIN-F7": {
       "family_id": "CRIN-F7",
       "label": "Austenitic Stainless Steel / Cr-Ni Steel",
-      "grade_hint": "18CrNi8 / K12CrNi177K1",
+      "grade_hint": "SS 302/304 / SS316 / K12CrNi177K1; 18CrNi8 (Cr-Ni case-hardening)",
       "discriminators": [
         "Cr",
         "Ni"
