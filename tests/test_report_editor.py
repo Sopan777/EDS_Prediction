@@ -167,3 +167,40 @@ def test_editor_pages_load(client):
     for url in ("/analyzer/report-editor/", "/crin/report-editor/"):
         r = client.get(url)
         assert r.status_code == 200 and b"report-editor-root" in r.content and b"csrftoken" in r.cookies.output().encode()
+
+
+def test_list_fields_offer_every_candidate_and_select_the_best_three():
+    """Up to 6 candidates per list field, best first, with the Results-page score; the best 3 are the
+    prediction. Unsupported components and external sources that round to 0% are left out."""
+    from services.reports.editor import _entry, _predicted
+    comps = [{"name": f"Part {i}", "confidence": 60 - 10 * i, "compatibility": 0.5, "share": 0.1} for i in range(1, 8)]
+    comps.insert(2, {"name": "No support", "share": 0.0, "compatibility": 0.0})
+    comps.append({"name": "Part 1", "confidence": 1})  # duplicate name
+    srcs = [{"name": "High Pressure Pipe (HPP)", "share": 0.58}, {"name": "HPP Sleeve", "share": 0.2},
+            {"name": "Inlet Connector", "share": 0.004}, {"name": "Jigs, Fixtures, Tables & Tools", "share": 0.03},
+            {"name": "Cotton, Tissue, Filter Paper & Threads", "share": 0.02}]
+    pred = _predicted({"candidateComponents": comps, "externalSourcePrediction": {"sources": srcs}}, {})
+    assert pred["injector_source"] == ["Part 1", "Part 2", "Part 3"]
+    cands = pred["_candidates"]["injector_source"]
+    assert [c["name"] for c in cands] == [f"Part {i}" for i in range(1, 7)]
+    assert cands[0]["pct"] == 50 and cands[5]["pct"] == 0
+    ext = pred["_candidates"]["external_source"]
+    assert [s["name"] for s in ext] == ["High Pressure Pipe (HPP)", "HPP Sleeve", "Jigs, Fixtures, Tables & Tools",
+                                        "Cotton, Tissue, Filter Paper & Threads"]
+    assert [s["pct"] for s in ext] == [58, 20, 3, 2]
+    assert pred["external_source"] == ["High Pressure Pipe (HPP)", "HPP Sleeve", "Jigs, Fixtures, Tables & Tools"]
+    fields = _entry(1, "Particle 1", "identified", pred, {}, True)["fields"]
+    assert fields["injector_source"]["value"] == ["Part 1", "Part 2", "Part 3"]
+    assert len(fields["injector_source"]["candidates"]) == 6 and len(fields["external_source"]["candidates"]) == 4
+    assert "candidates" not in fields["chemistry"]
+    assert cands[0]["kind"] == "match" and ext[0]["kind"] == "share"
+    # CRI particle candidates carry only the historic share: shown as a share, never as a 0% match
+    shares = _predicted({"candidateComponents": [{"name": "Magnet Nut", "share": 0.35}, {"name": "NR Nut", "share": 0.143}]}, {})
+    assert shares["_candidates"]["injector_source"] == [{"name": "Magnet Nut", "pct": 35, "kind": "share"},
+                                                        {"name": "NR Nut", "pct": 14, "kind": "share"}]
+
+
+def test_external_material_has_nil_injector_source_and_no_candidates():
+    from services.reports.editor import _predicted
+    pred = _predicted({"isExternal": True, "candidateComponents": [{"name": "Magnet Nut", "confidence": 40}]}, {})
+    assert pred["injector_source"] == ["Nil"] and pred["_candidates"]["injector_source"] == []

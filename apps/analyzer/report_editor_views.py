@@ -26,6 +26,8 @@ from services.eds import report_store
 from services.eds.report_writer import FIELD_KEYS, output_name, write_report
 
 LOG = logging.getLogger("dhatu_bodh")
+# Quick picks next to "Reviewed by" (any other name can still be typed)
+REVIEWERS = ("Jaywant Nagrale", "Amit Darade")
 MAX_PARTICLES = 200
 MAX_TEXT = 2000
 
@@ -64,6 +66,7 @@ def report_editor_page(request: HttpRequest, workspace: str = "cri") -> HttpResp
         "prefill_url": reverse("crin_api:api_crin_report_editor_prefill" if crin else "api_report_editor_prefill"),
         "download_url": reverse("crin_api:api_crin_report_editor_download" if crin else "api_report_editor_download"),
         "results_url": reverse("crin:results" if crin else "analyzer_results_page"),
+        "reviewers": REVIEWERS,
     }
     return render(request, "analyzer/report_editor.html", ctx)
 

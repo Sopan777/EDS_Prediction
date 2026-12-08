@@ -71,6 +71,10 @@ def analyzer_view(request: HttpRequest) -> HttpResponse:
         'families': families,
         'active_family': active_family,
         'presets': [p.to_dict() for p in presets],
+        # JSON for the page script (a Python dict printed into JS breaks on True/False/None)
+        # ("<" escaped so a value can never close the <script> element)
+        'presets_json': json.dumps([p.to_dict() for p in presets], default=str).replace('<', '\\u003c'),
+        'active_family_json': json.dumps(active_family, default=str).replace('<', '\\u003c'),
         'dataset_elements': dataset_elements,
         'dataset_elements_json': json.dumps(dataset_elements),
         'current_section': 'analyzer',

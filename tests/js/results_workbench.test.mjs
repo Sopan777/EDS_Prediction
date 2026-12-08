@@ -186,3 +186,15 @@ for (const crin of [false, true]) {
     assert.doesNotMatch(allZero, /Probable external source/);
   });
 }
+
+test('CRI component table shows no rule-engine note text; CRIN keeps its basis line', () => {
+  const sp = spectrum(1, 1, 1, { candidateComponents: [
+    { name: 'NR Nut', confidence: 85, fingerprintQuality: 'MEDIUM', sampleCount: 14,
+      notes: 'Component NR Nut is compatible with material family MN_CR_MN_STEEL.; Domain check for Resulphurised' }] });
+  const cri = W.buildDetailHtml(sp, 0, {}, ctx);
+  assert.match(cri, /NR Nut/);
+  assert.doesNotMatch(cri, /is compatible with material family/);
+  assert.doesNotMatch(cri, /MN_CR_MN_STEEL/);
+  const crin = W.buildDetailHtml(sp, 0, {}, { ...ctx, crin: true });
+  assert.match(crin, /is compatible with material family/);
+});
