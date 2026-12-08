@@ -270,7 +270,7 @@
     const title = crin ? '2. Probable Direct Injector Component' : '2. Probable Component / Source(s)';
     const rows = cands.slice(0, 5).map((c, i) => `<tr class="${i === 0 ? 'top' : ''}">
         <td class="rank">#${i + 1}</td>
-        <td><div class="font-bold text-slate-900">${esc(c.name)}</div>${c.notes ? `<div class="wb-muted-sm wb-clamp" title="${esc(c.notes)}">${esc(c.notes)}</div>` : ''}</td>
+        <td><div class="font-bold text-slate-900">${esc(c.name)}</div>${crin && c.notes ? `<div class="wb-muted-sm wb-clamp" title="${esc(c.notes)}">${esc(c.notes)}</div>` : ''}</td>
         <td><span class="wb-code" style="background:#F1F5F9;color:#334155;font-weight:700">${esc(c.fingerprintQuality || 'REF')} (${esc(c.sampleCount || 0)})</span></td>
         <td class="num">${esc(candScore(c))}%</td></tr>`).join('');
     return `<div class="wb-panel">

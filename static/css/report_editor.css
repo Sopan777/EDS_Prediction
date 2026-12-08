@@ -1,0 +1,107 @@
+/* static/css/report_editor.css
+   Report editor (templates/analyzer/report_editor.html, static/js/report_editor.js), CRI and CRIN.
+   Builds on the shared look in static/css/ui.css (panels, buttons, inputs, badges, notes) and adds
+   the editor's own parts: particle cards, field rows, value chips, candidate picks and the Apply
+   switch. Dark variants below for html.dark. */
+
+/* ------------------------------------------------------------ particle card */
+.re-card { padding: 0; overflow: hidden; }
+.re-card-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 14px 18px; cursor: pointer; }
+.re-card-head:focus-visible { outline: 2px solid #2563EB; outline-offset: -2px; border-radius: 12px; }
+.re-card-head .re-title { font-size: 17px; font-weight: 800; color: #0F172A; letter-spacing: -0.01em; }
+.re-card-head .re-chev { color: #64748B; font-size: 22px; }
+.re-where { font-size: 11.5px; font-weight: 600; }
+.re-where.table { color: #047857; }
+.re-where.summary { color: #B45309; }
+
+/* columns: Field | Original report | Report output | Apply */
+.re-grid { display: grid; grid-template-columns: 1fr; gap: 8px 16px; align-items: start; }
+@media (min-width: 768px) {
+  .re-grid { grid-template-columns: 220px minmax(0, 1fr) minmax(0, 1.2fr) 64px; }
+  .re-grid .re-wide { grid-column: span 2 / span 2; }
+}
+.re-cols { padding: 9px 18px; background: #F8FAFC; border-top: 1px solid #E2E8F0; border-bottom: 1px solid #E2E8F0;
+  font-size: 10.5px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: #64748B; display: none; }
+@media (min-width: 768px) { .re-cols { display: grid; } }
+.re-row { padding: 12px 18px; border-top: 1px solid #F1F5F9; }
+.re-cols + .re-row { border-top: none; }
+.re-label { display: flex; align-items: flex-start; gap: 10px; padding-top: 6px; font-size: 13px; font-weight: 700; color: #1E293B; line-height: 1.35; }
+.re-label .material-symbols-outlined { font-size: 18px; color: #64748B; }
+.re-mob { display: block; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: #94A3B8; margin-bottom: 2px; }
+@media (min-width: 768px) { .re-mob { display: none; } }
+.re-apply { padding-top: 4px; }
+@media (min-width: 768px) { .re-apply { text-align: center; } }
+
+/* value boxes */
+.re-field { font-size: 13px; min-height: 34px; }
+.re-static { word-break: break-word; white-space: pre-wrap; color: #334155; }
+.re-empty { color: #94A3B8; }
+.re-box { border: 1px solid #CBD5E1; border-radius: 8px; padding: 8px; background: #FFFFFF; }
+.re-applied { background: #EFF6FF !important; border-color: #BFDBFE !important; color: #1E3A8A !important; }
+.re-custom { background: #FFFBEB !important; border-color: #FCD34D !important; }
+.re-hint { margin-top: 4px; font-size: 11px; line-height: 1.5; color: #64748B; }
+.re-hint button { margin-left: 8px; font-weight: 700; text-decoration: underline; }
+.re-hint .use-pred { color: #1D4ED8; }
+
+/* chips */
+.re-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.re-chip { display: inline-flex; align-items: center; gap: 4px; border: 1px solid #BFDBFE; background: #FFFFFF; color: #1E3A8A;
+  border-radius: 6px; padding: 3px 6px 3px 4px; font-size: 12px; font-weight: 600; box-shadow: 0 1px 1px rgba(15, 23, 42, 0.04); }
+.re-chip.ghost { border-color: #CBD5E1; color: #334155; font-weight: 500; padding: 3px 8px; box-shadow: none; }
+.re-chip .grip { cursor: grab; color: #94A3B8; line-height: 1; }
+.re-chip .grip .material-symbols-outlined { font-size: 14px; vertical-align: middle; }
+.re-chip .x { padding: 0 2px; font-size: 14px; line-height: 1; color: #94A3B8; }
+.re-chip .x:hover { color: #DC2626; }
+.re-add { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+
+/* predicted candidates: every name the Results page lists, the best SELECTED ones ticked */
+.re-cands { margin-top: 10px; padding-top: 8px; border-top: 1px dashed #CBD5E1; }
+.re-cands-head { font-size: 10.5px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: #64748B; margin-bottom: 6px; }
+.re-cand { display: inline-flex; align-items: center; gap: 5px; border: 1px solid #CBD5E1; background: #FFFFFF; color: #334155;
+  border-radius: 9999px; padding: 3px 10px 3px 6px; font-size: 12px; font-weight: 600; cursor: pointer; }
+.re-cand:hover { border-color: #94A3B8; }
+.re-cand:focus-visible { outline: 2px solid #2563EB; outline-offset: 1px; }
+.re-cand .material-symbols-outlined { font-size: 16px; color: #94A3B8; }
+.re-cand small { font-size: 11px; font-weight: 700; color: #64748B; }
+.re-cand .rank { font-size: 10.5px; font-weight: 800; color: #94A3B8; }
+.re-cand.on { border-color: #ED0007; background: #FFF5F5; color: #0F172A; }
+.re-cand.on .material-symbols-outlined { color: #ED0007; }
+
+/* Apply switch (same look as .ui-switch) */
+.re-switch { position: relative; display: inline-block; width: 38px; height: 22px; border-radius: 9999px; background: #CBD5E1;
+  border: none; cursor: pointer; transition: background 0.15s; }
+.re-switch .knob { position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 9999px; background: #FFFFFF;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25); transition: left 0.15s; }
+.re-switch.on { background: #16A34A; }
+.re-switch.on .knob { left: 19px; }
+.re-switch:focus-visible { outline: 2px solid #2563EB; outline-offset: 2px; }
+
+/* particle navigator */
+.re-jump { display: inline-flex; align-items: center; gap: 6px; }
+.re-dot { width: 6px; height: 6px; border-radius: 9999px; background: #ED0007; }
+
+/* ============================================================== dark */
+html.dark .re-card-head .re-title { color: #F1F5F9; }
+html.dark .re-card-head .re-chev, html.dark .re-label .material-symbols-outlined { color: #94A3B8; }
+html.dark .re-where.table { color: #6EE7B7; }
+html.dark .re-where.summary { color: #FCD34D; }
+html.dark .re-cols { background: #182236; border-color: #273752; color: #94A3B8; }
+html.dark .re-row { border-color: #1E2A40; }
+html.dark .re-label { color: #E2E8F0; }
+html.dark .re-static { color: #CBD5E1; }
+html.dark .re-box { background: #0E1524; border-color: #334155; }
+html.dark .re-applied { background: #13233F !important; border-color: #1E40AF !important; color: #BFDBFE !important; }
+html.dark .re-custom { background: #3A2A08 !important; border-color: #92400E !important; color: #FDE68A !important; }
+html.dark .re-hint { color: #94A3B8; }
+html.dark .re-hint .use-pred { color: #93C5FD; }
+html.dark .re-chip { background: #182236; border-color: #1E40AF; color: #BFDBFE; }
+html.dark .re-chip.ghost { border-color: #334155; color: #CBD5E1; }
+html.dark .re-cands { border-color: #334155; }
+html.dark .re-cands-head { color: #94A3B8; }
+html.dark .re-cand { background: #182236; border-color: #334155; color: #CBD5E1; }
+html.dark .re-cand small { color: #94A3B8; }
+html.dark .re-cand.on { background: #2A1418; border-color: #FF4D53; color: #F8FAFC; }
+html.dark .re-cand.on .material-symbols-outlined { color: #FF4D53; }
+html.dark .re-switch { background: #334155; }
+html.dark .re-switch.on { background: #16A34A; }
+html.dark .re-dot { background: #FF4D53; }
