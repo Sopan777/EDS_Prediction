@@ -13,8 +13,10 @@ keeps the report's text. The editor lets the user cancel any change, which resto
 ``original``. The editor's values replace every cell on download (services/eds/report_writer.py).
 
 The two list fields (injector source, external source) also carry ``candidates``: every predicted
-name the Results page lists (up to CANDIDATE_LIMIT, best first, with its score). The SELECTED best
-ones are the prediction; the user can tick any other candidate to add it.
+name the Results page lists (up to CANDIDATE_LIMIT, best first, with its score). Injector-source
+candidates and their % are those of the particle's first spectrum in the Results page
+"Probable Direct Injector Component" card. The SELECTED best ones are the prediction; the user
+can tick any other candidate to add it.
 """
 from __future__ import annotations
 
@@ -122,16 +124,39 @@ def _predicted(block: Dict[str, Any], payload: Dict[str, Any]) -> Dict[str, Any]
     }
 
 
+def _spectrum_candidates(payload: Dict[str, Any], indices=None) -> Optional[List[Dict[str, Any]]]:
+    """candidateComponents of the first spectrum (1-based ``indices``, default all spectra) that has
+    any: the list the Results page shows in its "Probable Direct Injector Component" card, so the
+    report offers the same components in the same order with the same Match %. None when no
+    spectrum has candidates."""
+    spectra = [s for s in payload.get("perSpectrum") or []]
+    order = indices if indices else range(1, len(spectra) + 1)
+    for i in order:
+        sp = spectra[i - 1] if isinstance(i, int) and 1 <= i <= len(spectra) else None
+        if isinstance(sp, dict) and sp.get("candidateComponents"):
+            return sp["candidateComponents"]
+    return None
+
+
+def _with_spectrum_candidates(block: Dict[str, Any], payload: Dict[str, Any], indices=None) -> Dict[str, Any]:
+    cands = _spectrum_candidates(payload, indices)
+    return {**block, "candidateComponents": cands} if cands else block
+
+
 def _predicted_particles(workspace: str, payload: Dict[str, Any]) -> List[Dict[str, Any]]:
-    """[(site label, predicted fields, decision)] from an /api/analyze or /api/crin/analyze result."""
+    """[(site label, predicted fields, decision)] from an /api/analyze or /api/crin/analyze result.
+
+    Injector-source candidates come from the particle's spectra (see _spectrum_candidates), not from
+    the particle model's share ranking, so their % equals the Results page Match column."""
     out = []
     parts = [p for p in (payload.get("particles") or []) if isinstance(p, dict)]
     if parts:
         for p in parts:
+            block = _with_spectrum_candidates(p, payload, p.get("spectrumIndices"))
             out.append({"label": p.get("siteName") or f"Particle {p.get('particleIndex')}",
-                        "decision": p.get("decision"), "predicted": _predicted(p, payload)})
+                        "decision": p.get("decision"), "predicted": _predicted(block, payload)})
         return out
-    block = dict(payload)
+    block = _with_spectrum_candidates(dict(payload), payload)
     if workspace == "cri" and payload.get("historicParticle") and not payload.get("historicHeadline"):
         block.update({k: v for k, v in payload["historicParticle"].items() if k in ("isExternal",)})
     site = next((s.get("siteName") for s in payload.get("perSpectrum") or [] if isinstance(s, dict) and s.get("siteName")), "")
