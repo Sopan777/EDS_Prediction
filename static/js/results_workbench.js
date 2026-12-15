@@ -52,6 +52,56 @@
     return Math.round((cc.compatibility || 0) * 100);
   }
 
+  const REPORT_LIMIT = 6; // CANDIDATE_LIMIT in services/reports/editor.py
+  const num = (v) => typeof v === 'number' && Number.isFinite(v);
+  /** Python's round(): halves go to the even integer, so 12.5 gives 12 as in the report. */
+  const pyRound = (v) => {
+    const f = Math.floor(v);
+    const d = v - f;
+    if (d > 0.5) return f + 1;
+    if (d < 0.5) return f;
+    return f % 2 === 0 ? f : f + 1;
+  };
+
+  /**
+   * Injector-component candidates of spectrum `idx` exactly as the report editor offers them
+   * (services/reports/editor.py: _predicted_particles + _component_candidates): the candidates of
+   * the particle that holds the spectrum, else the result's top-level list; duplicates and
+   * candidates without support left out, at most 6. Each item is the candidate plus `pct` and `kind`
+   * ("match" for a score, "share" for a share of historic analyst reports). Without a particle or
+   * top-level list (e.g. a bare spectrum) the spectrum's own candidates are used.
+   */
+  function reportCandidates(sp, idx, state) {
+    const st = obj(state);
+    let src;
+    if (arr(st.particles).length) {
+      const p = particleFor(st, idx);
+      src = p ? arr(p.candidateComponents) : [];
+    } else if (Array.isArray(st.candidateComponents)) {
+      src = st.candidateComponents;
+    } else {
+      src = arr(obj(sp).candidateComponents);
+    }
+    const out = [];
+    const seen = new Set();
+    for (const raw of src) {
+      const c = obj(raw);
+      const name = c.name || c.display_name;
+      if (!name || seen.has(name)) continue;
+      if (c.share === 0 && !c.compatibility) continue;
+      let pct = null;
+      let kind = null;
+      if (num(c.compatibilityPct)) { pct = c.compatibilityPct; kind = 'match'; }
+      else if (num(c.confidence)) { pct = c.confidence; kind = 'match'; }
+      else if (num(c.compatibility)) { pct = 100 * c.compatibility; kind = 'match'; }
+      else if (num(c.share)) { pct = 100 * c.share; kind = 'share'; }
+      seen.add(name);
+      out.push({ ...c, name, pct: pct === null ? null : pyRound(pct), kind });
+      if (out.length >= REPORT_LIMIT) break;
+    }
+    return out;
+  }
+
   function topComponent(sp) {
     const c = arr(obj(sp).candidateComponents)[0];
     return c ? String(c.name || '') : '';
@@ -142,19 +192,20 @@
     </div>`;
   }
 
-  function directTile(sp, crin) {
-    const cands = arr(sp.candidateComponents);
+  const pctText = (c) => (c.pct === null || c.pct === undefined ? '\u2014' : `${c.pct}%`);
+
+  /** `cands`: reportCandidates() of the spectrum, so the tile and the report show the same %. */
+  function directTile(sp, cands, crin) {
     const label = crin ? 'Probable Direct Injector Source' : 'Probable Component / Source(s)';
     let body;
     if (cands.length && String(sp.decision || '').toLowerCase() !== 'unknown') {
       const top = cands[0];
       // Same data as the overview table: the score of the top match and the next two names.
       const others = cands.slice(1, 3).map((c) => c.name).filter(Boolean);
-      const score = top.confidence || (sp.compatibilityPct !== undefined ? sp.compatibilityPct : 0);
-      body = `<div class="wb-tile-main"><span class="wb-tile-name">${esc(top.name)}</span><span class="wb-tile-score">(${esc(score)}%)</span></div>
+      body = `<div class="wb-tile-main"><span class="wb-tile-name">${esc(top.name)}</span><span class="wb-tile-score">(${esc(pctText(top))})</span></div>
         <div class="wb-lines">${others.length ? `<div class="wb-muted">Also compatible: ${esc(others.join(', '))}</div>` : ''}</div>`;
     } else if (cands.length) {
-      const names = cands.slice(0, 2).map((c) => `${c.name} (${candScore(c)}%)`).join(', ');
+      const names = cands.slice(0, 2).map((c) => `${c.name} (${pctText(c)})`).join(', ');
       body = `<div class="wb-tile-main"><span class="wb-tile-name" style="font-size:14px;color:#475569">No confident internal match</span></div>
         <div class="wb-lines"><div class="wb-muted">Closest ref: ${esc(names)}</div></div>`;
     } else {
@@ -265,14 +316,19 @@
     </div>`;
   }
 
-  function directPanel(sp, crin) {
-    const cands = arr(sp.candidateComponents);
+  /** `cands`: reportCandidates() of the spectrum; the five best are listed, with the report's %. */
+  function directPanel(cands, crin) {
     const title = crin ? '2. Probable Direct Injector Component' : '2. Probable Component / Source(s)';
-    const rows = cands.slice(0, 5).map((c, i) => `<tr class="${i === 0 ? 'top' : ''}">
+    const rows = cands.slice(0, 5).map((c, i) => {
+      const quality = c.fingerprintQuality || (c.kind === 'share' ? 'HISTORIC' : 'REF');
+      const support = Math.round(Number(c.sampleCount !== undefined ? c.sampleCount : c.historicSupport) || 0);
+      const tip = c.kind === 'share' ? 'Share of comparable historic analyst reports' : 'Match score';
+      return `<tr class="${i === 0 ? 'top' : ''}">
         <td class="rank">#${i + 1}</td>
         <td><div class="font-bold text-slate-900">${esc(c.name)}</div>${crin && c.notes ? `<div class="wb-muted-sm wb-clamp" title="${esc(c.notes)}">${esc(c.notes)}</div>` : ''}</td>
-        <td><span class="wb-code" style="background:#F1F5F9;color:#334155;font-weight:700">${esc(c.fingerprintQuality || 'REF')} (${esc(c.sampleCount || 0)})</span></td>
-        <td class="num">${esc(candScore(c))}%</td></tr>`).join('');
+        <td><span class="wb-code" style="background:#F1F5F9;color:#334155;font-weight:700">${esc(quality)} (${esc(support)})</span></td>
+        <td class="num" title="${esc(tip)}">${esc(pctText(c))}</td></tr>`;
+    }).join('');
     return `<div class="wb-panel">
       <div class="flex items-center justify-between gap-2">
         <h3 style="color:#ED0007">${title}</h3>
@@ -303,6 +359,7 @@
   function buildDetailHtml(sp, idx, state, ctx) {
     const c = ctx || {};
     const s = obj(sp);
+    const cands = reportCandidates(s, idx, state);
     const p = parseLabel(s, idx);
     const comp = obj(s.composition);
     const total = Object.values(comp).reduce((a, v) => a + (parseFloat(v) || 0), 0);
@@ -329,7 +386,7 @@
           </div>
         </div>
       </div>
-      <div class="wb-tiles">${famTile(s)}${directTile(s, !!c.crin)}${indirectTile(s, !!c.crin)}</div>
+      <div class="wb-tiles">${famTile(s)}${directTile(s, cands, !!c.crin)}${indirectTile(s, !!c.crin)}</div>
       <div class="wb-panel">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <span class="wb-label" style="font-size:12px;color:#475569">Extracted Elemental Composition (wt%)</span>
@@ -339,7 +396,7 @@
         <div class="wb-els">${elementCards(s)}</div>
       </div>
       <div class="wb-cols">
-        ${familyPanel(s)}${directPanel(s, !!c.crin)}${typeof c.indirectBox === 'function' ? c.indirectBox(s) : ''}
+        ${familyPanel(s)}${directPanel(cands, !!c.crin)}${typeof c.indirectBox === 'function' ? c.indirectBox(s) : ''}
       </div>
       ${externalPanel(externalFor(state, idx))}
     </div>`;
@@ -367,7 +424,7 @@
   }
 
   const api = { parseLabel, statusInfo, groupSpectra, filterGroups, itemSubtitle, particleFor, externalFor,
-    buildDetailHtml, buildListHtml, shortStation, candScore };
+    buildDetailHtml, buildListHtml, shortStation, candScore, reportCandidates };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.ResultsWorkbench = api;
 

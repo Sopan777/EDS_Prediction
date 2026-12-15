@@ -272,14 +272,18 @@ function renderSummaryTable() {
     const famName = sp.family || 'Unclassified';
     const compatPct = sp.compatibilityPct !== undefined ? sp.compatibilityPct : 0;
 
-    const cands = sp.candidateComponents || [];
+    // Same candidates and % as the report editor (results_workbench.js reportCandidates).
+    const RW = window.ResultsWorkbench;
+    const cands = RW && RW.reportCandidates
+      ? RW.reportCandidates(sp, idx, reportPredictionState).map(c => ({ ...c, confidence: c.pct === null ? '—' : c.pct }))
+      : (sp.candidateComponents || []);
     let compHtml = '<span class="text-slate-400 text-xs">No confident internal match</span>';
     if (cands.length > 0 && sp.decision !== 'unknown') {
       const top1 = cands[0];
       const runnerUps = cands.slice(1, 3).map(c => c.name).join(', ');
       compHtml = `
         <div onclick="event.stopPropagation(); scrollToSpectrum(${idx})" class="cursor-pointer hover:text-[#ED0007] transition-colors" title="Click to inspect Spectrum #${idx + 1}">
-          <div class="font-bold text-slate-900">${escapeHtml(top1.name)} <span class="text-[11px] font-mono-code text-emerald-700">(${top1.confidence || compatPct}%)</span></div>
+          <div class="font-bold text-slate-900">${escapeHtml(top1.name)} <span class="text-[11px] font-mono-code text-emerald-700">(${top1.confidence ?? compatPct}%)</span></div>
           ${runnerUps ? `<div class="text-[11px] text-slate-500">Also compatible: ${escapeHtml(runnerUps)}</div>` : ''}
         </div>
       `;
